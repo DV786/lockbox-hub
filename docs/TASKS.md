@@ -15,7 +15,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 ## Phase A: Setup
 
 - [x] A1. Create the Next.js project (App Router, TypeScript, Tailwind CSS, ESLint, src folder)
-- [ ] A2. Add test tools (unit test runner, end-to-end test runner) and the npm scripts listed in README
+- [x] A2. Add test tools (unit test runner, end-to-end test runner) and the npm scripts listed in README
 - [ ] A3. Add `.env.example` with the variables listed in README
 - [ ] A4. Set up Neon database and connect Drizzle ORM
 - [ ] A5. Write the database schema for all tables in DESIGN.md section 3

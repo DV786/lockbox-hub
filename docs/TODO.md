@@ -1,45 +1,45 @@
 # TODO: Current step
 
-## Step A1 (with 0.5). Create the Next.js project and the theme file
+## Step A2. Add test tools and npm scripts
 
 ### Goal
 
-Create the Next.js project (App Router, TypeScript, Tailwind CSS, ESLint, `src` folder) and put the `UI_DESIGN.md` section 2 tokens into the theme file (this also completes step 0.5).
+Add a unit test runner and an end-to-end test runner, plus the npm scripts the README lists, so later steps can write tests right away.
 
 ### Inputs
 
-- `README.md` (tech stack), `DESIGN.md` (stack), `UI_DESIGN.md` section 2 (tokens)
+- `README.md` "How to test", `DESIGN.md` section 2 (`tests/unit/`, `tests/e2e/`), `REQUIREMENTS.md` (testing items)
+- User choices: Vitest for unit tests, Playwright for end-to-end tests. App port is 5000.
 
 ### Exact actions
 
-1. Create the project with `create-next-app` (App Router, TypeScript, Tailwind, ESLint, `src` folder, `@/*` alias, npm).
-2. Replace the demo page, demo fonts and demo colors with the section 2 tokens in `src/app/globals.css`: dark default, `data-theme="light"` override, Inter and JetBrains Mono, focus ring.
-3. Expose the tokens to Tailwind utilities with an `@theme inline` block (Tailwind v4 has no `tailwind.config` file).
-4. Tick A1 and 0.5 in `TASKS.md`. Do not add test tools, env file, database or middleware (steps A2 to A7).
+1. Install `vitest` and `@playwright/test` as dev dependencies, and the Chromium browser for Playwright.
+2. Add `vitest.config.ts` (tests in `tests/unit/`, `@/` alias, Node environment) and `playwright.config.ts` (tests in `tests/e2e/`, Chromium, starts `npm run dev` on port 5000).
+3. Add scripts: `typecheck`, `test`, `test:e2e` (`lint`, `dev`, `build`, `start` already exist).
+4. Add one smoke e2e test (home page) to prove the runner works.
+5. Ignore Playwright output folders in `.gitignore`. Tick A2 in `TASKS.md`. Do not add `db:migrate` (needs Drizzle, steps A4 and A6), `.env.example` (A3) or any real unit tests (step B).
 
 ### Acceptance criteria
 
-- [x] `npm run dev` / `npm run build` work and show the "Lockbox Hub" placeholder page
-- [x] `npm run lint` passes and `npx tsc --noEmit` passes
-- [x] All 15 color tokens exist for dark and light, with the exact values from section 2.1
-- [x] Tokens are usable as Tailwind classes (for example `bg-surface`, `text-text-muted`)
-- [x] Inter and JetBrains Mono are loaded; focus ring is 2px `--link`, offset 2px
-- [x] No A2 to A7 work and no new screens or components
+- [x] `npm test` runs Vitest and exits 0 (no unit tests yet)
+- [x] A unit test in `tests/unit/` runs, and the `@/` alias works (checked with a temporary test, then removed)
+- [x] `npm run test:e2e` starts the app on port 5000, runs the smoke test, and passes
+- [x] `npm run typecheck`, `npm run lint` and `npm run build` pass
+- [x] No `db:migrate`, `.env.example`, Drizzle, or real tests added
 
-## Step A1 result
+## Step A2 result
 
-**Versions installed:** Next.js 16.5.3, React 19.3.1, Tailwind CSS 4.3.3, ESLint 10, TypeScript 5.
+**Installed:** `vitest` 5.1.2, `@playwright/test` 1.66.1 (Chromium only). `@types/node` raised from `^20` to `^22.20.8`, because Vitest 5 needs 22 or newer for its peer dependency. This matches the Node 22 runtime.
 
-**Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.gitignore`, `AGENTS.md` (written by `create-next-app`), `src/app/{layout.tsx,page.tsx,globals.css,favicon.ico}`. Demo SVGs in `public/` were removed.
+**Files:** `vitest.config.ts`, `playwright.config.ts`, `tests/e2e/smoke.spec.ts`, `package.json` (3 scripts), `.gitignore` (`/test-results/`, `/playwright-report/`), `package-lock.json`.
 
-**Checks run:** `npm run lint` passes, `npx tsc --noEmit` passes (after a build, which generates the `LayoutProps` type), `npm run build` passes. Compiled CSS contains both theme token sets.
+**Decisions:**
+- Vitest uses the Node environment and `passWithNoTests: true`. Browser-like tests for crypto (step B) may need `jsdom`; decide there.
+- Playwright reuses a running dev server when not in CI.
+- Only Chromium is installed. Add Firefox and WebKit in step J if wanted.
 
-**Notes / for later steps:**
-- `.gitignore` has `.env*`, which would also ignore `.env.example`. Fix it in A3.
-- `README.md` lists `npm run typecheck`; it is added in A2 with the other scripts.
-- `src/app/favicon.ico` is still the Next.js default. No logo file in v1, so replace it with a lock icon later.
-- Spacing scale (4 to 48) and breakpoints use Tailwind defaults (4px unit, 640px, 1024px), which match section 2.3 and 2.6.
+**Checks run:** `npm test` (exit 0, and passes with a temporary test), `npm run test:e2e` (1 passed), `typecheck`, `lint`, `build`.
 
-**Open questions:** none.
+**Open items for later:** `db:migrate` is in the README but is added with Drizzle (A4 and A6). `.gitignore` still ignores `.env*` (fix in A3).
 
-**Next:** step A2 (test tools and npm scripts). Not started.
+**Next:** step A3 (`.env.example`). Not started.

@@ -1,27 +1,29 @@
-# Test: Step A1 (Next.js project and theme tokens)
+# Test: Step A2 (test tools and npm scripts)
 
-Run these checks after step A1. Tick a box when the result matches "Expected". Run commands from the repo root.
+Run these checks after step A2. Tick a box when the result matches "Expected". Run commands from the repo root. Nothing may be running on port 5000 unless you want Playwright to reuse it.
 
 ## A. Scope
 
-- [ ] **A1.** `grep -nE "0\.5\.|A1\.|A2\." docs/TASKS.md` Expected: 0.5 and A1 are `[x]`; A2 is `[ ]`.
-- [ ] **A2.** `git status --short` Expected: project files, `src/`, `docs/TODO.md`, `docs/test.md`, `docs/TASKS.md` only. No `.env*`, no test tools, no `drizzle`, no `middleware`.
+- [ ] **A1.** `grep -nE "A2\.|A3\." docs/TASKS.md` Expected: A2 is `[x]`; A3 is `[ ]`.
+- [ ] **A2.** `git status --short` Expected: `package.json`, `package-lock.json`, `.gitignore`, `vitest.config.ts`, `playwright.config.ts`, `tests/`, `docs/` only. No `.env*`, no `drizzle`, no `middleware`.
 
-## B. Project builds
+## B. Scripts
 
-- [ ] **B1.** `npm install` Expected: finishes, 0 vulnerabilities.
-- [ ] **B2.** `npm run lint` Expected: no errors.
-- [ ] **B3.** `npm run build` then `npx tsc --noEmit` Expected: both succeed.
-- [ ] **B4.** `npm run dev`, open http://localhost:5000 Expected: dark page, centered "Lockbox Hub" heading, tab title "Lockbox Hub", no console errors.
+- [ ] **B1.** `grep -A8 '"scripts"' package.json` Expected: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`. No `db:migrate` yet.
+- [ ] **B2.** `npm run lint` and `npm run typecheck` Expected: no errors.
+- [ ] **B3.** `npm run build` Expected: succeeds.
 
-## C. Tokens
+## C. Unit tests (Vitest)
 
-- [ ] **C1.** Open `src/app/globals.css`. Expected: 15 tokens in `:root` (dark) and 15 in `[data-theme="light"]`, values match `UI_DESIGN.md` section 2.1.
-- [ ] **C2.** In browser devtools run `document.documentElement.dataset.theme = "light"`. Expected: page turns light (#F8FAFC background, dark text).
-- [ ] **C3.** In devtools run `getComputedStyle(document.body).fontFamily`. Expected: starts with Inter.
-- [ ] **C4.** Press Tab on the page after adding any focusable element (or inspect `:focus-visible` rule). Expected: 2px solid `--link` outline, 2px offset.
-- [ ] **C5.** Check the Tailwind mapping: temporarily add `className="bg-surface text-text-muted"` to the heading. Expected: surface color and muted text. Revert after.
+- [ ] **C1.** `npm test` Expected: prints that no test files were found and exits 0 (`echo $?` shows 0).
+- [ ] **C2.** Create `tests/unit/tmp.test.ts` with `import pkg from "@/../package.json"; import { expect, test } from "vitest"; test("alias", () => expect(pkg.name).toBe("lockbox-hub"));` then `npm test` Expected: 1 passed. Delete the file after.
 
-## D. Not included
+## D. End-to-end tests (Playwright)
 
-- [ ] **D1.** No screens, shared components, auth, database or test tools exist yet. Expected: only the placeholder home page.
+- [ ] **D1.** `npm run test:e2e` Expected: starts the app on http://localhost:5000, "home page shows the app name" passes, 1 passed.
+- [ ] **D2.** After D1 finishes, check port 5000 (`netstat -ano | findstr :5000`) Expected: nothing listening (Playwright stopped the server it started).
+- [ ] **D3.** `git status --short` after D1 Expected: `test-results/` is not listed (ignored).
+
+## E. Not included
+
+- [ ] **E1.** No real unit tests, no `.env.example`, no Drizzle, no new screens exist yet.
