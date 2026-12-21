@@ -1,29 +1,34 @@
-# Test: Step A3 (`.env.example`)
+# Test: Step A4 (Neon database and Drizzle ORM)
 
-Run these checks after step A3. Tick a box when the result matches "Expected". Run commands from the repo root.
+Run these checks after step A4. Tick a box when the result matches "Expected". Run commands from the repo root. Do not print or paste `DATABASE_URL`.
 
 ## A. Scope
 
-- [x] **A1.** `grep -nE "A3\.|A4\." docs/TASKS.md` Expected: A3 is `[x]`; A4 is `[ ]`.
-- [x] **A2.** `git status --short` Expected: `.env.example`, `.gitignore`, `docs/` files only. No `.env.local`, no `drizzle`, no `src/lib`.
+- [x] **A1.** `grep -nE "A4\.|A5\." docs/TASKS.md` Expected: A4 is `[x]`; A5 is `[ ]`.
+- [x] **A2.** `git status --short` Expected: `package.json`, `package-lock.json`, `drizzle.config.ts`, `src/lib/`, `docs/` only. No `.env.local`, no `drizzle/` folder, no `tmp-*` file.
 
-## B. `.env.example`
+## B. Secrets
 
-- [x] **B1.** `grep -E "^[A-Z_]+=" .env.example | cut -d= -f1` Expected: exactly `DATABASE_URL`, `SESSION_SECRET`, `EMAIL_API_KEY`, `APP_URL`.
-- [x] **B2.** These match the list in `README.md` Installation step 3.
-- [x] **B3.** `grep -n "APP_URL" .env.example` Expected: `http://localhost:5000`.
-- [x] **B4.** Read the file. Expected: no real password, key or secret; `SESSION_SECRET` and `EMAIL_API_KEY` are empty.
+- [x] **B1.** `git check-ignore .env.local` Expected: prints `.env.local`.
+- [x] **B2.** `grep -c "DATABASE_URL=" .env.local` Expected: 1.
+- [x] **B3.** `git grep -n "npg_\|neon.tech" -- . ":!docs"` Expected: no output (no connection string or password in tracked files).
+- [x] **B4.** `git grep -n "neon.tech\|npg_" -- docs ":!docs/test.md"` Expected: no output (test.md itself holds the pattern).
 
-## C. Git ignore rules
+## C. Connection
 
-- [x] **C1.** `git check-ignore .env.example` Expected: prints nothing (not ignored).
-- [x] **C2.** `touch .env .env.local && git check-ignore .env .env.local; rm .env .env.local` Expected: both names are printed (ignored).
-- [x] **C3.** `git status --short` after C2 Expected: no `.env` or `.env.local` listed.
+- [x] **C1.** Create `tmp-db-check.mjs` that opens a `Pool` from `@neondatabase/serverless`, runs `select 1`, then run `node --env-file=.env.local tmp-db-check.mjs`. Expected: query succeeds. Delete the file after.
+- [x] **C2.** In the same temporary script, run a `db.transaction` that creates a temp table, inserts a row and counts it. Expected: count is 1.
 
-## D. Not broken
+## D. Code
 
-- [x] **D1.** `npm run lint`, `npm run typecheck`, `npm test` Expected: all pass.
+- [x] **D1.** `grep -n "server-only" src/lib/db/client.ts` Expected: the import is present.
+- [x] **D2.** `npx drizzle-kit generate` Expected: reads the config, "No schema changes". Then delete the `drizzle/` folder it creates (migrations are A6).
+- [x] **D3.** Temporarily add `"use client"; import "@/lib/db/client";` to a new file `src/app/tmp/page.tsx`, run `npm run build`. Expected: the build fails with a server-only error. Delete the file after.
 
-## E. Not included
+## E. Not broken
 
-- [x] **E1.** No Drizzle, database client, env validation code, or `.env.local` exists yet.
+- [x] **E1.** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` Expected: all pass.
+
+## F. Not included
+
+- [x] **F1.** No tables, migrations, `db:*` scripts or API routes exist yet.

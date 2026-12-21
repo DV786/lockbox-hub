@@ -1,0 +1,17 @@
+// Server only: importing this file from a client component fails the build,
+// so the database URL can never reach the browser.
+import "server-only";
+
+import { Pool } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-serverless";
+import * as schema from "./schema";
+
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
+}
+
+// WebSocket pool (not neon-http) so that transactions work, which the
+// password reset flow needs (docs/DESIGN.md).
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+export const db = drizzle(pool, { schema });
