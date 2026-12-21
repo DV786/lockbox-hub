@@ -111,6 +111,28 @@ When providing code or solutions:
 - UI: tokens are CSS variables (dark default, `data-theme="light"`), WCAG 2.2 AA, 44px touch targets, visible focus ring, mobile-first (phone, tablet, desktop two-pane at 1024px+). Reuse the shared components in `docs/UI_DESIGN.md` §5 and don't add screens, colors or components without design-owner approval. No keyboard shortcuts in v1.
 - Out of scope for v1: mobile app, extension, import/export, 2FA, sharing, notes/cards, teams/SSO, recovery key, master password rules.
 
+## Next.js conventions
+
+The `nextjs-best-practices` skill (`.claude/skills/`) applies, with these exceptions for Lockbox Hub:
+
+- Server Components are the default. Use `'use client'` for screens that touch the vault key or crypto (sign up, login, vault, generator, settings). Vault data is encrypted, so the browser must fetch it from the API and decrypt it. Fetching in client components is correct there.
+- Use API route handlers (`src/app/api/`), not Server Actions, as `docs/DESIGN.md` plans. Validate input with zod. Do not use the Edge runtime: server-side Argon2 needs the Node runtime (`export const runtime = "nodejs"`).
+- Add `loading.tsx` and `error.tsx` for each route group. Skip Open Graph, canonical URL and other marketing metadata: this is a private app.
+- `nodejs-backend-patterns` is generic Express/Fastify guidance. Use only its ideas (error classes, input validation, transactions, graceful errors). Do not copy its stack: no Express/Fastify, JWT, bcrypt, Redis or Mongoose, and no controller/service/repository folders. Lockbox Hub uses route handlers, session cookies, Argon2id, Postgres and Drizzle, as in `docs/DESIGN.md`.
+- `code-reviewer` is for reviews before a PR. Its rules never override this file or `docs/`.
+- `senior-architect` and `senior-fullstack` are short checklists. Their Python scripts are empty templates (they print an empty report): do not run them or use them to scaffold. Their Docker, Kubernetes and other-stack advice does not apply. `docs/DESIGN.md` wins on any design question.
+- Read `node_modules/next/dist/docs/` before using a Next.js API (see `AGENTS.md`), since this Next.js version may differ from what you remember.
+
+## Skills per step
+
+Every step's `docs/TODO.md` has a "Skills used" section, written before the work starts. It names each skill applied and why (or "none"), and the result report says what each changed. Pick from:
+
+- `nextjs-best-practices`: pages, layouts, route handlers, loading and error states (phases A, D to I).
+- `nodejs-backend-patterns`: API routes, errors, validation, transactions, database code (phases A4 to A6, D to G). Ideas only.
+- `senior-architect`: a design decision or trade-off, or a change to `docs/DESIGN.md`.
+- `senior-fullstack`: a step that spans the browser, API and database together.
+- `code-reviewer`: before each phase PR, and after any security-sensitive step (B, D, F).
+
 ## Git workflow
 
 `main` is production and `develop` is development. Create a new branch off `develop` for each phase and merge back into `develop`; never commit directly to `main`. Use the `/pr-description` skill for PR titles and descriptions.
