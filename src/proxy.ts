@@ -1,0 +1,54 @@
+// Next.js 16 name for middleware. Runs before every matched request (Node.js runtime).
+// Sets the security headers from docs/DESIGN.md section 4.7, with a per-request CSP nonce.
+// Route protection (sessions) is added in phase D.
+import { NextRequest, NextResponse } from "next/server";
+
+export function proxy(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const isDev = process.env.NODE_ENV === "development";
+
+  // Only scripts that carry this request's nonce can run, so an injected script is blocked.
+  // 'unsafe-eval' is needed in development only (React debugging). upgrade-insecure-requests is
+  // production only, because plain http://localhost must keep working.
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
+    "img-src 'self' blob: data:",
+    "font-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+
+  // Next.js reads the nonce from the request's CSP header and applies it to its own scripts.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+
+  response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
+  response.headers.set("X-Frame-Options", "DENY");
+  // Reset and verify links carry a token in the URL, so never send a referrer.
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    {
+      // Everything except static build files. API routes are included (they get the same headers).
+      source: "/((?!_next/static|_next/image|favicon.ico).*)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+  ],
+};

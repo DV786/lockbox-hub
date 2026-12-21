@@ -107,7 +107,7 @@ When providing code or solutions:
 
 - Never write passwords, keys or request bodies for auth/vault routes to logs; never put a password in a URL or toast.
 - Session cookie: HttpOnly, Secure, SameSite=Strict; only the token hash is stored. Timeout is the user's 1h/1d setting.
-- Rate limit login and reset; validate inputs on the server (zod in `src/lib/validation/`); security headers via `src/middleware.ts`.
+- Rate limit login and reset; validate inputs on the server (zod in `src/lib/validation/`); security headers via `src/proxy.ts` (Next.js 16 renamed `middleware.ts` to `proxy.ts`).
 - UI: tokens are CSS variables (dark default, `data-theme="light"`), WCAG 2.2 AA, 44px touch targets, visible focus ring, mobile-first (phone, tablet, desktop two-pane at 1024px+). Reuse the shared components in `docs/UI_DESIGN.md` §5 and don't add screens, colors or components without design-owner approval. No keyboard shortcuts in v1.
 - Out of scope for v1: mobile app, extension, import/export, 2FA, sharing, notes/cards, teams/SSO, recovery key, master password rules.
 
@@ -121,6 +121,7 @@ The `nextjs-best-practices` skill (`.claude/skills/`) applies, with these except
 - `nodejs-backend-patterns` is generic Express/Fastify guidance. Use only its ideas (error classes, input validation, transactions, graceful errors). Do not copy its stack: no Express/Fastify, JWT, bcrypt, Redis or Mongoose, and no controller/service/repository folders. Lockbox Hub uses route handlers, session cookies, Argon2id, Postgres and Drizzle, as in `docs/DESIGN.md`.
 - `code-reviewer` is for reviews before a PR. Its rules never override this file or `docs/`.
 - `senior-architect` and `senior-fullstack` are short checklists. Their Python scripts are empty templates (they print an empty report): do not run them or use them to scaffold. Their Docker, Kubernetes and other-stack advice does not apply. `docs/DESIGN.md` wins on any design question.
+- CSP: `src/proxy.ts` sets a nonce-based Content-Security-Policy, so every page must render per request (`export const dynamic = "force-dynamic"` in the root layout) and `cacheComponents` and `partialPrefetching` stay `false` in `next.config.ts`. Never add `'unsafe-inline'` or `'unsafe-eval'` to the production policy. A new inline script or third-party script needs the nonce (`x-nonce` header). Argon2 in the browser (phase B) will need `'wasm-unsafe-eval'` added to `script-src`: add only that, and change the unit test in `tests/unit/proxy.test.ts` with it.
 - Read `node_modules/next/dist/docs/` before using a Next.js API (see `AGENTS.md`), since this Next.js version may differ from what you remember.
 
 ## Skills per step

@@ -12,6 +12,9 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// Every page is rendered per request, so Next.js can put the CSP nonce from src/proxy.ts on its scripts.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Lockbox Hub",
   description: "A personal, zero-knowledge password manager.",

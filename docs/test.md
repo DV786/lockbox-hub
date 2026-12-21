@@ -1,44 +1,45 @@
-# Test: Step A6 (first migration)
+# Test: Step A7 (security headers and proxy)
 
-Run these checks after step A6. Tick a box when the result matches "Expected". Run commands from the repo root. Do not print `DATABASE_URL`.
+Run these checks after step A7. Tick a box when the result matches "Expected". Run commands from the repo root. Nothing may be listening on port 5000 before you start (`netstat -ano | findstr :5000`).
 
 ## A. Scope
 
-- [x] **A1.** `grep -nE "A6\.|A7\." docs/TASKS.md` Expected: A6 is `[x]`; A7 is `[ ]`.
-- [x] **A2.** `git status --short` Expected: `package.json`, `drizzle/`, `docs/` only. No `tmp-*` file, no `.env.local`, no `src/` change.
+- [x] **A1.** `grep -n "A7\.\|B1\." docs/TASKS.md` Expected: A7 is `[x]`; B1 is `[ ]`.
+- [x] **A2.** `git status --short` Expected: `src/proxy.ts`, `src/app/layout.tsx`, `next.config.ts`, `tests/`, `docs/`, `CLAUDE.md` only. No `middleware.ts`, no new page, no `src/app/api`.
+- [x] **A3.** `grep -rn "src/middleware.ts" CLAUDE.md README.md docs/DESIGN.md docs/TASKS.md` Expected: no output (the old path is gone; `CLAUDE.md` still mentions the rename once).
 
-## B. Scripts and files
+## B. Config
 
-- [x] **B1.** `grep -E "db:(generate|migrate)" package.json` Expected: both scripts, running `drizzle-kit generate` and `drizzle-kit migrate`.
-- [x] **B2.** `ls drizzle drizzle/meta` Expected: one `0000_*.sql`, plus `_journal.json` and `0000_snapshot.json`.
-- [x] **B3.** `git check-ignore drizzle` Expected: no output (the folder is tracked).
-- [x] **B4.** `grep -c "CREATE TABLE" drizzle/0000_*.sql` Expected: 6.
-- [x] **B5.** `grep -rn "npg_\|neon.tech\|postgres://\|postgresql://" drizzle` Expected: no output.
+- [x] **B1.** `grep -n "cacheComponents\|partialPrefetching" next.config.ts` Expected: both are `false`.
+- [x] **B2.** `grep -n "force-dynamic" src/app/layout.tsx` Expected: present.
+- [x] **B3.** `ls src/proxy.ts src/middleware.ts` Expected: `proxy.ts` exists; `middleware.ts` does not.
 
-## C. Live database
+## C. Unit tests
 
-Use one temporary script (`node --env-file=.env.local tmp-db-check.mjs`, delete it after).
+- [x] **C1.** `npm test` Expected: 14 tests pass (7 schema, 7 proxy).
 
-- [x] **C1.** Tables in `public` Expected: `audit_logs`, `email_verification_tokens`, `password_reset_tokens`, `sessions`, `users`, `vault_items`.
-- [x] **C2.** Enums Expected: `audit_event_type` (4 values), `session_timeout` (`1h`, `1d`), `theme` (`dark`, `light`).
-- [x] **C3.** Indexes ending in `_idx` Expected: 6. Foreign keys with `CASCADE` delete Expected: 5.
-- [x] **C4.** `select count(*) from drizzle.__drizzle_migrations` Expected: 1.
-- [x] **C5.** `npm run db:migrate` a second time Expected: succeeds, and C4 is still 1.
+## D. Development server (real browser)
 
-## D. Rules (inside `begin` ... `rollback`)
+- [x] **D1.** `npm run test:e2e` Expected: 5 passed. Playwright starts `npm run dev` on port 5000.
+- [x] **D2.** After D1: `netstat -ano | findstr :5000` Expected: nothing listening. If a `next dev` is left, stop it.
 
-- [x] **D1.** Insert a user with only the required columns. Expected: `session_timeout` is `1d` and `theme` is `dark`.
-- [x] **D2.** Insert an email with capital letters. Expected: rejected by `users_email_lowercase`.
-- [x] **D3.** Insert the same email twice. Expected: rejected (unique).
-- [x] **D4.** Insert a vault item, an audit row with its `item_id`, then delete the item. Expected: the audit row is still there.
-- [x] **D5.** Delete the user. Expected: their sessions and audit rows are gone.
-- [x] **D6.** After `rollback`, count rows in `users` and `audit_logs`. Expected: 0 and 0.
+## E. Production build (the strict policy)
 
-## E. Not broken
+- [x] **E1.** `npm run build` Expected: succeeds; the route list shows `ƒ` (dynamic) for `/` and `/_not-found`, and a `Proxy` line.
+- [x] **E2.** `npm start` (leave it running), then in another terminal `curl -s -D - -o NUL http://localhost:5000/` Expected: all five headers; the CSP has `nonce-`, `'strict-dynamic'`, `upgrade-insecure-requests`, and no `unsafe-inline` and no `unsafe-eval`.
+- [x] **E3.** With that server running: `npx playwright test` Expected: 5 passed (it reuses the server).
+- [x] **E4.** Stop the `npm start` server (Ctrl+C). Expected: nothing listening on port 5000.
 
-- [x] **E1.** `npm run lint`, `npm run typecheck`, `npm test` Expected: all pass (7 tests).
-- [x] **E2.** `npm run build` Expected: succeeds.
+## F. Behavior
 
-## F. Not included
+- [x] **F1.** Request `/` twice and compare the `nonce-` values. Expected: different.
+- [x] **F2.** Request `/api/nope` and `/does-not-exist`. Expected: status 404, with `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`.
+- [x] **F3.** Request `/_next/static/...` or `/favicon.ico`. Expected: no `Content-Security-Policy` header (static files are skipped on purpose).
 
-- [x] **F1.** No queries, API routes, seed data or middleware exist yet.
+## G. Not broken
+
+- [x] **G1.** `npm run lint`, `npm run typecheck` Expected: no errors.
+
+## H. Not included
+
+- [x] **H1.** No route protection, rate limit, new screen or API route exists yet.

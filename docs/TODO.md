@@ -1,50 +1,64 @@
 # TODO: Current step
 
-## Step A6. Generate and run the first migration
+## Step A7. Add security headers and a basic proxy file
 
 ### Goal
 
-Turn the A5 schema into the first SQL migration, keep it in git, and apply it to the Neon database so the six tables exist.
+Send the security headers from `DESIGN.md` section 4.7 on every response, with a strict Content-Security-Policy that uses a fresh nonce per request. This is the last step of Phase A.
 
 ### Inputs
 
-- `src/lib/db/schema.ts` (A5), `drizzle.config.ts` (A4), `.env.local` with `DATABASE_URL`
-- `README.md` lists `npm run db:migrate`
+- `DESIGN.md` section 4.7 (Content-Security-Policy, Strict-Transport-Security, X-Frame-Options DENY, Referrer-Policy, X-Content-Type-Options)
+- Next.js 16 docs in `node_modules/next/dist/docs/app/` (Proxy, Content Security Policy)
+- User decisions: use `src/proxy.ts` (Next.js 16 renamed `middleware.ts`); use a nonce-based CSP, and turn off `cacheComponents` and `partialPrefetching`.
 
 ### Skills used
 
-- `nodejs-backend-patterns` (ideas only): migrations are versioned files in git, applied by one command, safe to re-run.
-- `senior-architect` (checklist only): check the live database against the design, and test the rules inside a transaction that is rolled back so no test data is left.
+- `nextjs-best-practices`: the proxy file, `matcher`, and forcing per-request rendering.
+- `senior-architect` (checklist only): the CSP trade-off (nonce vs `'unsafe-inline'`), written up and decided by the user.
+- `nodejs-backend-patterns` (ideas only): the standard security header set.
+- `code-reviewer`: not run yet. This step ends Phase A and is security-sensitive, so run it before the phase PR.
 
 ### Exact actions
 
-1. Add `db:generate` (`drizzle-kit generate`) and `db:migrate` (`drizzle-kit migrate`) to `package.json`.
-2. Run `npm run db:generate`. Review the SQL. Keep `drizzle/` in git.
-3. Run `npm run db:migrate` against Neon (pooled connection string first; a direct one only if it fails).
-4. Check the live database with a temporary script (then delete it): tables, enums, indexes, foreign keys, and the rules, tested in a transaction that is rolled back.
-5. Tick A6 in `TASKS.md`. Do not add queries, API routes, or seed data.
+1. Update the file name in `CLAUDE.md`, `DESIGN.md` and `TASKS.md` from `middleware.ts` to `proxy.ts` (docs first).
+2. Add `src/proxy.ts`: a nonce per request, the five headers, a matcher that skips static build files and prefetches.
+3. Add `export const dynamic = "force-dynamic"` to the root layout. Set `cacheComponents` and `partialPrefetching` to `false` in `next.config.ts`.
+4. Add `tests/unit/proxy.test.ts` and `tests/e2e/security-headers.spec.ts`.
+5. Test in development and in a real production build. Add a CSP note to `CLAUDE.md`. Tick A7 in `TASKS.md`.
+6. Do not add route protection (phase D), rate limiting (D8), or any page.
 
 ### Acceptance criteria
 
-- [x] `npm run db:generate` creates one migration (`drizzle/0000_*.sql`) and its `meta/` files
-- [x] `npm run db:migrate` succeeds, and a second run changes nothing (1 migration record)
-- [x] Neon `public` has the 6 tables, 3 enums, 6 named indexes and 5 cascade foreign keys
-- [x] Rules hold in the live database: lowercase and unique email, defaults, `item_id` history kept, user delete cascades
-- [x] The test left no rows behind (0 users, 0 audit rows)
-- [x] No secret is in `drizzle/`; no temporary file is left
+- [x] The five headers are on every matched response, including unknown routes and `/api/...`
+- [x] The CSP nonce is new on each request, and Next.js puts the same nonce on its scripts
+- [x] The production CSP has no `'unsafe-inline'` and no `'unsafe-eval'`, and includes `upgrade-insecure-requests`
+- [x] The page hydrates in a real browser with no CSP violations (development and production)
+- [x] `npm run build` shows the routes as dynamic
+- [x] `npm test`, `lint`, `typecheck`, `build` and `npm run test:e2e` pass
+- [x] No route protection, rate limit, or new screen was added
 
-## Step A6 result
+## Step A7 result
 
-**Files:** `drizzle/0000_volatile_tyrannus.sql`, `drizzle/meta/_journal.json`, `drizzle/meta/0000_snapshot.json`, `package.json` (2 scripts).
+**Files:** `src/proxy.ts` (new), `src/app/layout.tsx` (`dynamic = "force-dynamic"`), `next.config.ts` (`cacheComponents: false`, `partialPrefetching: false`), `tests/unit/proxy.test.ts` (7 tests), `tests/e2e/security-headers.spec.ts` (4 tests). Docs: `CLAUDE.md`, `DESIGN.md`, `TASKS.md` (file name, CSP note).
 
-**Connection:** the pooled Neon string worked for the migration, so no direct string was needed. Drizzle keeps its record in the separate `drizzle` schema (`drizzle.__drizzle_migrations`), so `public` holds only the 6 app tables.
+**Headers:**
+- `Content-Security-Policy`: `default-src 'self'`; scripts `'self'` + nonce + `'strict-dynamic'`; styles `'self'` + nonce; images `'self' blob: data:`; `object-src 'none'`; `base-uri`, `form-action` `'self'`; `frame-ancestors 'none'`; `upgrade-insecure-requests` (production only).
+- `Strict-Transport-Security: max-age=63072000; includeSubDomains`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: no-referrer` (chosen over `strict-origin-when-cross-origin` because reset and verify links carry a token in the URL)
+- `X-Content-Type-Options: nosniff`
 
-**Live checks (all passed):** 6 tables, enums `audit_event_type`, `session_timeout`, `theme`, 6 indexes, 5 cascade foreign keys. Inside a rolled-back transaction: new user defaults to `1d` and `dark`; an uppercase email and a duplicate email are rejected; vault item `version` defaults to 1; the audit row survives an item delete; deleting a user removes their sessions and audit rows.
+**Development differs on purpose:** it adds `'unsafe-eval'` (React debugging) and `'unsafe-inline'` for styles, and skips `upgrade-insecure-requests` so `http://localhost` works.
 
-**Skills used (result):** both were checklists. They did not change any file.
+**Things to know:**
+- Every page is now rendered per request. `npm run build` shows `ƒ` (dynamic) for all routes. This is the price of the nonce.
+- Any new inline or third-party script needs the nonce. Argon2 in the browser (phase B) will need `'wasm-unsafe-eval'` in `script-src`: add only that, and update the unit test.
+- No `Permissions-Policy` or cross-origin headers were added, because the design does not list them. Say so if you want them.
+- A first e2e run left a dev server running on port 5000 (started by Playwright). It was stopped by hand, and two later runs left nothing behind. If `npm start` or `npm run dev` says port 5000 is in use, look for a leftover `next dev`.
 
-**Reminder (security):** the Neon password was pasted into the chat during A4. Reset the `neondb_owner` password in Neon (Branch > Roles) and update `.env.local`. Migrations are done, so this is now a good time. After the reset, run `npm run db:migrate` once to confirm it still connects (it will change nothing).
+**Skills used (result):** `nextjs-best-practices` and `senior-architect` led to the proxy name, the dynamic-rendering requirement and the CSP trade-off. `nodejs-backend-patterns` confirmed the header set. `code-reviewer` is still to run.
 
 **Open questions:** none.
 
-**Next:** step A7 (security headers and a basic middleware file). Not started. That is the last step of Phase A.
+**Next:** Phase A is complete. Before the phase PR: run `code-reviewer` on the branch, reset the Neon password (it was pasted in chat), push `phase-a-setup`, open the PR into `develop`. Then Phase B, step B1 (Argon2id key derivation in the browser). Not started.

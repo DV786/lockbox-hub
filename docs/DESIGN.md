@@ -65,7 +65,7 @@ lockbox-hub/
       email/                 # email sending
       audit/                 # audit log writer
       validation/            # input schemas (zod)
-    middleware.ts            # route protection and security headers
+    proxy.ts                 # route protection and security headers (Next.js 16 name for middleware)
   drizzle/                   # generated migration files
   tests/
     unit/
@@ -188,7 +188,7 @@ vault key (random 256-bit, made at sign up)
 ### 4.7 Other controls
 - Rate limit login and reset endpoints per IP and per account.
 - Argon2id parameters are set in one config file and stored per user (kdf_params), so they can be raised later.
-- Security headers via middleware: Content-Security-Policy, Strict-Transport-Security, X-Frame-Options (DENY), Referrer-Policy, X-Content-Type-Options.
+- Security headers via the proxy file (`src/proxy.ts`): Content-Security-Policy, Strict-Transport-Security, X-Frame-Options (DENY), Referrer-Policy, X-Content-Type-Options.
 - Server logs never include request bodies for auth or vault routes.
 - The Argon2id library is loaded only on pages that need it.
 
