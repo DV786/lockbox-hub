@@ -1,29 +1,29 @@
-# Test: Step A2 (test tools and npm scripts)
+# Test: Step A3 (`.env.example`)
 
-Run these checks after step A2. Tick a box when the result matches "Expected". Run commands from the repo root. Nothing may be running on port 5000 unless you want Playwright to reuse it.
+Run these checks after step A3. Tick a box when the result matches "Expected". Run commands from the repo root.
 
 ## A. Scope
 
-- [ ] **A1.** `grep -nE "A2\.|A3\." docs/TASKS.md` Expected: A2 is `[x]`; A3 is `[ ]`.
-- [ ] **A2.** `git status --short` Expected: `package.json`, `package-lock.json`, `.gitignore`, `vitest.config.ts`, `playwright.config.ts`, `tests/`, `docs/` only. No `.env*`, no `drizzle`, no `middleware`.
+- [x] **A1.** `grep -nE "A3\.|A4\." docs/TASKS.md` Expected: A3 is `[x]`; A4 is `[ ]`.
+- [x] **A2.** `git status --short` Expected: `.env.example`, `.gitignore`, `docs/` files only. No `.env.local`, no `drizzle`, no `src/lib`.
 
-## B. Scripts
+## B. `.env.example`
 
-- [ ] **B1.** `grep -A8 '"scripts"' package.json` Expected: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:e2e`. No `db:migrate` yet.
-- [ ] **B2.** `npm run lint` and `npm run typecheck` Expected: no errors.
-- [ ] **B3.** `npm run build` Expected: succeeds.
+- [x] **B1.** `grep -E "^[A-Z_]+=" .env.example | cut -d= -f1` Expected: exactly `DATABASE_URL`, `SESSION_SECRET`, `EMAIL_API_KEY`, `APP_URL`.
+- [x] **B2.** These match the list in `README.md` Installation step 3.
+- [x] **B3.** `grep -n "APP_URL" .env.example` Expected: `http://localhost:5000`.
+- [x] **B4.** Read the file. Expected: no real password, key or secret; `SESSION_SECRET` and `EMAIL_API_KEY` are empty.
 
-## C. Unit tests (Vitest)
+## C. Git ignore rules
 
-- [ ] **C1.** `npm test` Expected: prints that no test files were found and exits 0 (`echo $?` shows 0).
-- [ ] **C2.** Create `tests/unit/tmp.test.ts` with `import pkg from "@/../package.json"; import { expect, test } from "vitest"; test("alias", () => expect(pkg.name).toBe("lockbox-hub"));` then `npm test` Expected: 1 passed. Delete the file after.
+- [x] **C1.** `git check-ignore .env.example` Expected: prints nothing (not ignored).
+- [x] **C2.** `touch .env .env.local && git check-ignore .env .env.local; rm .env .env.local` Expected: both names are printed (ignored).
+- [x] **C3.** `git status --short` after C2 Expected: no `.env` or `.env.local` listed.
 
-## D. End-to-end tests (Playwright)
+## D. Not broken
 
-- [ ] **D1.** `npm run test:e2e` Expected: starts the app on http://localhost:5000, "home page shows the app name" passes, 1 passed.
-- [ ] **D2.** After D1 finishes, check port 5000 (`netstat -ano | findstr :5000`) Expected: nothing listening (Playwright stopped the server it started).
-- [ ] **D3.** `git status --short` after D1 Expected: `test-results/` is not listed (ignored).
+- [x] **D1.** `npm run lint`, `npm run typecheck`, `npm test` Expected: all pass.
 
 ## E. Not included
 
-- [ ] **E1.** No real unit tests, no `.env.example`, no Drizzle, no new screens exist yet.
+- [x] **E1.** No Drizzle, database client, env validation code, or `.env.local` exists yet.
