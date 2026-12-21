@@ -70,3 +70,9 @@ Report the result in this file, then move to step 0.2 (sign-off, which needs the
 4. RESOLVED (user, 2026-12-21): added token `--border-input` #64748B (both themes) in UI_DESIGN.md 2.1 and 2.3. Contrast against bg, surface, surface-2: dark 4.02, 3.65, 3.26; light 4.55, 4.76, 4.34 (all 3:1 or more). `--border` is kept for dividers.
 5. RESOLVED (user, 2026-12-21): auth pages always use the dark theme; added to UI_DESIGN.md 3.3.
 6. RESOLVED (user, 2026-12-21): the generator is a panel in add/edit only. Dialog wording removed from UI_DESIGN.md 4.9 and the component table.
+
+**Later decisions (user, 2026-12-21):**
+- Clipboard auto-clear is 30 seconds (final). PRD.md section 7 and REQUIREMENTS.md still say "to confirm"; update them in a later step.
+- Resend verification email uses a new resend endpoint that takes the email and answers the same for any email. UI_DESIGN.md 4.2 now shows an email field with the Resend button. DESIGN.md (API list) needs a resend route in a later step.
+- Resend result text (same for any email): "If this email needs verification, we sent a new link." Added to UI_DESIGN.md 4.2.
+- Email verification link is valid for 24 hours and works once. DESIGN.md (email_verification_tokens) has no duration; add it in a later step.
