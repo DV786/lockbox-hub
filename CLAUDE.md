@@ -8,6 +8,83 @@ Lockbox Hub is a personal, zero-knowledge password manager (Next.js App Router, 
 
 Source-of-truth docs: `PRD.md` (scope, out-of-scope list), `REQUIREMENTS.md` (checklist), `DESIGN.md` (stack, schema, security flows, planned folder layout), `UI_DESIGN.md` (tokens, screens, components, exact copy text). Ask before guessing when a doc is silent; use the UI copy text exactly as written, and update `UI_DESIGN.md` first if copy must change.
 
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+## 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+## 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+## 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+---
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+
+## Introduction 
+
+I’m a full stack developer with around 3 years of experience, transitioning from React and NestJS-based architectures to building applications using Next.js. I aim to deepen my understanding of frontend architecture, performance optimization, and scalable UI systems.
+
+When providing code or solutions:
+
+- Explain architectural decisions, especially around component structure, routing, and data fetching strategies in Next.js
+- Highlight optimizations (e.g., SSR, SSG, caching, rendering patterns) and justify why they improve performance or maintainability
+- Share best practices for building scalable and reusable UI components
+- Point out trade-offs and potential pitfalls in real-world scenarios
+- Focus on clean, maintainable, and production-ready code
+
 ## Commands (planned, defined in README; they exist only after TASKS A1–A3)
 
 - `npm install`, `npm run dev` (http://localhost:3000), `npm run build`, `npm start`
