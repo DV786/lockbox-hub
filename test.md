@@ -1,50 +1,30 @@
-# Test: Step 0.3 (wireframes)
+# Test: Step 0.4 (design owner sign-off)
 
-Run these checks after step 0.3. Tick a box when the result matches "Expected". Open `docs/wireframes/index.html` in a browser.
+Run these checks after step 0.4. Tick a box when the result matches "Expected". Run commands from the repo root.
 
 ## A. Scope
 
-- [ ] **A1.** `grep -n "0\.3\." TASKS.md` Expected: `- [x] 0.3.`; 0.4 and 0.5 are still `[ ]`.
-- [ ] **A2.** `git show --stat HEAD` Expected: `docs/wireframes/*`, `TASKS.md`, `TODO.md`, `test.md`, and `UI_DESIGN.md` (only the small additions in 4.1, 4.4, 4.5 and 4.8).
-- [ ] **A3.** `TODO.md` has a "Step 0.3 result" section with open questions.
+- [ ] **A1.** `grep -n "0\.4\." TASKS.md` Expected: `- [x] 0.4.`; 0.5 is still `[ ]`.
+- [ ] **A2.** `git show --stat HEAD` Expected: only `UI_DESIGN.md`, `TASKS.md`, `TODO.md`, `test.md`.
+- [ ] **A3.** `TODO.md` has a "Step 0.4 result" section with the three decisions.
 
-## B. Pages open
+## B. Section 10 of UI_DESIGN.md
 
-- [ ] **B1.** `index.html` opens, and every link goes to the right screen (auth, vault, tools, dialogs).
-- [ ] **B2.** `auth.html`, `vault.html`, `tools.html` open with no console errors and no missing styles.
-- [ ] **B3.** The pages work offline (no external fonts, scripts or images).
+- [ ] **B1.** The heading is "Design decisions (signed off)" and the text says there are no open design points for v1.
+- [ ] **B2.** Accent color `#4F46E5` is listed as final. `grep -n "4F46E5" UI_DESIGN.md` Expected: `--primary` is still #4F46E5 in both themes in section 2.1.
+- [ ] **B3.** Name "Lockbox Hub" with a lock icon, no logo file.
+- [ ] **B4.** Icon set is Lucide, with the lock icon named.
+- [ ] **B5.** `grep -n -i "confirm before the first release\|pick one open-source" UI_DESIGN.md` Expected: no match (old open-point wording is gone).
 
-## C. Every screen has phone and desktop
+## C. Nothing else changed
 
-| # | Screen | Page and anchor | Expected |
-|---|---|---|---|
-| C1 | Sign up | auth #signup | Warning banner, required checkbox, "Create account" |
-| C2 | Check your email | auth #check-email | "We sent a link to {email}...", Resend button, Back to log in link |
-| C3 | Verify email | auth #verify | Verifying, success, expired (email field and Resend) |
-| C4 | Log in | auth #login | Fields, links, and the four banners incl. unverified |
-| C5 | Forgot | auth #forgot | "Send reset link", after-submit text with 30 minutes |
-| C6 | Reset | auth #reset | Danger banner, checkbox, danger button |
-| C7 | Vault list | vault #vault-list | Phone: one column and floating Add login. Desktop: two panes |
-| C8 | List states | vault #vault-states | Skeleton, empty, error with Retry, undecryptable row |
-| C9 | Item detail | vault #item-detail | Masked password, Show, Copy buttons, Edit, Delete, toast |
-| C10 | Add or edit | vault #item-form | Name, Website, Username, Password with Generate, Save, Cancel |
-| C11 | Dialogs | vault #dialogs | Delete and Discard, with the focus note |
-| C12 | Generator | tools #generator | Slider 8 to 64, four checkboxes, Use this password |
-| C13 | Settings | tools #settings | 1 hour / 1 day, Dark / Light, Save settings |
-| C14 | Activity | tools #activity | Table on desktop, cards on phone |
+- [ ] **C1.** `git diff HEAD~1 -- UI_DESIGN.md` Expected: only section 10 changed. Colors, copy and tokens in sections 2 to 6 are untouched.
+- [ ] **C2.** Name and icon in section 3.3 (auth layout: "app name and a small lock icon") still agree with section 10.
 
-- [ ] All 14 rows pass.
+## D. Follow-ups still open (not part of 0.4)
 
-## D. Copy and layout rules
-
-- [ ] **D1.** Copy text matches `UI_DESIGN.md` (spot check 5 strings, for example the sign up warning, the delete dialog and the toast texts).
-- [ ] **D2.** Phone frames are 375 px wide and show the top bar with a menu button. Desktop frames show Activity, Settings and Log out in the top bar.
-- [ ] **D3.** Buttons and inputs are at least 44 px high. Errors show an icon and text, not color only.
-- [ ] **D4.** No placeholder text is left: headings "Forgot master password?" and "Reset master password", button "Request a new link", and the desktop form in the right pane all match UI_DESIGN.md.
-
-## E. Open questions
-
-- [ ] **E1.** All four open questions in `TODO.md` are marked RESOLVED and the answers are in `UI_DESIGN.md` (4.1, 4.4, 4.5, 4.8).
+- [ ] **D1.** Step 0.5 (tokens into the theme file) is waiting for step A1, as `TASKS.md` says.
+- [ ] **D2.** `PRD.md`, `REQUIREMENTS.md` and `DESIGN.md` still need the small updates listed in earlier reports (verification, clipboard time, username event, resend route, link lifetime).
 
 ## Result
 

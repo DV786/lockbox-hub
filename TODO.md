@@ -1,45 +1,39 @@
 # TODO: Current step
 
-## Step 0.3. Low-fidelity wireframes
+## Step 0.4. Design owner sign-off
 
 ### Goal
 
-Make a low-fidelity wireframe for every screen in `UI_DESIGN.md` section 4, at phone and desktop width, so the design owner can review layout before any code. Wireframes use grey boxes and the exact copy text. They do not set colors or fonts.
+Get the design owner's decision on the colors, the name, and the open points in `UI_DESIGN.md` section 10, so frontend work can start with no open design questions.
 
 ### Inputs
 
-- `UI_DESIGN.md` sections 3, 4, 5 and 6
-- Tool chosen by the user: HTML pages in the repo (no external tool)
-
-### Output
-
-`docs/wireframes/`: `index.html` (links), `auth.html`, `vault.html`, `tools.html`, `wireframe.css`. Open `index.html` in any browser.
+- `UI_DESIGN.md` section 2.1 (colors) and section 10 (open design points)
+- The user, who is the design owner for v1
 
 ### Exact actions
 
-1. Make one wireframe per screen: sign up (and check your email), verify email, log in, forgot, reset, vault list (and its states), item detail, add/edit, generator, settings, activity, and the two dialogs.
-2. Show phone (375 px) and desktop (1024 px and up) for each.
-3. Use the copy text from `UI_DESIGN.md` exactly. Mark any text the design does not give as a placeholder.
-4. List open questions. Do not guess.
-5. Tick 0.3 in `TASKS.md`.
+1. Ask the user about each open point, one at a time: accent color, name and logo, icon set.
+2. Record each answer in `UI_DESIGN.md` section 10. If a color changes, check contrast in both themes first.
+3. Tick 0.4 in `TASKS.md`. Do not change other docs.
 
 ### Acceptance criteria
 
-- [x] Every screen in section 4 has a phone and a desktop wireframe
-- [x] Dialogs in section 6 are included
-- [x] Copy text matches `UI_DESIGN.md`; no placeholders are left
-- [x] Desktop uses two panes for vault screens; phone uses one column with the floating Add login button
-- [x] Pages open in a browser with no tools or network
-- [x] Open questions are listed, not guessed
+- [x] Accent color is confirmed or changed (with contrast check)
+- [x] Name and logo are confirmed or changed
+- [x] Icon set is chosen
+- [x] `UI_DESIGN.md` section 10 has no open points left
+- [x] Only `UI_DESIGN.md`, `TASKS.md`, `TODO.md`, `test.md` changed
 
-## Step 0.3 result
+## Step 0.4 result
 
-**Made:** 14 wireframe groups across 3 pages (auth: 6, vault: 5, tools: 3, including the vault states and the dialogs). Each shows phone and desktop.
+**Sign-off (user, 2026-12-21):**
+1. Accent color `#4F46E5` and the whole palette in section 2.1 are final. White text on the accent measures 6.29:1.
+2. Name is "Lockbox Hub", shown as text with a lock icon. No logo file in v1.
+3. Icon set is Lucide (open source). The lock icon is Lucide "lock".
 
-**Open questions (not guessed):**
-1. RESOLVED (user, 2026-12-21): headings are "Forgot master password?" and "Reset master password". Added to UI_DESIGN.md 4.4 and 4.5.
-2. RESOLVED (user, 2026-12-21): the expired-state button is "Request a new link". Added to UI_DESIGN.md 4.5.
-3. RESOLVED (user, 2026-12-21): on desktop the add and edit form opens in the right pane. Added to UI_DESIGN.md 4.8.
-4. RESOLVED (user, 2026-12-21): the Check your email screen has a Resend button (uses the email just entered, same result text as 4.2) and a Back to log in link. Added to UI_DESIGN.md 4.1.
+**Colors changed:** none.
 
 **Open questions:** none.
+
+**Next:** step 0.5 (turn the section 2 tokens into the project theme file). TASKS.md says this is done in step A1 or the first UI step, so it waits for the project to exist.

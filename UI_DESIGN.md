@@ -328,8 +328,10 @@ Build these once and reuse them. Names are for code and must match the component
 6. Check every item in section 8 before marking a screen done.
 7. Ask the design owner before adding any new screen, color, or component.
 
-## 10. Open design points
+## 10. Design decisions (signed off)
 
-- Final accent color: the palette above is a starting point. Confirm before the first release.
-- Logo: the app uses a text name and a lock icon for now.
-- Icon set: pick one open-source set (for example Lucide) and use it everywhere.
+Approved by the design owner on 2026-12-21. There are no open design points for v1.
+
+- Accent color: `--primary` #4F46E5 and the full palette in section 2.1 are final for v1.
+- Name and logo: the app name is "Lockbox Hub", shown as text with a lock icon. There is no logo file in v1.
+- Icon set: Lucide (open source). Use it everywhere. The lock icon is Lucide "lock".
