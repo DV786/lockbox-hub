@@ -12,7 +12,7 @@ Run these checks after step A1. Tick a box when the result matches "Expected". R
 - [ ] **B1.** `npm install` Expected: finishes, 0 vulnerabilities.
 - [ ] **B2.** `npm run lint` Expected: no errors.
 - [ ] **B3.** `npm run build` then `npx tsc --noEmit` Expected: both succeed.
-- [ ] **B4.** `npm run dev`, open http://localhost:3000 Expected: dark page, centered "Lockbox Hub" heading, tab title "Lockbox Hub", no console errors.
+- [ ] **B4.** `npm run dev`, open http://localhost:5000 Expected: dark page, centered "Lockbox Hub" heading, tab title "Lockbox Hub", no console errors.
 
 ## C. Tokens
 

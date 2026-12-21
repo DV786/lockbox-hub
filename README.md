@@ -28,12 +28,12 @@ Planning phase. Phase 1 (discovery) is done. Read `docs/PRD.md` for scope and `d
    - `DATABASE_URL` (Neon connection string)
    - `SESSION_SECRET` (long random string)
    - `EMAIL_API_KEY` (email provider key)
-   - `APP_URL` (for example `http://localhost:3000`)
+   - `APP_URL` (for example `http://localhost:5000`)
 4. Run database migrations: `npm run db:migrate`
 
 ## How to run
 
-- Development: `npm run dev`, then open http://localhost:3000
+- Development: `npm run dev`, then open http://localhost:5000
 - Production build: `npm run build`, then `npm start`
 
 ## How to test

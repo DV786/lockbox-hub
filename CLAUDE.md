@@ -87,7 +87,7 @@ When providing code or solutions:
 
 ## Commands (planned, defined in README; they exist only after TASKS A1–A3)
 
-- `npm install`, `npm run dev` (http://localhost:3000), `npm run build`, `npm start`
+- `npm install`, `npm run dev` (http://localhost:5000), `npm run build`, `npm start`
 - `npm run db:migrate` (Drizzle migrations)
 - `npm test` (unit: crypto, generator, validation), `npm run test:e2e`
 - `npm run lint`, `npm run typecheck`
