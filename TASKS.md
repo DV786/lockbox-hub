@@ -1,0 +1,104 @@
+# Tasks: Lockbox Hub (v1 build list)
+
+Work top to bottom. Tick a box only when the step's acceptance criteria pass. Each step should be a small, reviewable change.
+
+## Phase 0: UI design (do first)
+
+Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screens, components, copy text, and accessibility rules.
+
+- [ ] 0.1. Check `UI_DESIGN.md` against `REQUIREMENTS.md`: every requirement with a screen or UI behavior has a matching section in the design
+- [ ] 0.2. Confirm the copy text in `UI_DESIGN.md` section 4 matches the rules in `PRD.md`
+- [ ] 0.3. Make low-fidelity wireframes for each screen in section 4, at phone and desktop widths (optional tool, for example Figma or paper photos)
+- [ ] 0.4. Get the design owner's sign-off on the colors, the name, and the open points in `UI_DESIGN.md` section 10
+- [ ] 0.5. Turn the section 2 tokens into the theme file in the project (done in step A1 or the first UI step)
+
+## Phase A: Setup
+
+- [ ] A1. Create the Next.js project (App Router, TypeScript, Tailwind CSS, ESLint, src folder)
+- [ ] A2. Add test tools (unit test runner, end-to-end test runner) and the npm scripts listed in README
+- [ ] A3. Add `.env.example` with the variables listed in README
+- [ ] A4. Set up Neon database and connect Drizzle ORM
+- [ ] A5. Write the database schema for all tables in DESIGN.md section 3
+- [ ] A6. Generate and run the first migration
+- [ ] A7. Add security headers and a basic middleware file
+
+## Phase B: Encryption helpers (no UI yet)
+
+- [ ] B1. Add Argon2id key derivation helper (browser)
+- [ ] B2. Add HKDF helper to split the master key into auth key and wrap key
+- [ ] B3. Add AES-256-GCM encrypt and decrypt helpers
+- [ ] B4. Add vault key creation and wrap/unwrap helpers
+- [ ] B5. Unit tests for all crypto helpers (known test vectors, wrong key fails, tampered data fails)
+
+## Phase C: Password generator
+
+- [ ] C1. Add generator function using secure random values
+- [ ] C2. Support length and character type options, and block empty selections
+- [ ] C3. Unit tests (length, character types, randomness check, empty selection error)
+
+## Phase D: Authentication
+
+- [ ] D1. Sign up API: validate input, store user with salt, auth hash, wrapped vault key
+- [ ] D2. Sign up page UI with warning about vault wipe on reset
+- [ ] D3. Email verification: send email, verify token, expire after use
+- [ ] D4. Login API: return salt and KDF params (same shape for unknown emails), check auth key, create session
+- [ ] D5. Login page UI, generic error message
+- [ ] D6. Logout API and button (clears vault key from memory)
+- [ ] D7. Session cookie settings and session timeout (1 hour or 1 day from user settings)
+- [ ] D8. Rate limit on login and sign up
+- [ ] D9. Route protection: vault and settings pages need a valid session
+
+## Phase E: Vault
+
+- [ ] E1. Vault list API (returns encrypted items for the user only)
+- [ ] E2. Vault list page: decrypt in browser and show name and website
+- [ ] E3. Add login API and page form (name, URL, username, password)
+- [ ] E4. Password field: show/hide toggle, Generate button wired to the generator
+- [ ] E5. View item page
+- [ ] E6. Edit item API and page
+- [ ] E7. Delete item API with confirmation dialog
+- [ ] E8. Copy username and copy password buttons, with clipboard auto-clear
+
+## Phase F: Password reset
+
+- [ ] F1. Reset request API (same response for any email) and email with 30-minute link
+- [ ] F2. Reset page: warning about vault wipe, then new master password form
+- [ ] F3. Reset confirm API: check token, delete vault items, update keys, delete sessions, mark token used
+- [ ] F4. Tests: expired token fails, used token fails, vault is empty after reset
+
+## Phase G: Audit log
+
+- [ ] G1. Audit writer helper
+- [ ] G2. Write login success and failure events
+- [ ] G3. Write password viewed and password copied events from the API
+- [ ] G4. Activity page listing the user's own events
+
+## Phase H: Settings and theme
+
+- [ ] H1. Settings API and page: session timeout (1 hour or 1 day)
+- [ ] H2. Theme toggle: dark default, light option, saved per user
+- [ ] H3. Check both themes for contrast
+
+## Phase I: Responsive layout and accessibility
+
+- [ ] I1. Phone layout for all pages
+- [ ] I2. Tablet and desktop layout (list and detail side by side)
+- [ ] I3. Keyboard-only walk through every page
+- [ ] I4. Focus styles, labels, and screen reader error announcements
+- [ ] I5. Run an accessibility check tool and fix critical issues
+
+## Phase J: Testing
+
+- [ ] J1. End-to-end test: sign up, verify, log in, add login, copy, log out
+- [ ] J2. End-to-end test: wrong password shows generic error
+- [ ] J3. End-to-end test: reset wipes vault
+- [ ] J4. End-to-end test: session timeout logs the user out
+- [ ] J5. Confirm no plain-text passwords in database rows or server logs
+
+## Phase K: Deploy
+
+- [ ] K1. Create Vercel project linked to the repo (Hobby plan)
+- [ ] K2. Set environment variables on Vercel
+- [ ] K3. Run migrations on Neon production database
+- [ ] K4. Smoke test on the live URL (sign up, add login, copy, log out)
+- [ ] K5. Write a short launch checklist and usage limit check

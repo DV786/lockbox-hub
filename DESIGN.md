@@ -1,0 +1,229 @@
+# Design: Lockbox Hub (v1)
+
+## 1. Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Frontend and backend | Next.js (App Router), TypeScript | One language, one project, works on Vercel |
+| Styling | Tailwind CSS | Fast theming (dark and light) |
+| Database | PostgreSQL on Neon (free) | Free tier, managed backups |
+| ORM and migrations | Drizzle ORM | Typed queries, simple migrations |
+| Password hashing (server) | Argon2id | Strong and modern |
+| Client crypto | Web Crypto API (AES-256-GCM, HKDF) plus an Argon2id library (WASM) | Runs in the browser, no keys sent to server |
+| Email | Transactional email API (for example Resend) | Password reset and email verification |
+| Hosting | Vercel Hobby plan | Free, personal use only |
+
+Alternative database if Neon limits are hit: Aiven PostgreSQL (free tier, 1 GB).
+
+## 2. Folder structure
+
+```
+lockbox-hub/
+  README.md
+  PRD.md
+  REQUIREMENTS.md
+  DESIGN.md
+  TASKS.md
+  TODO.md
+  .env.example
+  package.json
+  tsconfig.json
+  drizzle.config.ts
+  src/
+    app/                      # Next.js routes (pages and API route handlers)
+      (auth)/
+        signup/page.tsx
+        login/page.tsx
+        reset/page.tsx
+        reset/[token]/page.tsx
+        verify/[token]/page.tsx
+      (vault)/
+        vault/page.tsx
+        vault/new/page.tsx
+        vault/[id]/page.tsx
+        settings/page.tsx
+        activity/page.tsx     # audit log view
+      api/
+        auth/signup/route.ts
+        auth/login/route.ts
+        auth/logout/route.ts
+        auth/reset/route.ts
+        auth/reset/confirm/route.ts
+        auth/verify/route.ts
+        vault/items/route.ts
+        vault/items/[id]/route.ts
+        settings/route.ts
+        audit/route.ts
+      layout.tsx
+      globals.css
+    components/              # UI pieces (buttons, inputs, item list, theme toggle)
+    lib/
+      crypto/                # client-only: key derivation, encrypt, decrypt
+      generator/             # password generator (client-side)
+      auth/                  # server: sessions, password hashing, rate limit
+      db/
+        schema.ts            # Drizzle table definitions
+        client.ts            # database connection
+      email/                 # email sending
+      audit/                 # audit log writer
+      validation/            # input schemas (zod)
+    middleware.ts            # route protection and security headers
+  drizzle/                   # generated migration files
+  tests/
+    unit/
+    e2e/
+```
+
+## 3. Database schema
+
+All sensitive vault data is stored encrypted. Column names below describe purpose only.
+
+**users**
+- id (uuid, primary key)
+- email (text, unique, lowercase)
+- email_verified_at (timestamp, nullable)
+- auth_hash (text): server-side hash of the auth key derived from the master password
+- kdf_salt (bytes): random salt for Argon2id
+- kdf_params (text): Argon2id cost settings, so they can change later
+- wrapped_vault_key (bytes): vault key encrypted with the master key
+- session_timeout (enum: `1h`, `1d`), default `1d`
+- theme (enum: `dark`, `light`), default `dark`
+- created_at, updated_at (timestamp)
+
+**sessions**
+- id (uuid, primary key)
+- user_id (uuid, foreign key to users, on delete cascade)
+- token_hash (text): hash of the session token (token itself is only in the cookie)
+- ip_address (text)
+- user_agent (text)
+- created_at, last_seen_at, expires_at (timestamp)
+
+**vault_items**
+- id (uuid, primary key)
+- user_id (uuid, foreign key to users, on delete cascade, indexed)
+- encrypted_payload (bytes): encrypted JSON with name, url, username, password
+- iv (bytes): AES-GCM nonce
+- version (int): for future format changes
+- created_at, updated_at (timestamp)
+
+**password_reset_tokens**
+- id (uuid, primary key)
+- user_id (uuid, foreign key to users, on delete cascade)
+- token_hash (text)
+- expires_at (timestamp, 30 minutes after creation)
+- used_at (timestamp, nullable)
+
+**email_verification_tokens**
+- id (uuid, primary key)
+- user_id (uuid, foreign key to users, on delete cascade)
+- token_hash (text)
+- expires_at (timestamp)
+- used_at (timestamp, nullable)
+
+**audit_logs**
+- id (uuid, primary key)
+- user_id (uuid, foreign key to users, nullable for failed logins with unknown email)
+- event_type (enum: `login_success`, `login_failure`, `password_viewed`, `password_copied`)
+- item_id (uuid, nullable)
+- ip_address (text)
+- user_agent (text)
+- created_at (timestamp, indexed)
+
+Notes:
+- Vault items are hard-deleted when the user deletes them.
+- Reset deletes all rows in vault_items for that user.
+- Rate limit counters can be kept in memory or in a small table (decided in TASKS step).
+
+## 4. Security design
+
+### 4.1 Keys
+
+```
+master password  --(Argon2id + kdf_salt)-->  master key (256-bit)
+master key       --(HKDF, purpose "auth")-->  auth key      --> sent to server, hashed again with Argon2id, stored as auth_hash
+master key       --(HKDF, purpose "wrap")-->  wrap key
+vault key (random 256-bit, made at sign up)
+  wrapped with wrap key (AES-256-GCM) --> stored as wrapped_vault_key
+  used to encrypt each vault item (AES-256-GCM, fresh IV per item)
+```
+
+- The master password and master key never leave the browser.
+- The server receives only the auth key. It stores a hash of it, so a database leak does not expose the master key.
+- The vault key is needed to read any item. The server cannot decrypt it because it does not have the wrap key.
+
+### 4.2 Sign up flow
+1. Browser asks for email and master password.
+2. Browser makes a random salt and derives master key and auth key.
+3. Browser makes a random vault key and wraps it with the wrap key.
+4. Browser sends email, salt, KDF params, auth key, and wrapped vault key to the server.
+5. Server hashes the auth key with Argon2id and stores everything.
+6. Server sends a verification email.
+
+### 4.3 Login flow
+1. Browser asks for email and master password.
+2. Server returns the salt and KDF params for that email (same response shape for unknown emails, to avoid user enumeration).
+3. Browser derives the auth key and sends it.
+4. Server checks it against auth_hash, creates a session, and sets the cookie.
+5. Server returns wrapped_vault_key. Browser unwraps the vault key with the master key and keeps it in memory only.
+6. Login success or failure is written to audit_logs.
+
+### 4.4 Vault item flow
+- Save: browser encrypts the item JSON with the vault key and a new IV, then sends encrypted_payload and iv.
+- Read: browser gets encrypted items, decrypts in memory, and shows them.
+- Copy: browser copies the value to the clipboard, clears it after the timeout, and logs `password_copied` or the username copy event through the API.
+- View password: browser logs `password_viewed` through the API.
+
+### 4.5 Session and timeout
+- Session token is random (at least 256 bits). Only its hash is stored in the database.
+- Cookie is HttpOnly, Secure, SameSite=Strict.
+- Session expires after the user setting (1 hour or 1 day). Idle timeout is refreshed on activity.
+- On timeout or logout, the browser clears the vault key from memory.
+
+### 4.6 Password reset (vault is wiped)
+1. User requests reset with email. Server sends a link with a random token that expires in 30 minutes.
+2. Server does not reveal whether the email exists.
+3. User opens the link and sees a warning: the vault will be deleted.
+4. User sets a new master password. Browser creates a new salt, new master key, new auth key, and new vault key.
+5. Server verifies the token, deletes all vault_items for the user, updates the user row with the new values, and marks the token used.
+6. All existing sessions for that user are deleted.
+
+### 4.7 Other controls
+- Rate limit login and reset endpoints per IP and per account.
+- Argon2id parameters are set in one config file and stored per user (kdf_params), so they can be raised later.
+- Security headers via middleware: Content-Security-Policy, Strict-Transport-Security, X-Frame-Options (DENY), Referrer-Policy, X-Content-Type-Options.
+- Server logs never include request bodies for auth or vault routes.
+- The Argon2id library is loaded only on pages that need it.
+
+## 5. Main user flows
+
+### 5.1 Sign up
+Sign up page -> enter email and master password -> confirm screen says the master password cannot be reset without wiping the vault -> submit -> verification email -> click link -> login page.
+
+### 5.2 Log in
+Login page -> enter email and master password -> vault page (list of login names and websites).
+
+### 5.3 Add a login
+Vault page -> Add login -> enter name, URL, username -> password field with Generate button (length and character options) -> Save -> item appears in list.
+
+### 5.4 Copy a login
+Vault page -> select item -> Copy username or Copy password -> toast says copied, clipboard clears after the timeout.
+
+### 5.5 Edit or delete a login
+Item page -> Edit (same form as add) -> Save. Or Delete -> confirm dialog -> item removed.
+
+### 5.6 Reset master password
+Login page -> Forgot master password -> enter email -> open email link -> warning about vault wipe -> set new master password -> log in again.
+
+### 5.7 Settings
+Settings page -> session timeout (1 hour or 1 day) -> theme (dark or light) -> Save.
+
+### 5.8 Activity
+Activity page -> list of login success, login failure, password viewed, and password copied events with time and device.
+
+## 6. Layout and accessibility
+
+- Mobile first: single column on phone, list and detail side by side on desktop.
+- Dark theme uses CSS variables, so light theme is a second set of values.
+- Use semantic HTML, labels on every input, and ARIA only where needed.
+- Keyboard: every action reachable with Tab, Enter, and Escape closes dialogs.
+- Contrast target: WCAG 2.2 AA (4.5:1 for normal text).
