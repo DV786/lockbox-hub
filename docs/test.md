@@ -1,40 +1,44 @@
-# Test: Step A5 (database schema)
+# Test: Step A6 (first migration)
 
-Run these checks after step A5. Tick a box when the result matches "Expected". Run commands from the repo root. Do not print `DATABASE_URL`.
+Run these checks after step A6. Tick a box when the result matches "Expected". Run commands from the repo root. Do not print `DATABASE_URL`.
 
 ## A. Scope
 
-- [x] **A1.** `grep -nE "A5\.|A6\." docs/TASKS.md` Expected: A5 is `[x]`; A6 is `[ ]`.
-- [x] **A2.** `git status --short` Expected: `src/lib/db/schema.ts`, `tests/unit/schema.test.ts`, `docs/` only. No `drizzle/` folder, no `tmp-*` file, no `package.json` change.
+- [x] **A1.** `grep -nE "A6\.|A7\." docs/TASKS.md` Expected: A6 is `[x]`; A7 is `[ ]`.
+- [x] **A2.** `git status --short` Expected: `package.json`, `drizzle/`, `docs/` only. No `tmp-*` file, no `.env.local`, no `src/` change.
 
-## B. Schema file
+## B. Scripts and files
 
-- [x] **B1.** `grep -c "pgTable(" src/lib/db/schema.ts` Expected: 6.
-- [x] **B2.** `grep -c "pgEnum(" src/lib/db/schema.ts` Expected: 3.
-- [x] **B3.** `grep -niE '"(password|master_key|vault_key)"' src/lib/db/schema.ts` Expected: no output (only `auth_hash`, `wrapped_vault_key`, `encrypted_payload` exist).
-- [x] **B4.** Open `schema.ts` and compare with `DESIGN.md` section 3. Expected: every column in the design is present with the same name; `audit_logs.item_id` has no `.references(`.
+- [x] **B1.** `grep -E "db:(generate|migrate)" package.json` Expected: both scripts, running `drizzle-kit generate` and `drizzle-kit migrate`.
+- [x] **B2.** `ls drizzle drizzle/meta` Expected: one `0000_*.sql`, plus `_journal.json` and `0000_snapshot.json`.
+- [x] **B3.** `git check-ignore drizzle` Expected: no output (the folder is tracked).
+- [x] **B4.** `grep -c "CREATE TABLE" drizzle/0000_*.sql` Expected: 6.
+- [x] **B5.** `grep -rn "npg_\|neon.tech\|postgres://\|postgresql://" drizzle` Expected: no output.
 
-## C. Unit tests
+## C. Live database
 
-- [x] **C1.** `npm test` Expected: 7 tests pass in `tests/unit/schema.test.ts`.
+Use one temporary script (`node --env-file=.env.local tmp-db-check.mjs`, delete it after).
 
-## D. Generated SQL (read only)
+- [x] **C1.** Tables in `public` Expected: `audit_logs`, `email_verification_tokens`, `password_reset_tokens`, `sessions`, `users`, `vault_items`.
+- [x] **C2.** Enums Expected: `audit_event_type` (4 values), `session_timeout` (`1h`, `1d`), `theme` (`dark`, `light`).
+- [x] **C3.** Indexes ending in `_idx` Expected: 6. Foreign keys with `CASCADE` delete Expected: 5.
+- [x] **C4.** `select count(*) from drizzle.__drizzle_migrations` Expected: 1.
+- [x] **C5.** `npm run db:migrate` a second time Expected: succeeds, and C4 is still 1.
 
-- [x] **D1.** `npx drizzle-kit generate` Expected: "6 tables", with `users` 11 columns, `audit_logs` 7 columns and 2 indexes.
-- [x] **D2.** `grep -o "ON DELETE cascade" drizzle/*.sql | wc -l` Expected: 5 (sessions, vault_items, both token tables, audit_logs).
-- [x] **D3.** `grep -o "UNIQUE(" drizzle/*.sql | wc -l` Expected: 4 (email and the three token hashes).
-- [x] **D4.** `grep -n "users_email_lowercase" drizzle/*.sql` Expected: the `CHECK` line is present.
-- [x] **D5.** Delete the generated folder: `rm -rf drizzle`. Expected: no `drizzle/` folder (migrations are A6).
+## D. Rules (inside `begin` ... `rollback`)
 
-## E. Database untouched
+- [x] **D1.** Insert a user with only the required columns. Expected: `session_timeout` is `1d` and `theme` is `dark`.
+- [x] **D2.** Insert an email with capital letters. Expected: rejected by `users_email_lowercase`.
+- [x] **D3.** Insert the same email twice. Expected: rejected (unique).
+- [x] **D4.** Insert a vault item, an audit row with its `item_id`, then delete the item. Expected: the audit row is still there.
+- [x] **D5.** Delete the user. Expected: their sessions and audit rows are gone.
+- [x] **D6.** After `rollback`, count rows in `users` and `audit_logs`. Expected: 0 and 0.
 
-- [x] **E1.** Run a temporary script (`node --env-file=.env.local`) that counts tables in the `public` schema through `information_schema.tables`. Expected: 0. Delete the script after.
+## E. Not broken
 
-## F. Not broken
+- [x] **E1.** `npm run lint`, `npm run typecheck`, `npm test` Expected: all pass (7 tests).
+- [x] **E2.** `npm run build` Expected: succeeds.
 
-- [x] **F1.** `npm run lint`, `npm run typecheck` Expected: no errors.
-- [x] **F2.** `npm run build` Expected: succeeds.
+## F. Not included
 
-## G. Not included
-
-- [x] **G1.** No migration run, no `db:*` scripts in `package.json`, no queries, no API routes.
+- [x] **F1.** No queries, API routes, seed data or middleware exist yet.

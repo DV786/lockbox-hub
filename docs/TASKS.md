@@ -19,7 +19,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] A3. Add `.env.example` with the variables listed in README
 - [x] A4. Set up Neon database and connect Drizzle ORM
 - [x] A5. Write the database schema for all tables in DESIGN.md section 3
-- [ ] A6. Generate and run the first migration
+- [x] A6. Generate and run the first migration
 - [ ] A7. Add security headers and a basic middleware file
 
 ## Phase B: Encryption helpers (no UI yet)
