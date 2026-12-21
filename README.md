@@ -1,2 +1,48 @@
-# lockbox-hub
-A personal password manager web app with zero-knowledge encryption. Store logins in an encrypted vault, generate strong passwords, and copy them with one click. Built with Next.js, TypeScript, and PostgreSQL
+# Lockbox Hub
+
+Lockbox Hub is a personal password manager web app. Users sign up with email and a master password, then save their logins in an encrypted vault. The server never sees the master password or the saved passwords in plain text (zero-knowledge, end-to-end encryption).
+
+## Status
+
+Planning phase. Phase 1 (discovery) is done. Read `PRD.md` for scope and `DESIGN.md` for the technical plan.
+
+## Tech stack
+
+- Next.js (App Router) with TypeScript
+- Tailwind CSS for styling
+- PostgreSQL, hosted on Neon (free tier)
+- Hosting on Vercel (Hobby plan, personal use only)
+
+## Prerequisites
+
+- Node.js 20 or newer
+- npm
+- A Neon PostgreSQL database (free) and its connection string
+- A transactional email provider for password reset emails (for example Resend, free tier)
+
+## Installation
+
+1. Clone the repo and open the folder.
+2. Install dependencies: `npm install`
+3. Copy `.env.example` to `.env.local` and fill in:
+   - `DATABASE_URL` (Neon connection string)
+   - `SESSION_SECRET` (long random string)
+   - `EMAIL_API_KEY` (email provider key)
+   - `APP_URL` (for example `http://localhost:3000`)
+4. Run database migrations: `npm run db:migrate`
+
+## How to run
+
+- Development: `npm run dev`, then open http://localhost:3000
+- Production build: `npm run build`, then `npm start`
+
+## How to test
+
+- Unit tests (crypto helpers, password generator, validation): `npm test`
+- End-to-end tests (sign up, log in, vault, reset): `npm run test:e2e`
+- Lint and type check: `npm run lint` and `npm run typecheck`
+
+## Important notes
+
+- If a user resets their master password by email, the vault is wiped. The data cannot be recovered because the server cannot decrypt it. The app must show this warning before the reset.
+- Free hosting plans have usage limits. Check the Vercel and Neon usage pages.
