@@ -1,55 +1,59 @@
 # TODO: Current step
 
-## Step A4. Set up Neon database and connect Drizzle ORM
+## Step A5. Write the database schema
 
 ### Goal
 
-Connect the app to the Neon PostgreSQL database through Drizzle ORM, on the server only, with the credentials kept out of git and out of client code.
+Define all six tables from `DESIGN.md` section 3 as Drizzle tables in `src/lib/db/schema.ts`, with the keys, indexes and defaults the design needs. The database itself is not changed in this step (the first migration is A6).
 
 ### Inputs
 
-- `DESIGN.md` section 1 (Neon, Drizzle) and section 2 (`drizzle.config.ts`, `src/lib/db/schema.ts`, `src/lib/db/client.ts`)
-- User choices: Neon serverless driver with the WebSocket pool (needed for transactions in the reset flow). The user created the Neon project and supplied the pooled connection string, which is stored only in `.env.local`.
+- `DESIGN.md` section 3 (tables, columns, notes) and section 4 (what each column holds)
+- User choice: `audit_logs.item_id` is a plain uuid with no foreign key (items are hard-deleted, the history stays)
 
 ### Skills used
 
-- `nodejs-backend-patterns` (ideas only): connection pooling, secrets only from environment variables, fail fast when `DATABASE_URL` is missing.
-- `senior-architect` (checklist only): compared the three driver options (`neon-serverless` pool, `neon-http`, `pg`) against the transaction need in the reset flow and the Vercel Hobby limits.
+- `senior-architect` (checklist only): key, index and on-delete decisions, written down below.
+- `nodejs-backend-patterns` (ideas only): index the columns used to look up a user's rows, and keep ownership (`user_id`) on every user-owned table.
 
 ### Exact actions
 
-1. Install `drizzle-orm`, `@neondatabase/serverless`, `server-only` (runtime) and `drizzle-kit` (dev).
-2. Store `DATABASE_URL` in `.env.local` (git-ignored). Never in chat, code or docs.
-3. Add `drizzle.config.ts` (loads `.env.local` through `@next/env`, schema path, `drizzle/` output).
-4. Add `src/lib/db/client.ts` (server-only, WebSocket pool, `db` export) and an empty `src/lib/db/schema.ts` placeholder.
-5. Check the connection and a transaction with a temporary script, then delete it.
-6. Tick A4 in `TASKS.md`. Do not add tables (A5), migrations or `db:*` scripts (A6), or any API route.
+1. Write `users`, `sessions`, `vault_items`, `password_reset_tokens`, `email_verification_tokens`, `audit_logs`, and the three enums (`session_timeout`, `theme`, `audit_event_type`) in `src/lib/db/schema.ts`.
+2. Add `tests/unit/schema.test.ts` that checks the tables, key columns, cascades, unique token hashes, and the `item_id` choice.
+3. Generate the SQL once to read it, then delete it (migrations are A6). Confirm Neon still has no tables.
+4. Tick A5 in `TASKS.md`. Do not run a migration, add `db:*` scripts, or add queries or API routes.
 
 ### Acceptance criteria
 
-- [x] `.env.local` has `DATABASE_URL` and is ignored by git
-- [x] A query against Neon succeeds (PostgreSQL 18.7, database `neondb`)
-- [x] A transaction (create, insert, select inside `db.transaction`) succeeds
-- [x] `client.ts` imports `server-only`, so a client component cannot import it
-- [x] `drizzle-kit` loads `drizzle.config.ts` and reads the schema without errors
-- [x] `npm run lint`, `typecheck`, `test` and `build` pass
-- [x] No tables, migrations, scripts, API routes, or temporary files left behind
+- [x] All 6 tables and 3 enums match `DESIGN.md` section 3
+- [x] Child tables reference `users` with `on delete cascade`; `audit_logs.item_id` has no foreign key
+- [x] Token hashes (sessions, reset, verification) and `users.email` are unique; email must be lowercase (database check)
+- [x] No plain password, master key or vault key column exists
+- [x] The generated SQL is valid and reviewed; `drizzle/` is deleted afterwards
+- [x] Neon has 0 tables in `public` (nothing applied)
+- [x] `npm test`, `lint`, `typecheck` pass
 
-## Step A4 result
+## Step A5 result
 
-**Installed:** `drizzle-orm` 0.45.4, `@neondatabase/serverless` 1.2.2, `server-only` 0.0.1, `drizzle-kit` 0.31.11 (dev).
+**File:** `src/lib/db/schema.ts` (6 tables, 3 enums). New test: `tests/unit/schema.test.ts` (7 tests).
 
-**Files:** `drizzle.config.ts`, `src/lib/db/client.ts`, `src/lib/db/schema.ts` (placeholder, `export {}`), `package.json`, `package-lock.json`. `.env.local` is not committed.
+**Decisions that the design left open:**
+- `timestamp` columns are `timestamptz`.
+- `users.email` has a database check `email = lower(email)` besides the unique rule.
+- `token_hash` is unique on sessions, reset tokens and verification tokens (lookups go by hash).
+- Indexes: `user_id` on `sessions`, `vault_items` and both token tables; `audit_logs` on `created_at` (design) and on `(user_id, created_at)` for the activity page.
+- `ip_address` and `user_agent` are nullable (they may be unknown).
+- `audit_logs.user_id` is nullable (unknown email) with `on delete cascade`.
+- `password_reset_tokens` and `email_verification_tokens` have only the columns listed in the design (no `created_at`). `expires_at` is set by the app (30 minutes and 24 hours).
+- `bytea` columns are typed as Node `Buffer`.
+- `updated_at` uses `$onUpdate`, which Drizzle applies in app code, not as a database trigger.
 
-**Connection:** Neon pooled host, `sslmode=require` and `channel_binding=require` both work with the WebSocket driver. Node 22 has a built-in WebSocket, so the `ws` package is not needed.
+**Not in A5 (per the design):** rate limit counters. Step D8 decides where they live.
 
-**Security notes:**
-- The connection string was pasted into the chat to save time. It is therefore in the session transcript. **Reset the `neondb_owner` password in Neon (Branch > Roles) after A6, and update `.env.local`.**
-- `client.ts` uses `import "server-only"`.
-- The temporary check script printed no secrets and was deleted. `drizzle-kit generate` left an empty `drizzle/` folder, which was removed (migrations are A6).
+**Note:** Vitest prints a warning about its config being loaded as CommonJS (from A2). It is harmless. A later step can rename the file to `vitest.config.mts`.
 
-**Skills used (result):** `nodejs-backend-patterns` confirmed the fail-fast and env-only approach. `senior-architect` backed the driver choice. Neither changed any file.
+**Skills used (result):** both were checklists. They did not change any file.
 
-**Open questions for A6:** `drizzle-kit migrate` may work better with a non-pooled (direct) connection string. Decide in A6.
+**Open questions:** none.
 
-**Next:** step A5 (write the database schema for all tables in `DESIGN.md` section 3). Not started.
+**Next:** step A6 (generate and run the first migration). It writes to your Neon database and adds `db:generate` and `db:migrate` scripts. Not started.
