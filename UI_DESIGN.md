@@ -23,7 +23,8 @@ Use CSS variables named like the token. Dark is the default theme. Light is set 
 | `--bg` | #0B0F19 | #F8FAFC | Page background |
 | `--surface` | #141A29 | #FFFFFF | Cards, dialogs, top bar |
 | `--surface-2` | #1C2435 | #F1F5F9 | Inputs, hover rows, code-like boxes |
-| `--border` | #2A3347 | #E2E8F0 | Dividers, input borders |
+| `--border` | #2A3347 | #E2E8F0 | Dividers and card edges |
+| `--border-input` | #64748B | #64748B | Edges of inputs, checkboxes, radios, and outlined buttons (3:1 or more) |
 | `--text` | #F1F5F9 | #0F172A | Main text |
 | `--text-muted` | #94A3B8 | #475569 | Help text, labels, timestamps |
 | `--primary` | #4F46E5 | #4F46E5 | Primary buttons, selected states |
@@ -49,7 +50,7 @@ Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text). Do no
 
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48. Use only these values.
 - Corner radius: 8px for inputs and buttons, 12px for cards and dialogs, 999px for pills and avatars.
-- Border: 1px solid `--border`.
+- Border: 1px solid `--border` for dividers and cards. Form controls use `--border-input`.
 - Shadows: dark theme uses a subtle shadow only on dialogs. Light theme uses a soft shadow on cards.
 
 ### 2.4 Focus ring
@@ -80,6 +81,8 @@ Max content width on desktop: 1200px, centered.
 - Right: theme toggle (icon button), Activity link, Settings link, Log out button.
 - On phone: the top bar shows the app name, theme toggle, and a menu button that opens Activity, Settings, and Log out.
 - Height: 56px. Background: `--surface`. Bottom border: `--border`.
+- Log out: ends the session, clears the vault key from memory, and goes to the log in page.
+- Theme toggle: changes the theme right away and saves the choice for the account (same value as Settings, see 4.10).
 
 ### 3.2 Floating add button (phone only)
 
@@ -92,6 +95,7 @@ Max content width on desktop: 1200px, centered.
 - Centered card, max width 400px, on `--bg`.
 - App name and a small lock icon at the top.
 - No top bar.
+- Theme: always dark, because the user is not known yet. After log in, the saved theme applies.
 
 ## 4. Screens
 
@@ -134,6 +138,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Error (any wrong detail): "Email or master password is incorrect." Never say which one is wrong.
   - Rate limited: "Too many attempts. Try again in a few minutes."
   - Session expired (from redirect): info banner "You were logged out for your safety. Log in again."
+  - Email not verified (shown only after the email and master password are correct): danger banner "Verify your email before you log in." with a Resend button (same as 4.2).
 
 ### 4.4 Forgot master password
 
@@ -211,7 +216,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 ### 4.9 Password generator (panel)
 
 - **Purpose:** make a strong password.
-- **Location:** a panel under the password field in the add/edit form, or a dialog from anywhere else.
+- **Location:** a panel under the password field in the add/edit form.
 - **Parts:**
   - Generated password shown in monospace, read-only, full width
   - Button "Regenerate" (icon and text)
@@ -220,6 +225,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Checkboxes: "Uppercase letters (A-Z)", "Lowercase letters (a-z)", "Numbers (0-9)", "Symbols (!@#$...)"
   - Button "Use this password" (primary)
 - **Rules:**
+  - The password is made in the browser with a secure random source. It is never sent to the server.
   - At least one checkbox must stay on. If the user turns off the last one, that checkbox stays on and shows the text "Keep at least one option on."
   - Strength text under the password: "Strong", "Very strong" (based on length and types). Do not use color alone.
 
@@ -242,6 +248,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Help text "These events are recorded for your account."
   - List or table with columns: Event, Time, Device (browser and IP).
   - Event labels: "Logged in", "Failed login attempt", "Password viewed", "Password copied".
+  - Rows show only the event, time, and device. They never show a password or any item value.
 - **Layout:** table on desktop, stacked cards on phone.
 - **States:** loading skeleton; empty "No activity yet."; error with Retry.
 
@@ -257,7 +264,7 @@ Build these once and reuse them. Names are for code and must match the component
 | `Button` | Actions | Variants: primary, secondary, ghost, danger. Sizes: default (44px high), small (36px, desktop only) |
 | `TextField` | Text input with label and help or error text | Label is always visible. Error text linked with `aria-describedby` |
 | `PasswordField` | Password input | Show/hide toggle with `aria-pressed`. Optional Generate button |
-| `PasswordGenerator` | Generator panel | Used inside add/edit and as a dialog |
+| `PasswordGenerator` | Generator panel | Used inside add/edit |
 | `Checkbox` and `RadioGroup` | Choices | Labels are clickable. Group has a fieldset and legend |
 | `Banner` | Info, warning, danger, success messages | Has icon and text. Uses `role="status"` for info and `role="alert"` for errors |
 | `Toast` | Short messages after an action | Stays 5 seconds, or 30 seconds for copy. Has a close button. Announced politely |

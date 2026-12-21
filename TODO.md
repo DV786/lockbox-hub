@@ -41,3 +41,32 @@ Make sure `UI_DESIGN.md` covers every screen and UI behavior in `REQUIREMENTS.md
 ### When done
 
 Report the result in this file, then move to step 0.2 (sign-off, which needs the user), or to A1 if the user says to skip sign-off.
+
+## Step 0.1 result
+
+**Items checked:** all items in REQUIREMENTS.md sections 1 (13), 3 (9), 4 (7), 5 (6), and 6 (9). Sections 2, 7, and 8 skipped (no screen).
+
+**Coverage:**
+- Section 1: sign up 4.1; verify 4.2; log in and generic error 4.3; reset request 4.4; reset page, warning, wipe, expired or used link 4.5; session timeout 4.10 and 6.3; logout 3.1. Cookie flags have no UI (DESIGN.md 4.5).
+- Section 3: view 4.7; add and edit 4.8; delete 4.7 and 6.1; copy, show/hide, clipboard clear 4.7 and section 7; list shows name and website only 4.6.
+- Section 4: generator 4.9; available in add/edit 4.8; copy 4.9.
+- Section 5: events and own log 4.11.
+- Section 6: dark default and light option 2.1 and 4.10; layouts 2.6; keyboard, focus, labels, announced errors section 8.
+
+**Items fixed (UI_DESIGN.md only, no new screens):**
+1. 3.1: added what Log out does (ends session, clears vault key) and that the top-bar theme toggle saves the choice for the account.
+2. 4.3: added the "email not verified" state, with a Resend button (verified-email rule in REQUIREMENTS section 1 had no login state).
+3. 4.9: added that the password is made in the browser with a secure random source.
+4. 4.11: added that the log never shows passwords or item values.
+
+**Reset warning vs PRD 4.1:** PRD says "the vault is wiped on reset". UI copy (4.1 and 4.5) says "saved logins will be deleted". Same meaning, and README says "wiped". No change made. Wording differs on purpose (plain language for users).
+
+**Colors changed:** none (one token added: `--border-input`, see open question 4). Every text pair in section 2.1 passes 4.5:1 in its theme. Lowest: `--success` on `--surface-2` (light) 5.01, `--link` on `--surface-2` (dark) 5.20, `--danger` on `--danger-bg` (light) 5.30.
+
+**Open questions (not guessed):**
+1. RESOLVED (user, 2026-12-21): login is blocked until the email is verified. The 4.3 unverified state stays. PRD.md section 7 and REQUIREMENTS.md still say "suggested, to confirm"; update them in a later step.
+2. RESOLVED (user, 2026-12-21): the 4.3 wording "Verify your email before you log in." is approved.
+3. RESOLVED (user, 2026-12-21): only password viewed and password copied are logged. Copying a username is not logged. DESIGN.md 4.4 still mentions a username copy event; fix it in a later step.
+4. RESOLVED (user, 2026-12-21): added token `--border-input` #64748B (both themes) in UI_DESIGN.md 2.1 and 2.3. Contrast against bg, surface, surface-2: dark 4.02, 3.65, 3.26; light 4.55, 4.76, 4.34 (all 3:1 or more). `--border` is kept for dividers.
+5. RESOLVED (user, 2026-12-21): auth pages always use the dark theme; added to UI_DESIGN.md 3.3.
+6. RESOLVED (user, 2026-12-21): the generator is a panel in add/edit only. Dialog wording removed from UI_DESIGN.md 4.9 and the component table.
