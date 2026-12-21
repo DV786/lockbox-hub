@@ -20,11 +20,8 @@ Alternative database if Neon limits are hit: Aiven PostgreSQL (free tier, 1 GB).
 ```
 lockbox-hub/
   README.md
-  PRD.md
-  REQUIREMENTS.md
-  DESIGN.md
-  TASKS.md
-  TODO.md
+  CLAUDE.md
+  docs/                     # PRD, REQUIREMENTS, DESIGN, UI_DESIGN, TASKS, TODO, test, wireframes/
   .env.example
   package.json
   tsconfig.json
@@ -50,6 +47,7 @@ lockbox-hub/
         auth/reset/route.ts
         auth/reset/confirm/route.ts
         auth/verify/route.ts
+        auth/resend/route.ts      # resend verification email, same answer for any email
         vault/items/route.ts
         vault/items/[id]/route.ts
         settings/route.ts
@@ -117,7 +115,7 @@ All sensitive vault data is stored encrypted. Column names below describe purpos
 - id (uuid, primary key)
 - user_id (uuid, foreign key to users, on delete cascade)
 - token_hash (text)
-- expires_at (timestamp)
+- expires_at (timestamp, 24 hours after creation)
 - used_at (timestamp, nullable)
 
 **audit_logs**
@@ -170,7 +168,7 @@ vault key (random 256-bit, made at sign up)
 ### 4.4 Vault item flow
 - Save: browser encrypts the item JSON with the vault key and a new IV, then sends encrypted_payload and iv.
 - Read: browser gets encrypted items, decrypts in memory, and shows them.
-- Copy: browser copies the value to the clipboard, clears it after the timeout, and logs `password_copied` or the username copy event through the API.
+- Copy: browser copies the value to the clipboard, clears it after 30 seconds, and logs `password_copied` through the API. Copying a username is not logged.
 - View password: browser logs `password_viewed` through the API.
 
 ### 4.5 Session and timeout

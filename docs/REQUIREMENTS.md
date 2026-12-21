@@ -5,7 +5,7 @@ Check a box when the feature is built and tested.
 ## 1. Authentication
 
 - [ ] User can sign up with email and master password
-- [ ] User must verify email before first login (suggested, to confirm)
+- [ ] User must verify email before first login (verification link valid for 24 hours, single use)
 - [ ] User can log in with email and master password
 - [ ] User can log out from the current device
 - [ ] User sees a generic error on wrong email or password (no hint which one is wrong)
@@ -37,7 +37,7 @@ Check a box when the feature is built and tested.
 - [ ] User can copy the username with one click
 - [ ] User can copy the password with one click
 - [ ] Password is hidden by default, with a show/hide toggle
-- [ ] Clipboard is cleared automatically after a set time (suggested 30 seconds, to confirm)
+- [ ] Clipboard is cleared automatically after 30 seconds
 - [ ] Vault list shows the login name and website only
 
 ## 4. Password generator

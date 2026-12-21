@@ -23,7 +23,8 @@ Use CSS variables named like the token. Dark is the default theme. Light is set 
 | `--bg` | #0B0F19 | #F8FAFC | Page background |
 | `--surface` | #141A29 | #FFFFFF | Cards, dialogs, top bar |
 | `--surface-2` | #1C2435 | #F1F5F9 | Inputs, hover rows, code-like boxes |
-| `--border` | #2A3347 | #E2E8F0 | Dividers, input borders |
+| `--border` | #2A3347 | #E2E8F0 | Dividers and card edges |
+| `--border-input` | #64748B | #64748B | Edges of inputs, checkboxes, radios, and outlined buttons (3:1 or more) |
 | `--text` | #F1F5F9 | #0F172A | Main text |
 | `--text-muted` | #94A3B8 | #475569 | Help text, labels, timestamps |
 | `--primary` | #4F46E5 | #4F46E5 | Primary buttons, selected states |
@@ -49,7 +50,7 @@ Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text). Do no
 
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48. Use only these values.
 - Corner radius: 8px for inputs and buttons, 12px for cards and dialogs, 999px for pills and avatars.
-- Border: 1px solid `--border`.
+- Border: 1px solid `--border` for dividers and cards. Form controls use `--border-input`.
 - Shadows: dark theme uses a subtle shadow only on dialogs. Light theme uses a soft shadow on cards.
 
 ### 2.4 Focus ring
@@ -80,6 +81,8 @@ Max content width on desktop: 1200px, centered.
 - Right: theme toggle (icon button), Activity link, Settings link, Log out button.
 - On phone: the top bar shows the app name, theme toggle, and a menu button that opens Activity, Settings, and Log out.
 - Height: 56px. Background: `--surface`. Bottom border: `--border`.
+- Log out: ends the session, clears the vault key from memory, and goes to the log in page.
+- Theme toggle: changes the theme right away and saves the choice for the account (same value as Settings, see 4.10).
 
 ### 3.2 Floating add button (phone only)
 
@@ -92,6 +95,7 @@ Max content width on desktop: 1200px, centered.
 - Centered card, max width 400px, on `--bg`.
 - App name and a small lock icon at the top.
 - No top bar.
+- Theme: always dark, because the user is not known yet. After log in, the saved theme applies.
 
 ## 4. Screens
 
@@ -113,12 +117,12 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Loading: button shows spinner and text "Creating account..." and is disabled.
   - Error (email taken): show a generic message "We could not create this account. Try a different email or log in."
   - Error (passwords do not match): under the confirm field, "Passwords do not match."
-- **After success:** go to a "Check your email" screen. Text: "We sent a link to {email}. Open it to verify your account."
+- **After success:** go to a "Check your email" screen. Text: "We sent a link to {email}. Open it to verify your account." Below it: a "Resend" button (uses the email just entered; result text as in 4.2) and a link "Back to log in".
 
 ### 4.2 Verify email
 
 - **Purpose:** confirm the email link.
-- **States:** verifying (spinner), success ("Your email is verified. Log in to continue." with a Log in button), expired or used link ("This link is no longer valid. Request a new one." with a Resend button).
+- **States:** verifying (spinner), success ("Your email is verified. Log in to continue." with a Log in button), expired or used link ("This link is no longer valid. Request a new one." with an email field and a Resend button). After Resend, always show "If this email needs verification, we sent a new link."
 
 ### 4.3 Log in
 
@@ -134,16 +138,19 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Error (any wrong detail): "Email or master password is incorrect." Never say which one is wrong.
   - Rate limited: "Too many attempts. Try again in a few minutes."
   - Session expired (from redirect): info banner "You were logged out for your safety. Log in again."
+  - Email not verified (shown only after the email and master password are correct): danger banner "Verify your email before you log in." with a Resend button (same as 4.2).
 
 ### 4.4 Forgot master password
 
 - **Purpose:** request a reset email.
+- **Layout:** auth card. Heading "Forgot master password?"
 - **Parts:** email field, primary button "Send reset link", link "Back to log in".
 - **After submit (always the same):** "If this email has an account, we sent a reset link. The link expires in 30 minutes."
 
 ### 4.5 Reset master password
 
 - **Purpose:** set a new master password from the email link.
+- **Layout:** auth card. Heading "Reset master password"
 - **Parts:**
   - Danger banner (always visible): "Resetting your master password will delete all your saved logins. This cannot be undone."
   - Checkbox: "I understand my saved logins will be deleted." (required)
@@ -152,7 +159,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Primary button (danger style): "Reset and delete my logins"
 - **States:**
   - Loading: "Resetting..." on the button.
-  - Link expired or used: "This reset link is no longer valid. Request a new one." with a button to the Forgot page.
+  - Link expired or used: "This reset link is no longer valid. Request a new one." with a button "Request a new link" to the Forgot page.
 
 ### 4.6 Vault (list)
 
@@ -191,6 +198,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 ### 4.8 Add or edit login
 
 - **Purpose:** create or change a login.
+- **Layout:** on desktop the form opens in the right pane and the list stays on the left. On phone it is a full screen.
 - **Parts (form, in this order):**
   - Name (required). Placeholder "For example, Work email"
   - Website (optional). Placeholder "https://example.com"
@@ -211,7 +219,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 ### 4.9 Password generator (panel)
 
 - **Purpose:** make a strong password.
-- **Location:** a panel under the password field in the add/edit form, or a dialog from anywhere else.
+- **Location:** a panel under the password field in the add/edit form.
 - **Parts:**
   - Generated password shown in monospace, read-only, full width
   - Button "Regenerate" (icon and text)
@@ -220,6 +228,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Checkboxes: "Uppercase letters (A-Z)", "Lowercase letters (a-z)", "Numbers (0-9)", "Symbols (!@#$...)"
   - Button "Use this password" (primary)
 - **Rules:**
+  - The password is made in the browser with a secure random source. It is never sent to the server.
   - At least one checkbox must stay on. If the user turns off the last one, that checkbox stays on and shows the text "Keep at least one option on."
   - Strength text under the password: "Strong", "Very strong" (based on length and types). Do not use color alone.
 
@@ -242,6 +251,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Help text "These events are recorded for your account."
   - List or table with columns: Event, Time, Device (browser and IP).
   - Event labels: "Logged in", "Failed login attempt", "Password viewed", "Password copied".
+  - Rows show only the event, time, and device. They never show a password or any item value.
 - **Layout:** table on desktop, stacked cards on phone.
 - **States:** loading skeleton; empty "No activity yet."; error with Retry.
 
@@ -257,7 +267,7 @@ Build these once and reuse them. Names are for code and must match the component
 | `Button` | Actions | Variants: primary, secondary, ghost, danger. Sizes: default (44px high), small (36px, desktop only) |
 | `TextField` | Text input with label and help or error text | Label is always visible. Error text linked with `aria-describedby` |
 | `PasswordField` | Password input | Show/hide toggle with `aria-pressed`. Optional Generate button |
-| `PasswordGenerator` | Generator panel | Used inside add/edit and as a dialog |
+| `PasswordGenerator` | Generator panel | Used inside add/edit |
 | `Checkbox` and `RadioGroup` | Choices | Labels are clickable. Group has a fieldset and legend |
 | `Banner` | Info, warning, danger, success messages | Has icon and text. Uses `role="status"` for info and `role="alert"` for errors |
 | `Toast` | Short messages after an action | Stays 5 seconds, or 30 seconds for copy. Has a close button. Announced politely |
@@ -318,8 +328,10 @@ Build these once and reuse them. Names are for code and must match the component
 6. Check every item in section 8 before marking a screen done.
 7. Ask the design owner before adding any new screen, color, or component.
 
-## 10. Open design points
+## 10. Design decisions (signed off)
 
-- Final accent color: the palette above is a starting point. Confirm before the first release.
-- Logo: the app uses a text name and a lock icon for now.
-- Icon set: pick one open-source set (for example Lucide) and use it everywhere.
+Approved by the design owner on 2026-12-21. There are no open design points for v1.
+
+- Accent color: `--primary` #4F46E5 and the full palette in section 2.1 are final for v1.
+- Name and logo: the app name is "Lockbox Hub", shown as text with a lock icon. There is no logo file in v1.
+- Icon set: Lucide (open source). Use it everywhere. The lock icon is Lucide "lock".

@@ -80,5 +80,5 @@ These are planned for later phases in this order: mobile app, then browser exten
 ## 7. Open points
 
 - Login item notes field: not in the agreed v1 list. Add only if asked.
-- Clipboard auto-clear time: suggested 30 seconds, to confirm.
-- Email verification at sign up: suggested yes, to confirm.
+- Clipboard auto-clear time: 30 seconds (confirmed 2026-12-21).
+- Email verification at sign up: required. Login is blocked until the email is verified. The link is valid for 24 hours and works once (confirmed 2026-12-21).
