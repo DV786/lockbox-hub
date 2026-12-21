@@ -8,7 +8,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 - [x] 0.1. Check `UI_DESIGN.md` against `REQUIREMENTS.md`: every requirement with a screen or UI behavior has a matching section in the design
 - [x] 0.2. Confirm the copy text in `UI_DESIGN.md` section 4 matches the rules in `PRD.md`
-- [ ] 0.3. Make low-fidelity wireframes for each screen in section 4, at phone and desktop widths (optional tool, for example Figma or paper photos)
+- [x] 0.3. Make low-fidelity wireframes for each screen in section 4, at phone and desktop widths (optional tool, for example Figma or paper photos)
 - [ ] 0.4. Get the design owner's sign-off on the colors, the name, and the open points in `UI_DESIGN.md` section 10
 - [ ] 0.5. Turn the section 2 tokens into the theme file in the project (done in step A1 or the first UI step)
 

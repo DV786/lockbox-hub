@@ -117,7 +117,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Loading: button shows spinner and text "Creating account..." and is disabled.
   - Error (email taken): show a generic message "We could not create this account. Try a different email or log in."
   - Error (passwords do not match): under the confirm field, "Passwords do not match."
-- **After success:** go to a "Check your email" screen. Text: "We sent a link to {email}. Open it to verify your account."
+- **After success:** go to a "Check your email" screen. Text: "We sent a link to {email}. Open it to verify your account." Below it: a "Resend" button (uses the email just entered; result text as in 4.2) and a link "Back to log in".
 
 ### 4.2 Verify email
 
@@ -143,12 +143,14 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 ### 4.4 Forgot master password
 
 - **Purpose:** request a reset email.
+- **Layout:** auth card. Heading "Forgot master password?"
 - **Parts:** email field, primary button "Send reset link", link "Back to log in".
 - **After submit (always the same):** "If this email has an account, we sent a reset link. The link expires in 30 minutes."
 
 ### 4.5 Reset master password
 
 - **Purpose:** set a new master password from the email link.
+- **Layout:** auth card. Heading "Reset master password"
 - **Parts:**
   - Danger banner (always visible): "Resetting your master password will delete all your saved logins. This cannot be undone."
   - Checkbox: "I understand my saved logins will be deleted." (required)
@@ -157,7 +159,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Primary button (danger style): "Reset and delete my logins"
 - **States:**
   - Loading: "Resetting..." on the button.
-  - Link expired or used: "This reset link is no longer valid. Request a new one." with a button to the Forgot page.
+  - Link expired or used: "This reset link is no longer valid. Request a new one." with a button "Request a new link" to the Forgot page.
 
 ### 4.6 Vault (list)
 
@@ -196,6 +198,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 ### 4.8 Add or edit login
 
 - **Purpose:** create or change a login.
+- **Layout:** on desktop the form opens in the right pane and the list stays on the left. On phone it is a full screen.
 - **Parts (form, in this order):**
   - Name (required). Placeholder "For example, Work email"
   - Website (optional). Placeholder "https://example.com"
