@@ -10,11 +10,11 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] 0.2. Confirm the copy text in `UI_DESIGN.md` section 4 matches the rules in `PRD.md`
 - [x] 0.3. Make low-fidelity wireframes for each screen in section 4, at phone and desktop widths (optional tool, for example Figma or paper photos)
 - [x] 0.4. Get the design owner's sign-off on the colors, the name, and the open points in `UI_DESIGN.md` section 10
-- [ ] 0.5. Turn the section 2 tokens into the theme file in the project (done in step A1 or the first UI step)
+- [x] 0.5. Turn the section 2 tokens into the theme file in the project (done in step A1 or the first UI step)
 
 ## Phase A: Setup
 
-- [ ] A1. Create the Next.js project (App Router, TypeScript, Tailwind CSS, ESLint, src folder)
+- [x] A1. Create the Next.js project (App Router, TypeScript, Tailwind CSS, ESLint, src folder)
 - [ ] A2. Add test tools (unit test runner, end-to-end test runner) and the npm scripts listed in README
 - [ ] A3. Add `.env.example` with the variables listed in README
 - [ ] A4. Set up Neon database and connect Drizzle ORM

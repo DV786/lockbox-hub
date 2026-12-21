@@ -1,39 +1,45 @@
 # TODO: Current step
 
-## Step 0.4. Design owner sign-off
+## Step A1 (with 0.5). Create the Next.js project and the theme file
 
 ### Goal
 
-Get the design owner's decision on the colors, the name, and the open points in `UI_DESIGN.md` section 10, so frontend work can start with no open design questions.
+Create the Next.js project (App Router, TypeScript, Tailwind CSS, ESLint, `src` folder) and put the `UI_DESIGN.md` section 2 tokens into the theme file (this also completes step 0.5).
 
 ### Inputs
 
-- `UI_DESIGN.md` section 2.1 (colors) and section 10 (open design points)
-- The user, who is the design owner for v1
+- `README.md` (tech stack), `DESIGN.md` (stack), `UI_DESIGN.md` section 2 (tokens)
 
 ### Exact actions
 
-1. Ask the user about each open point, one at a time: accent color, name and logo, icon set.
-2. Record each answer in `UI_DESIGN.md` section 10. If a color changes, check contrast in both themes first.
-3. Tick 0.4 in `TASKS.md`. Do not change other docs.
+1. Create the project with `create-next-app` (App Router, TypeScript, Tailwind, ESLint, `src` folder, `@/*` alias, npm).
+2. Replace the demo page, demo fonts and demo colors with the section 2 tokens in `src/app/globals.css`: dark default, `data-theme="light"` override, Inter and JetBrains Mono, focus ring.
+3. Expose the tokens to Tailwind utilities with an `@theme inline` block (Tailwind v4 has no `tailwind.config` file).
+4. Tick A1 and 0.5 in `TASKS.md`. Do not add test tools, env file, database or middleware (steps A2 to A7).
 
 ### Acceptance criteria
 
-- [x] Accent color is confirmed or changed (with contrast check)
-- [x] Name and logo are confirmed or changed
-- [x] Icon set is chosen
-- [x] `UI_DESIGN.md` section 10 has no open points left
-- [x] Only `UI_DESIGN.md`, `TASKS.md`, `TODO.md`, `test.md` changed
+- [x] `npm run dev` / `npm run build` work and show the "Lockbox Hub" placeholder page
+- [x] `npm run lint` passes and `npx tsc --noEmit` passes
+- [x] All 15 color tokens exist for dark and light, with the exact values from section 2.1
+- [x] Tokens are usable as Tailwind classes (for example `bg-surface`, `text-text-muted`)
+- [x] Inter and JetBrains Mono are loaded; focus ring is 2px `--link`, offset 2px
+- [x] No A2 to A7 work and no new screens or components
 
-## Step 0.4 result
+## Step A1 result
 
-**Sign-off (user, 2026-12-21):**
-1. Accent color `#4F46E5` and the whole palette in section 2.1 are final. White text on the accent measures 6.29:1.
-2. Name is "Lockbox Hub", shown as text with a lock icon. No logo file in v1.
-3. Icon set is Lucide (open source). The lock icon is Lucide "lock".
+**Versions installed:** Next.js 16.5.3, React 19.3.1, Tailwind CSS 4.3.3, ESLint 10, TypeScript 5.
 
-**Colors changed:** none.
+**Files:** `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `.gitignore`, `AGENTS.md` (written by `create-next-app`), `src/app/{layout.tsx,page.tsx,globals.css,favicon.ico}`. Demo SVGs in `public/` were removed.
+
+**Checks run:** `npm run lint` passes, `npx tsc --noEmit` passes (after a build, which generates the `LayoutProps` type), `npm run build` passes. Compiled CSS contains both theme token sets.
+
+**Notes / for later steps:**
+- `.gitignore` has `.env*`, which would also ignore `.env.example`. Fix it in A3.
+- `README.md` lists `npm run typecheck`; it is added in A2 with the other scripts.
+- `src/app/favicon.ico` is still the Next.js default. No logo file in v1, so replace it with a lock icon later.
+- Spacing scale (4 to 48) and breakpoints use Tailwind defaults (4px unit, 640px, 1024px), which match section 2.3 and 2.6.
 
 **Open questions:** none.
 
-**Next:** step 0.5 (turn the section 2 tokens into the project theme file). TASKS.md says this is done in step A1 or the first UI step, so it waits for the project to exist.
+**Next:** step A2 (test tools and npm scripts). Not started.
