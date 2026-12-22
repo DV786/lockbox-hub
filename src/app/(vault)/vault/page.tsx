@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth/require-session";
 
-export const metadata: Metadata = { title: "Your logins - Lockbox Hub" };
+export const metadata: Metadata = { title: "Vault - Lockbox Hub" };
 
-// Placeholder until the vault list (E2).
+// The list is in the layout. This is the right-hand pane with nothing selected.
 export default async function VaultPage() {
   await requireSession();
 
-  return (
-    <main className="flex flex-1 flex-col items-center justify-center p-4">
-      <h1 className="text-2xl font-semibold">Your logins</h1>
-    </main>
-  );
+  return <p className="py-8 text-center text-text-muted">Select a login to see its details.</p>;
 }

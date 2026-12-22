@@ -1,6 +1,6 @@
 import { expect, test } from "./test-session";
 
-const heading = "Your logins";
+const heading = "Vault";
 
 test("without a session cookie the vault redirects to log in", async ({ page, request }) => {
   const response = await request.get("/vault", { maxRedirects: 0 });
@@ -19,16 +19,31 @@ test("a made up cookie does not open the vault", async ({ page, context }) => {
   await expect(page.getByRole("heading", { name: heading })).toHaveCount(0);
 });
 
-test("a live session opens the vault until it expires", async ({ page, context, session }) => {
-  await session.logIn(context);
+test("a live session opens the vault until it expires", async ({ page, session }) => {
   // The page reports activity when it opens. Wait for that reply: if it were still on its way when the
   // session expires, the page would log itself out and drop the cookie before the next visit.
   const reported = page.waitForResponse("**/api/auth/session");
-  await page.goto("/vault");
-  await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  await session.openVault(page);
   await reported;
 
   await session.expire();
+  await page.goto("/vault");
+  await expect(page).toHaveURL(/\/login\?expired=1$/);
+});
+
+// The reply has already started (the loading screen), so this redirect is carried out by the browser. The list
+// must not be in it, or it would start first and say "log in again to open your vault" instead.
+test("an expired session is sent away without the vault being rendered", async ({ page, context, session }) => {
+  await session.logIn(context);
+  await session.expire();
+  const [cookie] = await context.cookies();
+  for (const path of ["/vault", "/vault/new"]) {
+    // Set as a header because the request client does not send Secure cookies over http.
+    const response = await page.request.get(path, { headers: { cookie: `session=${cookie.value}` } });
+    const html = await response.text();
+    expect(html).toContain("/login?expired=1");
+    expect(html).not.toContain("Loading your logins");
+  }
   await page.goto("/vault");
   await expect(page).toHaveURL(/\/login\?expired=1$/);
 });

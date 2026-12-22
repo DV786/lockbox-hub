@@ -1,33 +1,28 @@
 # TODO: Current step
 
-## Phase D review fix
+## Phase E review fixes
 
 ### Goal
 
-The sign up and resend forms and the server accept the same email addresses.
-
-### Inputs
-
-Phase D review findings (low: email mismatch; medium: address squatting, moved to Phase F as F5).
+Fix the three findings of the Phase E code review.
 
 ### Skills used
 
-- `code-reviewer`: the findings.
+- `code-reviewer`: found them.
 
 ### Exact actions
 
-- [x] One rule in `src/lib/validation/email.ts`, used by both forms and the server.
-- [x] Add F5 to `TASKS.md`.
-- [x] Tests and a browser check.
+- [x] One `leaveExpired` clears the clipboard before the timeout redirect, used by every place that redirects.
+- [x] A login opened without the vault key (after a failed log out) leads to the log in page.
+- [x] A website address must start with `http://` or `https://`.
 
 ### Acceptance criteria
 
-- `a&b@example.com` is accepted by form and server.
-- Characters that could redirect the email (`, ; < >`) are refused by both.
+- Each finding has a test that failed before the fix and passes now.
 
 ### Result report
 
-Done: 135 unit and 30 end-to-end tests, lint, typecheck and build pass, and the field behaves as expected in the browser.
-Non-English letters before the `@` (such as `jöhn@`) are still refused by the browser's own email field.
+All of docs/test.md passed: 181 unit tests, 60 end-to-end tests (three runs), lint, typecheck, build, no test user
+left.
 
-**Next:** commit when asked, then the Phase D pull request.
+**Next:** commit when asked, then the Phase E pull request into `develop`.

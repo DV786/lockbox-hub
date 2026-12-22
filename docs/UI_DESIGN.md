@@ -171,7 +171,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 - **Purpose:** see all saved logins and copy from them.
 - **Desktop layout (two panes):**
   - Left pane (360px wide): page heading "Vault", list of login items, "Add login" button at the top of the pane.
-  - Right pane: item detail for the selected item, or an empty state if none is selected.
+  - Right pane: item detail for the selected item, or an empty state if none is selected: "Select a login to see its details."
 - **Phone layout:** full-width list. Tapping an item opens the item detail screen. Floating Add login button.
 - **List item (VaultListItem):**
   - Left: first letter of the name in a 40px square avatar (background `--surface-2`).
@@ -182,6 +182,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Loading: 5 skeleton rows (grey pulsing bars, same height as real rows). Screen readers hear "Loading your logins".
   - Empty: illustration-free empty state. Heading "No logins yet". Text "Add your first login to get started." Button "Add login".
   - Error loading: banner "We could not load your logins. Try again." with a Retry button.
+  - Vault key gone (page reload or new tab): the session ends and the log in page shows the info banner "Log in again to open your vault."
   - Decryption error on one item: that row shows "Could not open this item" in `--danger`. Other rows still show.
 
 ### 4.7 Item detail (view a login)
@@ -209,6 +210,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Website (optional). Placeholder "https://example.com"
   - Username (optional)
   - Password (required) with show/hide toggle and a "Generate" button
+  - Heading "Add login", or "Edit login" on edit
   - Primary button "Save login" (or "Save changes" on edit)
   - Secondary button "Cancel"
 - **Generate button:** opens the Password generator panel (see 4.9) under the password field.
@@ -237,7 +239,8 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Symbols are exactly these 23: `!@#$%^&*()-_=+[]{};:,.?`
   - A generated password has at least one character of each type that is on.
   - At least one checkbox must stay on. If the user turns off the last one, that checkbox stays on and shows the text "Keep at least one option on."
-  - Strength text under the password: "Strong", "Very strong" (based on length and types). Do not use color alone.
+  - Strength text under the password: "Weak" (under 60 bits), "Strong" (60 to 99), "Very strong" (100 or more). Bits are length times log2 of the number of characters in use. Do not use color alone.
+  - Screen reader labels: "Generated password", "Length", and "Character types" for the group of checkboxes.
 
 ### 4.10 Settings
 
@@ -298,8 +301,9 @@ Build these once and reuse them. Names are for code and must match the component
 
 ### 6.1 Delete login (ConfirmDialog)
 - Heading: "Delete this login?"
-- Text: "{name} will be deleted. This cannot be undone."
+- Text: "{name} will be deleted. This cannot be undone." For an item that cannot be opened: "This item will be deleted. This cannot be undone."
 - Buttons: "Cancel" (secondary, focused first) and "Delete" (danger).
+- After deleting: return to the vault list and show toast "Login deleted." A damaged item's page also has the Delete button.
 
 ### 6.2 Discard changes
 - Heading: "Discard changes?"

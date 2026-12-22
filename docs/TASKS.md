@@ -52,14 +52,14 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 ## Phase E: Vault
 
-- [ ] E1. Vault list API (returns encrypted items for the user only)
-- [ ] E2. Vault list page: decrypt in browser and show name and website
-- [ ] E3. Add login API and page form (name, URL, username, password)
-- [ ] E4. Password field: show/hide toggle, Generate button wired to the generator
-- [ ] E5. View item page
-- [ ] E6. Edit item API and page
-- [ ] E7. Delete item API with confirmation dialog
-- [ ] E8. Copy username and copy password buttons, with clipboard auto-clear
+- [x] E1. Vault list API (returns encrypted items for the user only)
+- [x] E2. Vault list page: decrypt in browser and show name and website
+- [x] E3. Add login API and page form (name, URL, username, password)
+- [x] E4. Password field: show/hide toggle, Generate button wired to the generator
+- [x] E5. View item page
+- [x] E6. Edit item API and page
+- [x] E7. Delete item API with confirmation dialog
+- [x] E8. Copy username and copy password buttons, with clipboard auto-clear
 
 ## Phase F: Password reset
 

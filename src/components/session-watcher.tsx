@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { clearVaultKey } from "@/lib/crypto/key-store";
-import { isLoggingOut } from "./log-out";
+import { isLoggingOut, leaveExpired } from "./log-out";
 
 const PING_EVERY_MS = 60_000;
 const WATCH_EVERY_MS = 15_000;
@@ -20,9 +19,7 @@ export function SessionWatcher() {
     function leave() {
       if (done || isLoggingOut()) return;
       done = true;
-      clearVaultKey();
-      // A full page load, so nothing decrypted stays in memory.
-      window.location.replace("/login?expired=1");
+      void leaveExpired();
     }
 
     async function check(method: "GET" | "POST") {

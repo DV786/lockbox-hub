@@ -3,7 +3,8 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { loadEnvConfig } from "@next/env";
-import { test as base, type BrowserContext } from "@playwright/test";
+import { expect, test as base, type BrowserContext, type Page } from "@playwright/test";
+import { fakeLogin, logIn } from "./fake-login";
 
 loadEnvConfig(process.cwd());
 
@@ -11,6 +12,10 @@ export type TestSession = {
   // Puts the session cookie in the browser.
   logIn: (context: BrowserContext) => Promise<void>;
   expire: () => Promise<void>;
+  // The vault needs its key in memory, so this goes through the log in page. Returns the key, to make items.
+  openVault: (page: Page) => Promise<CryptoKey>;
+  addItem: (encryptedPayload: Uint8Array, iv: Uint8Array) => Promise<void>;
+  exists: () => Promise<boolean>;
 };
 
 export const test = base.extend<{ session: TestSession }>({
@@ -22,13 +27,28 @@ export const test = base.extend<{ session: TestSession }>({
     const [user] = await sql`insert into users (email, email_verified_at, auth_hash, kdf_salt, kdf_params, wrapped_vault_key)
       values (${`e2e-${randomUUID()}@example.com`}, now(), 'x', '\\x00', '{}', '\\x00') returning id`;
 
+    const addCookie = (context: BrowserContext) =>
+      context.addCookies([
+        { name: "session", value: token, domain: "localhost", path: "/", httpOnly: true, secure: true, sameSite: "Strict" },
+      ]);
+
     try {
       await sql`insert into sessions (user_id, token_hash, expires_at) values (${user.id}, ${tokenHash}, now() + interval '1 hour')`;
       await provide({
-        logIn: (context) =>
-          context.addCookies([
-            { name: "session", value: token, domain: "localhost", path: "/", httpOnly: true, secure: true, sameSite: "Strict" },
-          ]),
+        logIn: addCookie,
+        openVault: async (page) => {
+          await addCookie(page.context());
+          const { vaultKey } = await fakeLogin(page);
+          await logIn(page);
+          await expect(page.getByRole("heading", { name: "Vault", exact: true })).toBeVisible();
+          return vaultKey;
+        },
+        addItem: async (encryptedPayload, iv) => {
+          const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
+          await sql`insert into vault_items (user_id, encrypted_payload, iv)
+            values (${user.id}, decode(${hex(encryptedPayload)}, 'hex'), decode(${hex(iv)}, 'hex'))`;
+        },
+        exists: async () => (await sql`select 1 from sessions where token_hash = ${tokenHash}`).length > 0,
         expire: async () => {
           await sql`update sessions set expires_at = now() - interval '1 second' where token_hash = ${tokenHash}`;
         },
@@ -39,5 +59,12 @@ export const test = base.extend<{ session: TestSession }>({
     }
   },
 });
+
+// Encrypts a login with the vault key, as the app does, and saves it for the test user.
+export async function addLogin(session: TestSession, key: CryptoKey, login: Record<string, string>) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(login));
+  await session.addItem(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)), iv);
+}
 
 export { expect } from "@playwright/test";
