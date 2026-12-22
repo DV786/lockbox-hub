@@ -40,12 +40,12 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 - [x] D1. Sign up API: validate input, store user with salt, auth hash, wrapped vault key
 - [x] D2. Sign up page UI with warning about vault wipe on reset
-- [ ] D3. Email verification: send email, verify token, expire after use
+- [x] D3. Email verification: send email, verify token, expire after use
 - [ ] D4. Login API: return salt and KDF params (same shape for unknown emails), check auth key, create session
 - [ ] D5. Login page UI, generic error message
 - [ ] D6. Logout API and button (clears vault key from memory)
 - [ ] D7. Session cookie settings and session timeout (1 hour or 1 day from user settings)
-- [ ] D8. Rate limit on login and sign up
+- [ ] D8. Rate limit on login, sign up and resend verification
 - [ ] D9. Route protection: vault and settings pages need a valid session
 
 ## Phase E: Vault

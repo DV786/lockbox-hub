@@ -1,18 +1,23 @@
 import type { ComponentProps } from "react";
 
-// Primary button (docs/UI_DESIGN.md 5). Other variants are added by the screens that need them.
+// docs/UI_DESIGN.md 5. Other variants are added by the screens that need them.
+const variants = {
+  primary: "bg-primary text-primary-text",
+  secondary: "border border-border-input",
+} as const;
+
+export const buttonClass = (variant: keyof typeof variants = "primary") =>
+  `inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-medium disabled:cursor-default disabled:opacity-70 ${variants[variant]}`;
+
 export function Button({
+  variant,
   loading = false,
   disabled,
   children,
   ...props
-}: ComponentProps<"button"> & { loading?: boolean }) {
+}: ComponentProps<"button"> & { variant?: keyof typeof variants; loading?: boolean }) {
   return (
-    <button
-      {...props}
-      disabled={disabled || loading}
-      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-4 font-medium text-primary-text disabled:cursor-default disabled:opacity-70"
-    >
+    <button {...props} disabled={disabled || loading} className={buttonClass(variant)}>
       {loading && (
         <span
           aria-hidden="true"

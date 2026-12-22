@@ -1,11 +1,5 @@
+import { Spinner } from "@/components/spinner";
+
 export default function Loading() {
-  return (
-    <div role="status" className="flex justify-center py-8">
-      <span
-        aria-hidden="true"
-        className="size-8 animate-spin rounded-full border-2 border-text-muted border-t-transparent motion-reduce:animate-none"
-      />
-      <span className="sr-only">Loading...</span>
-    </div>
-  );
+  return <Spinner label="Loading..." />;
 }

@@ -1,46 +1,48 @@
 # TODO: Current step
 
-## D2. Sign up page
+## D3. Email verification
 
 ### Goal
 
-`/signup` creates the keys in the browser, calls `POST /api/auth/signup` and shows "Check your email", with the
-vault wipe warning always visible above the button.
+Sign up sends a verification email. The link verifies the address once, within 24 hours. A Resend button sends a new
+link and answers the same for any email.
 
 ### Inputs
 
-- `UI_DESIGN.md` 2, 3.3, 4.1, 5 and 8; `wireframes/auth.html`; `DESIGN.md` 4.2.
-- Decisions: the Resend button arrives in D3 with its API. Other failures show
-  "Something went wrong. Check your connection and try again."
+- `DESIGN.md` 2, 3 (`email_verification_tokens`); `PRD.md` (required, 24 hours, single use); `UI_DESIGN.md` 4.1, 4.2.
+- Decisions: Resend, API key added later; without a key the development server prints the link. Email text agreed.
+  Test rows may be created in the dev database and deleted.
 
 ### Skills used
 
-- `nextjs-best-practices`: `(auth)` route group, server page and client form, `loading.tsx` and `error.tsx`.
-- `senior-fullstack`: the form sends exactly what the D1 API validates.
+- `nextjs-best-practices`: route handlers, `after()` for sending, dynamic `/verify/[token]` page.
+- `nodejs-backend-patterns`: ideas only (one transaction to use a token, fixed log messages).
+- `senior-fullstack`: the link, the page and the API have to agree.
 
 ### Exact actions
 
-- [x] Add the new copy to `UI_DESIGN.md`.
-- [x] Shared components: `Button`, `TextField`, `PasswordField`, `Checkbox`, `Banner`.
-- [x] Auth layout, sign up page and form, request builder.
-- [x] Unit test for the request builder, end-to-end tests for the page.
+- [x] Copy in `UI_DESIGN.md`; `EMAIL_FROM` in `.env.example`.
+- [x] Tokens, email sender, verification logic.
+- [x] `verify` and `resend` routes; sign up sends the email.
+- [x] Verify page and Resend button.
+- [x] Unit, end-to-end and live database checks.
 
 ### Acceptance criteria
 
-- The master password never appears in the request, the URL or the console.
-- The screen and copy match `UI_DESIGN.md` 4.1. It works by keyboard and at 320px wide.
-- No CSP violations while Argon2id runs.
+- Only the token hash is stored. A used or expired link does not verify.
+- Resend gives the same reply for unknown, verified and unverified emails.
+- A failed send does not fail sign up. Production never logs a link.
 
 ### Not in this step
 
-Resend and verification email (D3), log in page (D5).
+Log in (D4, D5) and rate limit (D8, which must include resend).
 
 ### Result report
 
-All of docs/test.md passed: 77 unit tests, lint, typecheck, 12 end-to-end tests, and a look at the page in a browser.
-The end-to-end tests fake the API, so the page has not yet written an account to the database.
+Tests 1 to 4 in docs/test.md pass: 87 unit and 15 end-to-end tests, lint, typecheck, build, and live checks on the dev
+database (test rows deleted). `code-reviewer` self-check: no defect found. Open: resend has no rate limit until D8.
 
-`code-reviewer` self-check: no defect found. Known until later: no email is sent yet (D3), "Back to log in" leads to
-a 404 (D5), and Argon2id runs on the main thread, so the page pauses briefly while creating an account.
+Test 5 passed on the dev server (port 5000): sign up, the printed link verified the address, and opening it again said
+it is no longer valid. No real email has been sent yet (no API key).
 
-**Next:** commit when asked, then D3 (email verification).
+**Next:** commit when asked, then D4 (login API).

@@ -161,6 +161,9 @@ vault key (random 256-bit, made at sign up)
 201, 400 `invalid_input`, 409 `account_unavailable` (email taken), 500 `server_error`. The server hashes the auth key with
 `SERVER_HASH_PARAMS` from `src/lib/crypto/config.ts` (19 MiB, 2 passes), using `hash-wasm`.
 
+The email link opens `/verify/[token]`, which sends `POST /api/auth/verify` `{ token }` (200, or 400 `invalid_token`).
+`POST /api/auth/resend` `{ email }` answers 200 for any email and sends after the reply.
+
 ### 4.3 Login flow
 1. Browser asks for email and master password.
 2. Server returns the salt and KDF params for that email (same response shape for unknown emails, to avoid user enumeration).

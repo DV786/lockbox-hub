@@ -6,6 +6,7 @@ import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { PasswordField } from "@/components/password-field";
+import { ResendVerification } from "@/components/resend-verification";
 import { TextField } from "@/components/text-field";
 import { buildSignupRequest } from "./build-request";
 
@@ -70,6 +71,7 @@ export function SignupForm() {
           Check your email
         </h1>
         <p className="text-center break-words">We sent a link to {sentTo}. Open it to verify your account.</p>
+        <ResendVerification email={sentTo} />
         <Link href="/login" className={linkClass}>
           Back to log in
         </Link>

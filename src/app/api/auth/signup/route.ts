@@ -1,7 +1,10 @@
+import { after } from "next/server";
 import { hashAuthKey } from "@/lib/auth/password-hash";
+import { sendVerification } from "@/lib/auth/verification";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 import { signupSchema } from "@/lib/validation/auth";
+import { readJson } from "@/lib/validation/request";
 
 // Argon2 and the database driver need Node, not the Edge runtime.
 export const runtime = "nodejs";
@@ -11,17 +14,14 @@ const fail = (error: "invalid_input" | "account_unavailable" | "server_error", s
   Response.json({ error }, { status });
 
 export async function POST(request: Request) {
-  // A form on another site cannot send this content type without a CORS preflight.
-  if (!request.headers.get("content-type")?.startsWith("application/json")) return fail("invalid_input", 400);
-
-  const input = signupSchema.safeParse(await request.json().catch(() => null));
-  if (!input.success) return fail("invalid_input", 400);
-  const { email, kdfSalt, kdfParams, authKey, wrappedVaultKey } = input.data;
+  const input = await readJson(request, signupSchema);
+  if (!input) return fail("invalid_input", 400);
+  const { email, kdfSalt, kdfParams, authKey, wrappedVaultKey } = input;
 
   try {
     // One statement, so two sign ups with the same email cannot both succeed. The hash is made
     // before we know if the email is free, so both answers take about as long.
-    const created = await db
+    const [created] = await db
       .insert(users)
       .values({
         email,
@@ -33,7 +33,10 @@ export async function POST(request: Request) {
       .onConflictDoNothing({ target: users.email })
       .returning({ id: users.id });
 
-    if (created.length === 0) return fail("account_unavailable", 409);
+    if (!created) return fail("account_unavailable", 409);
+
+    // The account exists now, so a failed send must not fail the sign up: the user can resend.
+    after(() => sendVerification(created.id, email).catch(() => console.error("Verification email failed")));
     return Response.json({}, { status: 201 });
   } catch {
     // Fixed message on purpose: database errors can quote the values that were sent.

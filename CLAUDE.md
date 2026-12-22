@@ -92,7 +92,7 @@ When providing code or solutions:
 - `npm test` (unit: crypto, generator, validation), `npm run test:e2e` (builds the app and serves it on port 5100, so the production CSP is what gets tested)
 - `npm run lint`, `npm run typecheck`
 - Requires Node.js 22.12 or newer
-- Env vars in `.env.local` (copy from `.env.example`): `DATABASE_URL`, `SESSION_SECRET`, `EMAIL_API_KEY`, `APP_URL`
+- Env vars in `.env.local` (copy from `.env.example`): `DATABASE_URL`, `SESSION_SECRET`, `EMAIL_API_KEY`, `EMAIL_FROM` (optional), `APP_URL`
 
 ## Architecture (the parts that span files)
 

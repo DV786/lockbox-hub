@@ -38,6 +38,7 @@ test("creates an account without sending the master password, with no CSP violat
 
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeFocused();
   await expect(page.getByText("We sent a link to person@example.com.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Resend" })).toBeVisible();
   expect(bodies).toHaveLength(1);
   expect(bodies[0]).not.toContain(PASSWORD);
   expect(page.url()).not.toContain("correct");

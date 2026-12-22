@@ -123,7 +123,9 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 ### 4.2 Verify email
 
 - **Purpose:** confirm the email link.
-- **States:** verifying (spinner), success ("Your email is verified. Log in to continue." with a Log in button), expired or used link ("This link is no longer valid. Request a new one." with an email field and a Resend button). After Resend, always show "If this email needs verification, we sent a new link."
+- **Heading:** "Verify email".
+- **States:** verifying (spinner, announced as "Verifying..."), success ("Your email is verified. Log in to continue." with a Log in button), expired or used link ("This link is no longer valid. Request a new one." with an email field and a Resend button). After Resend, always show "If this email needs verification, we sent a new link."
+- **Verification email** (plain text): subject "Verify your email for Lockbox Hub". Text: "Open this link to verify your account:", the link, then "The link works once and expires in 24 hours. If you did not create an account, ignore this email."
 
 ### 4.3 Log in
 

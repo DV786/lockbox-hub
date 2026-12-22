@@ -3,7 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_KDF_PARAMS } from "@/lib/crypto/config";
 
 // The database is faked: these tests check what the route stores and answers.
-const fake = vi.hoisted(() => ({ values: vi.fn(), returning: vi.fn() }));
+const fake = vi.hoisted(() => ({
+  values: vi.fn(),
+  returning: vi.fn(),
+  send: vi.fn(),
+  later: [] as (() => unknown)[],
+}));
+vi.mock("next/server", () => ({ after: (task: () => unknown) => fake.later.push(task) }));
+vi.mock("@/lib/auth/verification", () => ({ sendVerification: fake.send }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db/client", () => ({
   db: {
@@ -39,6 +46,7 @@ const post = (payload: string, type = "application/json") =>
 describe("POST /api/auth/signup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    fake.later.length = 0;
     fake.returning.mockResolvedValue([{ id: "new-id" }]);
   });
 
@@ -54,6 +62,18 @@ describe("POST /api/auth/signup", () => {
     expect(row.authHash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
     expect(row.authHash).not.toContain(body.authKey);
     expect(await argon2Verify({ password: authKey, hash: row.authHash })).toBe(true);
+  });
+
+  it("sends the verification email after replying, and a failed send does not fail the sign up", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fake.send.mockRejectedValue(new Error("provider down"));
+
+    expect((await post(JSON.stringify(body))).status).toBe(201);
+    expect(fake.send).not.toHaveBeenCalled();
+    await fake.later[0]();
+    expect(fake.send).toHaveBeenCalledWith("new-id", "person@example.com");
+    expect(log.mock.calls).toEqual([["Verification email failed"]]);
+    log.mockRestore();
   });
 
   it("answers 409 when the email is taken", async () => {
