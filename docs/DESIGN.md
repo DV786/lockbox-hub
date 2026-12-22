@@ -157,6 +157,10 @@ vault key (random 256-bit, made at sign up)
 5. Server hashes the auth key with Argon2id and stores everything.
 6. Server sends a verification email.
 
+`POST /api/auth/signup` takes JSON `{ email, kdfSalt, kdfParams, authKey, wrappedVaultKey }`, with bytes as base64. Replies:
+201, 400 `invalid_input`, 409 `account_unavailable` (email taken), 500 `server_error`. The server hashes the auth key with
+`SERVER_HASH_PARAMS` from `src/lib/crypto/config.ts` (19 MiB, 2 passes), using `hash-wasm`.
+
 ### 4.3 Login flow
 1. Browser asks for email and master password.
 2. Server returns the salt and KDF params for that email (same response shape for unknown emails, to avoid user enumeration).

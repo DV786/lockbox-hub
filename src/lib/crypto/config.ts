@@ -20,3 +20,7 @@ export const MAX_KDF_PARAMS: KdfParams = { memoryKiB: 1024 * 1024, iterations: 1
 
 export const SALT_BYTES = 16;
 export const MASTER_KEY_BYTES = 32;
+
+// Server-side hash of the auth key. The auth key is already a 256-bit derived value, not a password a
+// person chose, so the OWASP minimum is enough and keeps login cheap on the server.
+export const SERVER_HASH_PARAMS: KdfParams = { memoryKiB: 19 * 1024, iterations: 2, parallelism: 1 };

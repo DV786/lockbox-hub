@@ -1,0 +1,28 @@
+// Server-side checks for the auth routes. Byte values travel as base64.
+import { z } from "zod";
+import { MAX_KDF_PARAMS, MIN_KDF_PARAMS, SALT_BYTES } from "@/lib/crypto/config";
+
+const bytes = (length: number) =>
+  z
+    .base64()
+    // Cap the text first, so a huge string is never decoded.
+    .max(Math.ceil(length / 3) * 4)
+    .transform((value) => Buffer.from(value, "base64"))
+    .refine((value) => value.length === length);
+
+const setting = (key: keyof typeof MIN_KDF_PARAMS) =>
+  z.number().int().min(MIN_KDF_PARAMS[key]).max(MAX_KDF_PARAMS[key]);
+
+// strictObject: an unexpected field (such as a master password sent by mistake) is an error.
+export const signupSchema = z.strictObject({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  kdfSalt: bytes(SALT_BYTES),
+  kdfParams: z.strictObject({
+    memoryKiB: setting("memoryKiB"),
+    iterations: setting("iterations"),
+    parallelism: setting("parallelism"),
+  }),
+  authKey: bytes(32),
+  // 12-byte IV, 32-byte key, 16-byte tag (docs/DESIGN.md section 3).
+  wrappedVaultKey: bytes(60),
+});
