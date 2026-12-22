@@ -1,23 +1,17 @@
 # TODO: Current step
 
-## Phase B code review fixes (before the phase PR)
+## Phase C code review fix (before the phase PR)
 
 ### Goal
 
-Fix the two low findings from the `code-reviewer` run on `phase-b-crypto`.
+Record the two generator decisions in the design, so they are not only in the code.
 
 ### Skills used
 
-- `code-reviewer`: produced the findings.
+- `code-reviewer`: produced the finding.
 
 ### Exact actions and result
 
-- [x] 1. `deriveMasterKey` now requires `params`, so login code cannot forget the user's stored settings.
-- [x] 2. Settings above 1 GiB, 10 passes or parallelism 4 are rejected (`MAX_KDF_PARAMS` in `config.ts`). Raise these before raising the defaults above them.
+- [x] `UI_DESIGN.md` 4.9 now lists the 23 symbols and the "at least one of each type" rule. No code or screen text changed.
 
-### Acceptance criteria
-
-- [x] `npm test` (42), `lint`, `typecheck` pass
-- [x] The fixed key chain values are unchanged
-
-**Next:** push `phase-b-crypto`, open the PR into `develop`. Then Phase C (password generator). Not started.
+**Next:** push `phase-c-generator`, open the PR into `develop`. Then Phase D (authentication). Not started.
