@@ -83,7 +83,7 @@ All sensitive vault data is stored encrypted. Column names below describe purpos
 - auth_hash (text): server-side hash of the auth key derived from the master password
 - kdf_salt (bytes): random salt for Argon2id
 - kdf_params (text): Argon2id cost settings, so they can change later
-- wrapped_vault_key (bytes): vault key encrypted with the wrap key
+- wrapped_vault_key (bytes): vault key encrypted with the wrap key; 60 bytes: 12-byte IV, then the encrypted key and its 16-byte tag
 - session_timeout (enum: `1h`, `1d`), default `1d`
 - theme (enum: `dark`, `light`), default `dark`
 - created_at, updated_at (timestamp)
