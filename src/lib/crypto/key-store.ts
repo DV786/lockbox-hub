@@ -8,3 +8,6 @@ export const setVaultKey = (key: CryptoKey) => {
   vaultKey = key;
 };
 export const getVaultKey = () => vaultKey;
+export const clearVaultKey = () => {
+  vaultKey = null;
+};

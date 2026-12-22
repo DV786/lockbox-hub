@@ -6,8 +6,8 @@ const variants = {
   secondary: "border border-border-input",
 } as const;
 
-export const buttonClass = (variant: keyof typeof variants = "primary") =>
-  `inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-medium disabled:cursor-default disabled:opacity-70 ${variants[variant]}`;
+export const buttonClass = (variant: keyof typeof variants = "primary", fullWidth = true) =>
+  `inline-flex min-h-11 ${fullWidth ? "w-full" : ""} cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-medium disabled:cursor-default disabled:opacity-70 ${variants[variant]}`;
 
 export function Button({
   variant,

@@ -1,9 +1,10 @@
 // Server only: session creation (docs/DESIGN.md 4.5). The cookie holds the token, the database its hash.
 import "server-only";
 
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { sessions } from "@/lib/db/schema";
-import { createToken } from "./tokens";
+import { createToken, hashToken } from "./tokens";
 
 export const SESSION_COOKIE = "session";
 
@@ -31,4 +32,8 @@ export async function createSession(userId: string, timeout: keyof typeof TIMEOU
     path: "/",
     maxAge,
   } as const;
+}
+
+export async function deleteSession(token: string) {
+  await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
 }

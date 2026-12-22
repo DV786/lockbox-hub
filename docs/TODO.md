@@ -1,45 +1,42 @@
 # TODO: Current step
 
-## D5. Login page
+## D6. Logout
 
 ### Goal
 
-`/login` derives the keys in the browser, logs in through the D4 API, keeps the vault key in memory only and opens
-`/vault`.
+A Log out button in the top bar ends the session on the server, clears the vault key from memory and opens `/login`.
 
 ### Inputs
 
-- `UI_DESIGN.md` 3.3, 4.3, 5, 8; `DESIGN.md` 4.3.
-- Decision: a placeholder `/vault` page ("Your logins") until E2.
+- `UI_DESIGN.md` 3.1; `DESIGN.md` 4.5.
 
 ### Skills used
 
-- `nextjs-best-practices`: server page with client form, client navigation so module memory survives, `(vault)` group.
-- `senior-fullstack`: the page, the two login requests and the key helpers have to agree.
+- `nextjs-best-practices`: `(vault)` layout for the shared shell, route handler for logout.
+- `senior-fullstack`: button, API and key store have to agree.
 - `code-reviewer`: security-sensitive step.
 
 ### Exact actions
 
-- [x] In-memory vault key store and browser login function.
-- [x] Login page and form; placeholder vault page.
-- [x] End-to-end tests; a real sign up and log in on the dev database.
+- [x] `POST /api/auth/logout`, deleting the session and the cookie.
+- [x] `clearVaultKey`, `AppShell` and `TopBar` (app name and Log out; the other items come with their steps).
+- [x] Unit and end-to-end tests; live check on the dev database.
 
 ### Acceptance criteria
 
-- The master password is never sent. The vault key is not written to any browser storage.
-- Wrong credentials show "Email or master password is incorrect."; the unverified banner offers Resend.
-- Copy and states match `UI_DESIGN.md` 4.3.
+- The session row is deleted and the cookie removed.
+- The vault key is cleared even if the request fails.
+- If the request fails the user is told and can try again, not shown as logged out.
 
 ### Not in this step
 
-Logout (D6), session expired banner (D7), rate limit itself (D8), route protection (D9), vault list (E2).
+Timeout (D7), route protection (D9), theme toggle (H2), Activity (G4), Settings (H1).
 
 ### Result report
 
-All of docs/test.md passed: 94 unit and 20 end-to-end tests, lint, typecheck, and a real sign up and log in on the dev
+All of docs/test.md passed: 100 unit and 22 end-to-end tests, lint, typecheck, and a real log in and log out on the dev
 database (test user deleted).
 
-`code-reviewer` self-check: no defect found. Open: `/vault` is not protected yet (D9), a reload loses the vault key
-without sending the user to log in (E2), and "Forgot master password?" leads to a 404 (F).
+`code-reviewer` self-check: no defect found. Open: `/vault` still opens after logout if typed in (D9).
 
-**Next:** commit when asked, then D6 (logout).
+**Next:** commit when asked, then D7 (session cookie settings and timeout).

@@ -81,7 +81,7 @@ Max content width on desktop: 1200px, centered.
 - Right: theme toggle (icon button), Activity link, Settings link, Log out button.
 - On phone: the top bar shows the app name, theme toggle, and a menu button that opens Activity, Settings, and Log out.
 - Height: 56px. Background: `--surface`. Bottom border: `--border`.
-- Log out: ends the session, clears the vault key from memory, and goes to the log in page.
+- Log out: ends the session, clears the vault key from memory, and goes to the log in page. If it fails, a banner under the bar says "Something went wrong. Check your connection and try again." and the user stays.
 - Theme toggle: changes the theme right away and saves the choice for the account (same value as Settings, see 4.10).
 
 ### 3.2 Floating add button (phone only)
