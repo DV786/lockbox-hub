@@ -1,41 +1,39 @@
 # TODO: Current step
 
-## Step C2. Length and character type options, block empty selections
+## Step C3. Unit tests for the generator
 
 ### Goal
 
-The generator takes a length and the chosen character types, and refuses to run with no type chosen.
+Confirm that length, character types, randomness and the empty selection error are all tested, and close any gap.
 
 ### Inputs
 
-- `UI_DESIGN.md` 4.9: length 8 to 64, default 20, four checkboxes, "Keep at least one option on."
-- `src/lib/generator/password.ts` (C1)
+- `TASKS.md` C3
+- `tests/unit/generator.test.ts` (written with C1 and C2)
 
 ### Skills used
 
-- None. The behaviour is fully defined by `UI_DESIGN.md` 4.9 and the C1 decisions.
-- `code-reviewer`: runs when phase C is complete, before its PR.
+- None for writing the tests. `code-reviewer` runs next, before the phase C PR.
 
 ### Exact actions
 
-1. Give `generatePassword` options for length and the four types, with the C1 behaviour as the default.
-2. Refuse an empty selection and a length outside 8 to 64 or not a whole number.
-3. Add unit tests for the new behaviour.
-4. Tick C2. No screen (phase E).
+1. Check the existing tests against the four requirements.
+2. Add `tests/unit/generator-randomness.test.ts` for how evenly characters and positions are used.
+3. Change the code on purpose to confirm the tests fail, then restore it.
+4. Tick C3. No change to `src/`.
 
 ### Acceptance criteria
 
-- [x] Any length from 8 to 64 works; others are refused
-- [x] For all 15 type selections, only chosen characters appear, and each chosen type at least once
-- [x] An empty selection is refused with "Keep at least one option on."
+- [x] Length, character types and the empty selection error are covered
+- [x] Each character of a type appears about equally often
+- [x] No character type is favoured in any position
+- [x] Skewed, patched-position and `Math.random` versions make a test fail
 - [x] `npm test`, `lint`, `typecheck` pass
 
-## Step C2 result
+## Step C3 result
 
-**Files:** `src/lib/generator/password.ts` now takes `GeneratorOptions` (`length` and the four types), defaulting to `DEFAULT_OPTIONS`; `DEFAULT_LENGTH` was replaced by it. `tests/unit/generator.test.ts` has 10 tests.
+**Gap found:** the tests showed that every character appears, but not how evenly. `generator-randomness.test.ts` (5 tests) closes it. Its limits are 6 standard deviations, so it should practically never fail by chance.
 
-**For phase E:** the screen keeps the last checkbox on; the function also refuses an empty selection, as a safety net.
+**Note:** if a type's characters become unreachable, the "at least one of each" loop never ends, so the tests hang instead of failing.
 
-**Not checked:** no real-browser run and no `test:e2e`, since no page uses this yet.
-
-**Next:** step C3 (check the generator test coverage). Not started.
+**Next:** `code-reviewer` run on phase C, then the PR into `develop`. Not started.
