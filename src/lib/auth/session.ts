@@ -4,10 +4,11 @@ import "server-only";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { sessions, users } from "@/lib/db/schema";
+import { SESSION_COOKIE } from "./cookie";
 import { clientIp } from "./rate-limit";
 import { createToken, hashToken } from "./tokens";
 
-export const SESSION_COOKIE = "session";
+export { SESSION_COOKIE };
 
 const TIMEOUT_SECONDS = { "1h": 60 * 60, "1d": 24 * 60 * 60 } as const;
 

@@ -6,6 +6,27 @@ const run = () => proxy(new NextRequest("http://localhost:5000/"));
 const csp = (res: Response) => res.headers.get("Content-Security-Policy") ?? "";
 const nonceOf = (res: Response) => /'nonce-([^']+)'/.exec(csp(res))?.[1];
 
+describe("proxy route protection", () => {
+  const visit = (path: string, cookie?: string) =>
+    proxy(new NextRequest(`http://localhost:5000${path}`, { headers: cookie ? { cookie } : {} }));
+
+  it.each(["/vault", "/vault/new", "/settings", "/activity"])("sends %s without a cookie to log in", (path) => {
+    const res = visit(path);
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe("http://localhost:5000/login");
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(csp(res)).toBeTruthy();
+  });
+
+  it.each(["/", "/login", "/signup", "/vaults", "/api/auth/session"])("leaves %s alone", (path) => {
+    expect(visit(path).headers.get("location")).toBeNull();
+  });
+
+  it("lets a cookie through for the page to check", () => {
+    expect(visit("/vault", "session=abc").headers.get("location")).toBeNull();
+  });
+});
+
 describe("proxy security headers (docs/DESIGN.md section 4.7)", () => {
   afterEach(() => vi.unstubAllEnvs());
 

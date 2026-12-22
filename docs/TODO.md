@@ -1,48 +1,47 @@
 # TODO: Current step
 
-## D8. Rate limit
+## D9. Route protection
 
 ### Goal
 
-Log in, sign up and resend verification refuse too many requests with 429 and "Too many attempts. Try again in a
-few minutes."
+Vault, settings and activity pages open only with a valid session. Otherwise the visitor gets the login page.
 
 ### Inputs
 
-- `DESIGN.md` 3 (notes) and 4.7; `UI_DESIGN.md` 4.3.
-- Decisions: counters in a database table. Balanced limits, per fixed window: log in 5 per email and 20 per IP in
-  15 minutes; sign up 5 per IP in 1 hour; resend 3 per email and 10 per IP in 1 hour.
+- `DESIGN.md` 2 (`proxy.ts`), 4.5; `UI_DESIGN.md` 4.3 and 6.3.
+- Decision: end-to-end tests create their own test user and session in the dev database and delete them.
 
 ### Skills used
 
-- `nodejs-backend-patterns`: ideas only (one atomic upsert per count, fail closed).
-- `senior-architect`: table instead of memory, because Vercel instances do not share memory.
+- `nextjs-best-practices`: cheap cookie check in `proxy.ts`, real check in the server page, next to the data.
+- `senior-architect`: two layers, because a proxy matcher mistake must not expose a page.
 - `code-reviewer`: security-sensitive step.
 
 ### Exact actions
 
-- [x] `rate_limits` table and migration; run it on the dev database.
-- [x] Limiter in `src/lib/auth/`; apply it to the three routes.
-- [x] Message on the sign up and resend forms; copy in `UI_DESIGN.md`; table in `DESIGN.md`.
-- [x] Unit, end-to-end and live database checks.
+- [x] `requireSession` for server pages, used by `/vault`; redirect in `proxy.ts`.
+- [x] Test session helper; update the browser tests that open `/vault`.
+- [x] Unit, end-to-end and live checks; record it in `DESIGN.md`.
 
 ### Acceptance criteria
 
-- The request after the limit gets 429 with `Retry-After`, before any password hashing.
-- Counting is atomic. A new window starts the count again. A successful log in clears that email's count.
-- No email or IP address is stored in the table.
+- No session cookie: redirected to `/login`, with the security headers.
+- A cookie for a missing or expired session: redirected to `/login?expired=1`, and the page is not rendered.
+- A valid session opens the page. Checking it does not extend it.
 
 ### Not in this step
 
-Reset endpoints (F, which must use the limiter), route protection (D9).
+The settings and activity pages (H1, G4). They must call `requireSession` when built.
 
 ### Result report
 
-All of docs/test.md passed: 109 unit and 27 end-to-end tests, lint, typecheck, the migration on the dev database, and
-live checks of every limit (test rows deleted).
+All of docs/test.md passed: 122 unit and 30 end-to-end tests (six full runs in a row), lint, typecheck, and a real log
+in and log out on the dev database. No test user left.
 
-`code-reviewer` self-check: no defect found. Known trade-offs: anyone who knows an email can block its log in for up
-to 15 minutes; a fixed window allows up to twice the limit around its edge; `login/params` and `verify` are not
-limited. The production database needs migration 0001 (K3).
+One browser test failed now and then: it expired the session while the page's first activity request was still on its
+way. The test now waits for that reply. The app behaved correctly.
 
-**Next:** commit when asked, then D9 (route protection).
+`code-reviewer` self-check: no defect found. Limits: with a SameSite=Strict cookie, following a link to `/vault` from
+another site shows the login page; a reload keeps the session but loses the vault key (E2).
+
+**Next:** commit when asked, then the Phase D review and pull request. D10 (Gmail) is still open.

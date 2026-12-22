@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test-session";
 import { argon2id } from "hash-wasm";
 
 // The API is faked. The wrapped key is built here the way docs/DESIGN.md 4.1 describes, so the page
@@ -52,7 +53,9 @@ async function logIn(page: Page, password = PASSWORD) {
   await page.getByRole("button", { name: "Log in" }).click();
 }
 
-test("opens the vault without sending the password or storing anything", async ({ page }) => {
+test("opens the vault without sending the password or storing anything", async ({ page, context, session }) => {
+  // The faked log in sets no cookie, and the vault page needs one.
+  await session.logIn(context);
   const problems: string[] = [];
   page.on("console", (m) => {
     // /reset does not exist until F, and Next.js prefetches links to it. Remove this exception then.

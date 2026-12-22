@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test-session";
 
-// The API is faked, so no session is needed.
+// The API is faked. The session is real, so the vault page opens.
 test("log out goes to the log in page", async ({ page }) => {
   let calls = 0;
   await page.route("**/api/auth/logout", (route) => {
@@ -23,6 +23,7 @@ test("a failed log out says so and stays", async ({ page }) => {
   await expect(page).toHaveURL(/\/vault$/);
 });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, context, session }) => {
+  await session.logIn(context);
   await page.route("**/api/auth/session", (route) => route.fulfill({ json: { expiresIn: 3600 } }));
 });

@@ -191,6 +191,8 @@ deadline the browser asks, and on 401 it clears the vault key and opens `/login?
 - Session token is random (at least 256 bits). Only its hash is stored in the database.
 - Cookie is HttpOnly, Secure, SameSite=Strict.
 - Session expires after the user setting (1 hour or 1 day). Idle timeout is refreshed on activity.
+- Signed-in pages (`/vault`, `/settings`, `/activity`): `src/proxy.ts` redirects when there is no cookie, and each page
+  calls `requireSession()` to check it against the database. API routes check the session themselves.
 - On timeout or logout, the browser clears the vault key from memory.
 
 ### 4.6 Password reset (vault is wiped)

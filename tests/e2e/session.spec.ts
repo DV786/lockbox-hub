@@ -1,7 +1,12 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test-session";
 
-// The API is faked and the browser clock is moved by hand.
+// The API is faked and the browser clock is moved by hand. The session is real, so the vault page opens.
 const BANNER = "You were logged out for your safety. Log in again.";
+
+test.beforeEach(async ({ context, session }) => {
+  await session.logIn(context);
+});
 
 async function fakeSession(page: Page, replies: { GET: () => number | null; POST: () => number | null }) {
   const calls = { GET: 0, POST: 0 };
