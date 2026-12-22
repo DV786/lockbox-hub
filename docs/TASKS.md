@@ -32,7 +32,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 ## Phase C: Password generator
 
-- [ ] C1. Add generator function using secure random values
+- [x] C1. Add generator function using secure random values
 - [ ] C2. Support length and character type options, and block empty selections
 - [ ] C3. Unit tests (length, character types, randomness check, empty selection error)
 
