@@ -1,12 +1,12 @@
 // Server only: password reset links (docs/DESIGN.md 4.6: 30 minutes, single use, only the newest works).
 import "server-only";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { passwordResetTokens as tokens, users } from "@/lib/db/schema";
 import { appUrl } from "@/lib/email/app-url";
 import { sendEmail } from "@/lib/email/send";
-import { createToken } from "./tokens";
+import { createToken, hashToken } from "./tokens";
 
 const LIFETIME_MS = 30 * 60 * 1000;
 
@@ -32,4 +32,12 @@ export async function requestReset(email: string) {
     subject: "Reset your Lockbox Hub master password",
     text: `Open this link to reset your master password:\n${link}\n\nResetting deletes all your saved logins.\nThe link works once and expires in 30 minutes.\nIf you did not ask for this, ignore this email.`,
   });
+}
+
+export async function isLiveResetToken(token: string) {
+  const [row] = await db
+    .select({ id: tokens.id })
+    .from(tokens)
+    .where(and(eq(tokens.tokenHash, hashToken(token)), isNull(tokens.usedAt), gt(tokens.expiresAt, new Date())));
+  return Boolean(row);
 }

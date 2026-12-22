@@ -165,7 +165,10 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Primary button (danger style): "Reset and delete my logins"
 - **States:**
   - Loading: "Resetting..." on the button.
-  - Link expired or used: "This reset link is no longer valid. Request a new one." with a button "Request a new link" to the Forgot page.
+  - Link expired or used: "This reset link is no longer valid. Request a new one." with a button "Request a new link" to the Forgot page. Shown as soon as the page opens.
+  - Passwords do not match: as in 4.1. Rate limited and other errors: as in 4.1.
+- **Confirmation:** the required checkbox and the danger button. No confirm dialog on this page.
+- **After success:** go to the log in page with the info banner "Your master password was reset. Log in with your new one."
 
 ### 4.6 Vault (list)
 
@@ -321,7 +324,7 @@ Build these once and reuse them. Names are for code and must match the component
 - **Errors:** show the message near the place the user acted, and also in a banner for page-level errors. Never show raw server errors.
 - **Passwords:** hidden by default everywhere. Never put a password in the page URL, in a console log, or in a toast text.
 - **Clipboard:** after copy, the app clears the clipboard after 30 seconds if it still holds the copied value. Show the toast text from 4.7.
-- **Destructive actions:** always use a confirm dialog. Reset and delete use the danger color.
+- **Destructive actions:** always use a confirm dialog (the reset page confirms with its checkbox instead, 4.5). Reset and delete use the danger color.
 - **Keyboard shortcuts:** none in v1. Do not add them without a design review.
 - **Animations:** short fades only (150 to 200ms). Respect `prefers-reduced-motion` and remove motion when it is set.
 

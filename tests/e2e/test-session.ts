@@ -20,6 +20,9 @@ export type TestSession = {
   unverify: () => Promise<void>;
   // Password reset tokens, with the minutes each has left.
   resetTokens: () => Promise<{ hash: string; minutes: number }[]>;
+  // Returns the token for the link.
+  addResetToken: (options?: { minutes?: number; used?: boolean }) => Promise<string>;
+  killResetTokens: () => Promise<void>;
 };
 
 export const test = base.extend<{ session: TestSession }>({
@@ -42,6 +45,16 @@ export const test = base.extend<{ session: TestSession }>({
       await provide({
         logIn: addCookie,
         email,
+        addResetToken: async ({ minutes = 30, used = false } = {}) => {
+          const link = randomBytes(32).toString("base64url");
+          await sql`insert into password_reset_tokens (user_id, token_hash, expires_at, used_at)
+            values (${user.id}, ${createHash("sha256").update(link).digest("hex")},
+              now() + make_interval(mins => ${minutes}), case when ${used} then now() end)`;
+          return link;
+        },
+        killResetTokens: async () => {
+          await sql`delete from password_reset_tokens where user_id = ${user.id}`;
+        },
         unverify: async () => {
           await sql`update users set email_verified_at = null where id = ${user.id}`;
         },

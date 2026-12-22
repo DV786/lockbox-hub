@@ -213,8 +213,10 @@ save wins. The edit form is at `/vault/[id]/edit`.
    sends a link with a random token that expires in 30 minutes. A new request cancels earlier unused links. Unverified
    accounts can reset too.
 2. Server does not reveal whether the email exists.
-3. User opens the link and sees a warning: the vault will be deleted.
-4. User sets a new master password. Browser creates a new salt, new master key, new auth key, and new vault key.
+3. User opens the link and sees a warning: the vault will be deleted. `/reset/[token]` checks the link without using it.
+4. User sets a new master password. Browser creates a new salt, new master key, new auth key, and new vault key, and
+   sends `POST /api/auth/reset/confirm` `{ token, kdfSalt, kdfParams, authKey, wrappedVaultKey }`: 200, or 400
+   `invalid_token`.
 5. Server verifies the token, deletes all vault_items for the user, updates the user row with the new values, and marks the token used.
 6. All existing sessions for that user are deleted.
 

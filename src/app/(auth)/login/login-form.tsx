@@ -24,6 +24,7 @@ const noSubscribe = () => () => {};
 const NOTICES = {
   expired: "You were logged out for your safety. Log in again.",
   locked: "Log in again to open your vault.",
+  reset: "Your master password was reset. Log in with your new one.",
 } as const;
 
 export function LoginForm({ notice }: { notice?: keyof typeof NOTICES }) {
