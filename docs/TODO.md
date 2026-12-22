@@ -1,42 +1,26 @@
 # TODO: Current step
 
-## F3. Reset confirm API
+## F4. Reset tests
 
 ### Goal
 
-A live link sets the new master password, deletes the vault and ends every session.
-
-### Inputs
-
-- `TASKS.md` F3; `DESIGN.md` 4.6 and 4.7.
-- Decisions: 20 confirms per IP in 1 hour; a completed reset clears the log in limit for that email.
+Tests show that an expired link fails, a used link fails and the vault is empty after a reset.
 
 ### Skills used
 
-- `senior-fullstack`: the whole reset, browser to database.
-- `nodejs-backend-patterns`: ideas only (one transaction, fixed error messages).
+None: the tests were written with F3; this step checks that they catch a broken reset.
 
 ### Exact actions
 
-- [x] `confirmReset` and `POST /api/auth/reset/confirm`.
-- [x] `DESIGN.md`: the limit and the log in count.
-- [x] Unit and end-to-end tests.
+- [x] Disable the expiry check, the used check and the vault deletion in turn, and run the reset tests.
 
 ### Acceptance criteria
 
-- One transaction: link marked used, keys replaced, vault items and sessions deleted.
-- A used, expired or unknown link changes nothing and answers 400 `invalid_token`.
-- After a reset the new master password logs in and the vault is empty.
-
-### Out of this step
-
-Marking the email verified (F5).
+- Each disabled safeguard makes at least one test fail.
 
 ### Result report
 
-All of docs/test.md passed: 188 unit tests, 70 end-to-end tests (three runs), lint, typecheck, build, no test user
-left. The tests also cover what F4 lists.
+Expiry ignored: 3 tests failed. Used links accepted: 4 failed. Vault not deleted: 1 failed. The code was restored; 188
+unit and 70 end-to-end tests, lint, typecheck and build pass, no test user left. No code or test changed.
 
-An unverified account can reset but still cannot log in until F5.
-
-**Next:** commit when asked, then F4.
+**Next:** commit when asked, then F5.

@@ -1,8 +1,8 @@
-# Test: F3 Reset confirm API
+# Test: F4 Reset tests
 
 Run commands from the repo root.
 
-- [x] **1.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` Expected: no errors.
-- [x] **2.** `npm run test:e2e` Expected: all pass, including: a real reset in the browser and log in with the new
-  password, an empty vault, ended sessions, and dead links changing nothing.
+- [x] **1.** `npx playwright test reset-confirm reset-page` with each safeguard disabled in
+  `src/lib/auth/password-reset.ts`. Expected: failures every time.
+- [x] **2.** With the code restored: `npm test`, `npm run test:e2e`, lint, typecheck, build. Expected: all pass.
 - [x] **3.** Live database after the run: no `e2e-` user left.
