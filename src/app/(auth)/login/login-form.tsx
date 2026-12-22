@@ -21,7 +21,12 @@ const MESSAGES = {
 const linkClass = "inline-flex min-h-11 items-center justify-center text-sm font-medium text-link underline";
 const noSubscribe = () => () => {};
 
-export function LoginForm({ expired = false }: { expired?: boolean }) {
+const NOTICES = {
+  expired: "You were logged out for your safety. Log in again.",
+  locked: "Log in again to open your vault.",
+} as const;
+
+export function LoginForm({ notice }: { notice?: keyof typeof NOTICES }) {
   const router = useRouter();
   // False in the server HTML. Submitting before React is ready would post the form natively.
   const ready = useSyncExternalStore(
@@ -58,7 +63,7 @@ export function LoginForm({ expired = false }: { expired?: boolean }) {
   return (
     <>
       <h1 className="text-center text-[32px] leading-tight font-semibold">Log in</h1>
-      {expired && !error && <Banner variant="info">You were logged out for your safety. Log in again.</Banner>}
+      {notice && !error && <Banner variant="info">{NOTICES[notice]}</Banner>}
       {error && <Banner variant="danger">{MESSAGES[error.result]}</Banner>}
       {/* Outside the login form: it is a form of its own. */}
       {error?.result === "unverified" && <ResendVerification email={error.email} />}

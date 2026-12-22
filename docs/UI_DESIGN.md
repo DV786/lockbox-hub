@@ -182,6 +182,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Loading: 5 skeleton rows (grey pulsing bars, same height as real rows). Screen readers hear "Loading your logins".
   - Empty: illustration-free empty state. Heading "No logins yet". Text "Add your first login to get started." Button "Add login".
   - Error loading: banner "We could not load your logins. Try again." with a Retry button.
+  - Vault key gone (page reload or new tab): the session ends and the log in page shows the info banner "Log in again to open your vault."
   - Decryption error on one item: that row shows "Could not open this item" in `--danger`. Other rows still show.
 
 ### 4.7 Item detail (view a login)

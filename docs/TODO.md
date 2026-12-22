@@ -1,36 +1,42 @@
 # TODO: Current step
 
-## E1. Vault list API
+## E2. Vault list page
 
 ### Goal
 
-`GET /api/vault/items` returns the signed-in user's encrypted items, and nobody else's.
+`/vault` shows the user's logins (name and website), decrypted in the browser.
 
 ### Inputs
 
-- `TASKS.md` E1; `DESIGN.md` 3 (`vault_items`), 4.4 and 4.5.
+- `TASKS.md` E2; `UI_DESIGN.md` 4.3, 4.6 and 5; `DESIGN.md` 4.4 and 4.5.
+- Decision: without the vault key (reload, new tab) the session ends and the log in page says
+  "Log in again to open your vault."
 
 ### Skills used
 
-- `nextjs-best-practices`: route handler.
-- `nodejs-backend-patterns`: ideas only (session check, fixed error messages).
+- `nextjs-best-practices`: Server Component page (session check) around a client list (decryption).
+- `senior-fullstack`: browser, API and database together.
 
 ### Exact actions
 
-- [x] `src/app/api/vault/items/route.ts` with `GET`.
-- [x] Reply shape in `DESIGN.md` 4.4.
-- [x] Unit and end-to-end tests.
+- [x] `UI_DESIGN.md` and `DESIGN.md`: reload behaviour.
+- [x] `src/lib/vault/open-items.ts`; list, `VaultListItem`, `EmptyState`, `Skeleton`.
+- [x] Log in notice; unit and end-to-end tests.
 
 ### Acceptance criteria
 
-- No session or an expired one: 401 `no_session`.
-- A user gets only their own items, oldest first, as base64 ciphertext and IV.
-- The reply is not cached. Listing does not extend the session.
+- Loading, empty, error with Retry, and "Could not open this item" states as in `UI_DESIGN.md`.
+- Passwords and usernames are not kept or shown by the list.
+- Without the vault key: log in page with the notice, and the session is gone.
+
+### Out of this step
+
+Item page and two-pane detail (E5), add login (E3), floating add button and phone layout (I). The "Add login"
+and row links point to pages that do not exist yet.
 
 ### Result report
 
-All of docs/test.md passed: 139 unit and 32 end-to-end tests, lint, typecheck, build, and no test user left.
+All of docs/test.md passed: 140 unit tests, 35 end-to-end tests (three runs in a row), lint, typecheck, build, both
+widths checked by screenshot, no test user left. The browser tests now reach the vault through the log in page.
 
-No paging: a personal vault is small. The list page that uses this API is E2.
-
-**Next:** commit when asked, then E2.
+**Next:** commit when asked, then E3 (add login).

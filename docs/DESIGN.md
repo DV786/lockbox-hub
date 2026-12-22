@@ -197,6 +197,8 @@ or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listi
 - Signed-in pages (`/vault`, `/settings`, `/activity`): `src/proxy.ts` redirects when there is no cookie, and each page
   calls `requireSession()` to check it against the database. API routes check the session themselves.
 - On timeout or logout, the browser clears the vault key from memory.
+- After a reload or in a new tab the session cookie exists but the key does not. The vault page then logs out and
+  opens `/login?locked=1`.
 
 ### 4.6 Password reset (vault is wiped)
 1. User requests reset with email. Server sends a link with a random token that expires in 30 minutes.
