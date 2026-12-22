@@ -19,6 +19,8 @@ export default defineConfig({
     command: `npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
+    // Empty Gmail settings win over .env.local, so a test never sends real email. Links point at this server.
+    env: { APP_URL: `http://localhost:${PORT}`, GMAIL_USER: "", GMAIL_APP_PASSWORD: "" },
     timeout: 180_000,
   },
 });

@@ -151,6 +151,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 - **Layout:** auth card. Heading "Forgot master password?"
 - **Parts:** email field, primary button "Send reset link", link "Back to log in".
 - **After submit (always the same):** "If this email has an account, we sent a reset link. The link expires in 30 minutes."
+- **Reset email** (plain text): subject "Reset your Lockbox Hub master password". Text: "Open this link to reset your master password:", the link, then "Resetting deletes all your saved logins. The link works once and expires in 30 minutes. If you did not ask for this, ignore this email."
 
 ### 4.5 Reset master password
 

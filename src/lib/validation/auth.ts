@@ -22,6 +22,7 @@ const email = z
   .regex(new RegExp(`^(?:${EMAIL_PATTERN})$`));
 
 export const resendSchema = z.strictObject({ email });
+export const resetRequestSchema = z.strictObject({ email });
 export const loginParamsSchema = z.strictObject({ email });
 export const loginSchema = z.strictObject({ email, authKey: bytes(32) });
 
