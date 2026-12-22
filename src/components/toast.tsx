@@ -3,11 +3,12 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 // docs/UI_DESIGN.md 5 and 7. One message at a time, kept here so it survives a change of page.
-let message = "";
+// A new object for every call, so showing the same text again restarts its time.
+let current = { text: "", duration: 5000 };
 const listeners = new Set<() => void>();
 
-export function showToast(next: string) {
-  message = next;
+export function showToast(text: string, duration = 5000) {
+  current = { text, duration };
   listeners.forEach((listener) => listener());
 }
 
@@ -16,18 +17,21 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-export function Toaster({ duration = 5000 }: { duration?: number }) {
-  const text = useSyncExternalStore(
+const nothing = { text: "", duration: 0 };
+
+export function Toaster() {
+  const toast = useSyncExternalStore(
     subscribe,
-    () => message,
-    () => "",
+    () => current,
+    () => nothing,
   );
+  const { text } = toast;
 
   useEffect(() => {
-    if (!text) return;
-    const timer = setTimeout(() => showToast(""), duration);
+    if (!toast.text) return;
+    const timer = setTimeout(() => showToast(""), toast.duration);
     return () => clearTimeout(timer);
-  }, [text, duration]);
+  }, [toast]);
 
   return (
     // Always present, so a new message is announced.

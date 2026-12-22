@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { clearClipboard } from "@/lib/clipboard";
 import { clearVaultKey } from "@/lib/crypto/key-store";
 import { isLoggingOut } from "./log-out";
 
@@ -21,8 +22,8 @@ export function SessionWatcher() {
       if (done || isLoggingOut()) return;
       done = true;
       clearVaultKey();
-      // A full page load, so nothing decrypted stays in memory.
-      window.location.replace("/login?expired=1");
+      // A full page load, so nothing decrypted stays in memory. The clipboard is cleared first if it can be.
+      void clearClipboard().then(() => window.location.replace("/login?expired=1"));
     }
 
     async function check(method: "GET" | "POST") {

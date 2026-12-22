@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { setLeaveGuard } from "@/components/leave-guard";
 import { leaveLocked } from "@/components/log-out";
 import { PasswordField } from "@/components/password-field";
+import { PasswordGenerator } from "@/components/password-generator";
 import { TextField } from "@/components/text-field";
 import { showToast } from "@/components/toast";
 import { clearVaultKey, getVaultKey } from "@/lib/crypto/key-store";
@@ -29,6 +30,8 @@ export function AddLoginForm() {
   const [filled, setFilled] = useState(empty);
   const [left, setLeft] = useState({ name: false, url: false, password: false });
   const [saving, setSaving] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [failed, setFailed] = useState(false);
   // Where the user was going when asked about unsaved changes.
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
@@ -59,6 +62,14 @@ export function AddLoginForm() {
       password: Boolean(password),
       url: !url || isWebAddress(url),
     });
+  }
+
+  function applyPassword(password: string) {
+    passwordRef.current!.value = password;
+    // Setting a value from code raises no input event.
+    check();
+    setGenerating(false);
+    passwordRef.current!.focus();
   }
 
   function cancel() {
@@ -145,6 +156,9 @@ export function AddLoginForm() {
           spellCheck={false}
         />
         <PasswordField
+          ref={passwordRef}
+          onGenerate={() => setGenerating((open) => !open)}
+          generating={generating}
           name="password"
           label="Password"
           maxLength={1000}
@@ -153,6 +167,7 @@ export function AddLoginForm() {
           onBlur={leftField("password")}
           error={left.password && !filled.password ? "Enter a password or generate one." : undefined}
         />
+        {generating && <PasswordGenerator onUse={applyPassword} />}
         <Button type="submit" disabled={!(filled.name && filled.password && filled.url)} loading={saving}>
           Save login
         </Button>

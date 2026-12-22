@@ -1,9 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { buttonClass } from "./button";
 import { TextField, type TextFieldProps } from "./text-field";
 
-export function PasswordField(props: Omit<TextFieldProps, "type" | "trailing">) {
+// With onGenerate, a Generate button opens the generator under the field (docs/UI_DESIGN.md 4.8).
+export function PasswordField({
+  onGenerate,
+  generating,
+  ...props
+}: Omit<TextFieldProps, "type" | "trailing"> & { onGenerate?: () => void; generating?: boolean }) {
   const [shown, setShown] = useState(false);
 
   return (
@@ -15,6 +21,7 @@ export function PasswordField(props: Omit<TextFieldProps, "type" | "trailing">) 
       spellCheck={false}
       autoCapitalize="none"
       trailing={
+        <>
         <button
           type="button"
           // The name stays the same and aria-pressed carries the state.
@@ -29,6 +36,17 @@ export function PasswordField(props: Omit<TextFieldProps, "type" | "trailing">) 
             {shown && <path d="M4 4l16 16" />}
           </svg>
         </button>
+        {onGenerate && (
+          <button
+            type="button"
+            aria-expanded={generating}
+            onClick={onGenerate}
+            className={buttonClass("secondary", false)}
+          >
+            Generate
+          </button>
+        )}
+        </>
       }
     />
   );

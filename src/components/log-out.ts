@@ -1,6 +1,7 @@
 // Browser only: ends the session and forgets the vault key (docs/UI_DESIGN.md 3.1).
 import "client-only";
 
+import { clearClipboard } from "@/lib/clipboard";
 import { clearVaultKey } from "@/lib/crypto/key-store";
 
 let loggingOut = false;
@@ -11,6 +12,8 @@ export const isLoggingOut = () => loggingOut;
 export async function logOut() {
   // First, so the key is gone even if the request fails.
   clearVaultKey();
+  // Now, while the tab is focused: the page load that follows would drop the 30 second timer.
+  await clearClipboard();
   loggingOut = true;
   try {
     if ((await fetch("/api/auth/logout", { method: "POST" })).ok) return true;

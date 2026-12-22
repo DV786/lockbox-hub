@@ -238,7 +238,8 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Symbols are exactly these 23: `!@#$%^&*()-_=+[]{};:,.?`
   - A generated password has at least one character of each type that is on.
   - At least one checkbox must stay on. If the user turns off the last one, that checkbox stays on and shows the text "Keep at least one option on."
-  - Strength text under the password: "Strong", "Very strong" (based on length and types). Do not use color alone.
+  - Strength text under the password: "Weak" (under 60 bits), "Strong" (60 to 99), "Very strong" (100 or more). Bits are length times log2 of the number of characters in use. Do not use color alone.
+  - Screen reader labels: "Generated password", "Length", and "Character types" for the group of checkboxes.
 
 ### 4.10 Settings
 

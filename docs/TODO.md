@@ -1,46 +1,40 @@
 # TODO: Current step
 
-## E3. Add login
+## E4. Generate button on the password field
 
 ### Goal
 
-A signed-in user saves a login (name, website, username, password), encrypted in the browser.
+The add login form can make a strong password and put it in the password field.
 
 ### Inputs
 
-- `TASKS.md` E3; `UI_DESIGN.md` 4.8, 5, 6.2 and 7; `DESIGN.md` 4.4.
-- Decision: "Discard changes?" on Cancel, the app name link and Log out; the browser's own warning on reload or
-  close; the Back button does not ask.
+- `TASKS.md` E4; `UI_DESIGN.md` 4.9, 5 and 7; `src/lib/generator/password.ts`.
+- Decisions: strength is Weak (under 60 bits), Strong, or Very strong (100 bits or more). Copy clears the
+  clipboard after 30 seconds, or when the tab is focused again, even if it cannot be read.
 
 ### Skills used
 
-- `nextjs-best-practices`: Server Component page around a client form.
-- `senior-fullstack`: browser, API and database together.
-- `nodejs-backend-patterns`: ideas only (validation, fixed error messages).
+- `nextjs-best-practices`: client components only where the browser is needed.
+- `senior-fullstack`: none of the server changes; form and generator together.
 
 ### Exact actions
 
-- [x] `POST /api/vault/items` with server validation; shape in `DESIGN.md`.
-- [x] `/vault/new` form, `ConfirmDialog`, `Toast`, leave guard.
+- [x] `UI_DESIGN.md`: strength rule and labels.
+- [x] Strength helper, clipboard helper, `PasswordGenerator`, `CopyButton`, Generate button.
 - [x] Unit and end-to-end tests.
 
 ### Acceptance criteria
 
-- The request holds only ciphertext and IV; the user id comes from the session.
-- Save is disabled until name and password are filled and the website, if given, is an http(s) address.
-- After saving: the list shows the login and the toast "Login saved."
-- A session timeout is never held back by the unsaved-changes warning.
-
-### Out of this step
-
-Generate button (E4). The right-hand pane layout (E5).
+- Panel parts, limits and texts as in `UI_DESIGN.md` 4.9; show/hide still works.
+- "Use this password" fills the field, so Save can be used.
+- The password is never sent to the server by the panel.
 
 ### Result report
 
-All of docs/test.md passed: 156 unit tests, 41 end-to-end tests, lint, typecheck, build, screenshots checked, no test
-user left.
+All of docs/test.md passed: 169 unit tests, 45 end-to-end tests, lint, typecheck, build, both widths checked by
+screenshot, no test user left. At 320px the two panel buttons overflowed; they now stack.
 
-The end-to-end tests found one bug while building: closing the dialog did not give focus back. Fixed. The browser
-'Back button leaves the form without asking, as decided. Nothing limits how many logins one account saves.
+Limit: a copied password stays on the clipboard if the tab is reloaded or closed within 30 seconds, or if a session
+timeout happens while the tab is in the background. The clipboard helper is ready for E8.
 
-**Next:** commit when asked, then E4 (Generate button).
+**Next:** commit when asked, then E5 (view item page).
