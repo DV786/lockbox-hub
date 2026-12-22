@@ -145,3 +145,11 @@ export const auditLogs = pgTable(
     index("audit_logs_user_id_created_at_idx").on(t.userId, t.createdAt),
   ],
 );
+
+// Request counters for the rate limit (docs/DESIGN.md section 4.7).
+export const rateLimits = pgTable("rate_limits", {
+  // Rule name and a hash of the email or IP address, never the value itself.
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  resetAt: timestamptz("reset_at").notNull(),
+});

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authenticate } from "@/lib/auth/login";
+import { clearLimit, clientIp, rateLimit } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
 import { loginSchema } from "@/lib/validation/auth";
 import { readJson } from "@/lib/validation/request";
@@ -14,8 +15,13 @@ export async function POST(request: Request) {
   if (!input) return fail("invalid_input", 400);
 
   try {
+    const limited = await rateLimit(["loginIp", clientIp(request.headers)], ["loginEmail", input.email]);
+    if (limited) return limited;
+
     const user = await authenticate(input.email, input.authKey);
     if (!user) return fail("invalid_credentials", 401);
+    // The right password: earlier mistakes no longer count against this email.
+    await clearLimit("loginEmail", input.email);
     // Checked after the key, so only someone who knows the password learns this.
     if (!user.emailVerifiedAt) return fail("email_not_verified", 403);
 

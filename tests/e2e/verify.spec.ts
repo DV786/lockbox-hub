@@ -32,6 +32,15 @@ test("a dead link offers a new one", async ({ page }) => {
   expect(resends).toEqual([{ email: "person@example.com" }]);
 });
 
+test("resend says when there were too many attempts", async ({ page }) => {
+  await fakeApi(page, "verify", [400]);
+  await fakeApi(page, "resend", [429]);
+  await page.goto(URL);
+  await page.getByLabel("Email").fill("person@example.com");
+  await page.getByRole("button", { name: "Resend" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Too many attempts." })).toBeVisible();
+});
+
 test("a server error can be retried", async ({ page }) => {
   await fakeApi(page, "verify", [500, 200]);
   await page.goto(URL);

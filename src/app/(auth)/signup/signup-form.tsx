@@ -12,6 +12,7 @@ import { buildSignupRequest } from "./build-request";
 
 // Copy: docs/UI_DESIGN.md 4.1.
 const TAKEN = "We could not create this account. Try a different email or log in.";
+const LIMITED = "Too many attempts. Try again in a few minutes.";
 const FAILED = "Something went wrong. Check your connection and try again.";
 
 const linkClass = "inline-flex min-h-11 items-center justify-center text-sm font-medium text-link underline";
@@ -56,7 +57,7 @@ export function SignupForm() {
         body: JSON.stringify(await buildSignupRequest(email, password)),
       });
       if (response.status === 201) return setSentTo(email.trim().toLowerCase());
-      setError(response.status === 409 ? TAKEN : FAILED);
+      setError(response.status === 409 ? TAKEN : response.status === 429 ? LIMITED : FAILED);
     } catch {
       setError(FAILED);
     }

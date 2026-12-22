@@ -1,45 +1,48 @@
 # TODO: Current step
 
-## D7. Session cookie settings and timeout
+## D8. Rate limit
 
 ### Goal
 
-A session ends after the user's idle timeout (1 hour or 1 day). The browser then clears the vault key and shows the
-log in page with "You were logged out for your safety. Log in again."
+Log in, sign up and resend verification refuse too many requests with 429 and "Too many attempts. Try again in a
+few minutes."
 
 ### Inputs
 
-- `DESIGN.md` 4.5; `UI_DESIGN.md` 4.3 and 6.3. Cookie flags were set in D4.
-- Decision: clicks, typing and touches count as activity; the browser tells the server at most once a minute.
+- `DESIGN.md` 3 (notes) and 4.7; `UI_DESIGN.md` 4.3.
+- Decisions: counters in a database table. Balanced limits, per fixed window: log in 5 per email and 20 per IP in
+  15 minutes; sign up 5 per IP in 1 hour; resend 3 per email and 10 per IP in 1 hour.
 
 ### Skills used
 
-- `nextjs-best-practices`: route handler, `searchParams` for the banner.
-- `senior-architect`: the server decides when a session is over, so two open tabs cannot end each other early.
+- `nodejs-backend-patterns`: ideas only (one atomic upsert per count, fail closed).
+- `senior-architect`: table instead of memory, because Vercel instances do not share memory.
 - `code-reviewer`: security-sensitive step.
 
 ### Exact actions
 
-- [x] Session check and refresh; `GET` and `POST /api/auth/session`.
-- [x] `SessionWatcher` in the app shell; info banner on the login page.
-- [x] Unit, end-to-end and live database checks; record it in `DESIGN.md`.
+- [x] `rate_limits` table and migration; run it on the dev database.
+- [x] Limiter in `src/lib/auth/`; apply it to the three routes.
+- [x] Message on the sign up and resend forms; copy in `UI_DESIGN.md`; table in `DESIGN.md`.
+- [x] Unit, end-to-end and live database checks.
 
 ### Acceptance criteria
 
-- Activity moves the expiry to now plus the user's timeout, and the cookie with it. A check without activity does not.
-- An expired session cannot be revived.
-- On expiry the vault key is cleared and the banner shown. A deliberate logout does not show it.
+- The request after the limit gets 429 with `Retry-After`, before any password hashing.
+- Counting is atomic. A new window starts the count again. A successful log in clears that email's count.
+- No email or IP address is stored in the table.
 
 ### Not in this step
 
-Route protection (D9), choosing the timeout (H1).
+Reset endpoints (F, which must use the limiter), route protection (D9).
 
 ### Result report
 
-All of docs/test.md passed: 106 unit and 25 end-to-end tests, lint, typecheck, and live checks on the dev database
-(test user deleted).
+All of docs/test.md passed: 109 unit and 27 end-to-end tests, lint, typecheck, the migration on the dev database, and
+live checks of every limit (test rows deleted).
 
-`code-reviewer` self-check: no defect found. Limits: a change of timeout applies from the next activity; expired session
-rows stay in the table; reading a page without clicking or typing does not count as activity.
+`code-reviewer` self-check: no defect found. Known trade-offs: anyone who knows an email can block its log in for up
+to 15 minutes; a fixed window allows up to twice the limit around its edge; `login/params` and `verify` are not
+limited. The production database needs migration 0001 (K3).
 
-**Next:** commit when asked, then D8 (rate limit).
+**Next:** commit when asked, then D9 (route protection).

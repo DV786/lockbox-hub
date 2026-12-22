@@ -45,7 +45,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] D5. Login page UI, generic error message
 - [x] D6. Logout API and button (clears vault key from memory)
 - [x] D7. Session cookie settings and session timeout (1 hour or 1 day from user settings)
-- [ ] D8. Rate limit on login, sign up and resend verification
+- [x] D8. Rate limit on login, sign up and resend verification
 - [ ] D9. Route protection: vault and settings pages need a valid session
 
 - [ ] D10. Send email through Gmail with an app password (adds `nodemailer`; development still prints the link without credentials)

@@ -130,7 +130,8 @@ All sensitive vault data is stored encrypted. Column names below describe purpos
 Notes:
 - Vault items are hard-deleted when the user deletes them.
 - Reset deletes all rows in vault_items for that user.
-- Rate limit counters can be kept in memory or in a small table (decided in TASKS step).
+- Rate limit counters are kept in **rate_limits**: key (text, primary key: rule name and a hash of the email or IP),
+  count (int), reset_at (timestamp).
 
 ## 4. Security design
 
@@ -201,7 +202,9 @@ deadline the browser asks, and on 401 it clears the vault key and opens `/login?
 6. All existing sessions for that user are deleted.
 
 ### 4.7 Other controls
-- Rate limit login and reset endpoints per IP and per account.
+- Rate limit login and reset endpoints per IP and per account. Fixed windows: log in 5 per email and 20 per IP in 15
+  minutes (a successful log in clears the email count); sign up 5 per IP in 1 hour; resend 3 per email and 10 per IP in
+  1 hour. Over the limit: 429 `rate_limited` with `Retry-After`.
 - Argon2id parameters are set in one config file and stored per user (kdf_params), so they can be raised later.
 - Security headers via the proxy file (`src/proxy.ts`): Content-Security-Policy, Strict-Transport-Security, X-Frame-Options (DENY), Referrer-Policy, X-Content-Type-Options.
 - Server logs never include request bodies for auth or vault routes.

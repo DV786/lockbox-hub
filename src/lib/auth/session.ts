@@ -4,6 +4,7 @@ import "server-only";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { sessions, users } from "@/lib/db/schema";
+import { clientIp } from "./rate-limit";
 import { createToken, hashToken } from "./tokens";
 
 export const SESSION_COOKIE = "session";
@@ -21,8 +22,8 @@ export async function createSession(userId: string, timeout: keyof typeof TIMEOU
   await db.insert(sessions).values({
     userId,
     tokenHash,
-    // Vercel puts the client address first. Only shown to the user, never used to allow anything.
-    ipAddress: headers.get("x-forwarded-for")?.split(",")[0].trim().slice(0, 64) || null,
+    // Only shown to the user, never used to allow anything.
+    ipAddress: clientIp(headers),
     userAgent: headers.get("user-agent")?.slice(0, 512) || null,
     expiresAt: new Date(Date.now() + maxAge * 1000),
   });

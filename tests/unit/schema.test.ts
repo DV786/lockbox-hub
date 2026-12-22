@@ -4,6 +4,7 @@ import {
   auditLogs,
   emailVerificationTokens,
   passwordResetTokens,
+  rateLimits,
   sessions,
   users,
   vaultItems,
@@ -13,8 +14,8 @@ const columns = (table: Parameters<typeof getTableConfig>[0]) =>
   getTableConfig(table).columns.map((c) => c.name);
 
 describe("database schema (docs/DESIGN.md section 3)", () => {
-  it("has the six tables", () => {
-    const names = [users, sessions, vaultItems, passwordResetTokens, emailVerificationTokens, auditLogs].map(
+  it("has the seven tables", () => {
+    const names = [users, sessions, vaultItems, passwordResetTokens, emailVerificationTokens, auditLogs, rateLimits].map(
       (t) => getTableConfig(t).name,
     );
     expect(names).toEqual([
@@ -24,6 +25,7 @@ describe("database schema (docs/DESIGN.md section 3)", () => {
       "password_reset_tokens",
       "email_verification_tokens",
       "audit_logs",
+      "rate_limits",
     ]);
   });
 

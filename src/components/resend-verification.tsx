@@ -9,7 +9,7 @@ import { TextField } from "./text-field";
 export function ResendVerification({ email }: { email?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<"sent" | "failed">();
+  const [result, setResult] = useState<"sent" | "limited" | "failed">();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -21,7 +21,7 @@ export function ResendVerification({ email }: { email?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email ?? inputRef.current!.value }),
       });
-      setResult(response.ok ? "sent" : "failed");
+      setResult(response.ok ? "sent" : response.status === 429 ? "limited" : "failed");
     } catch {
       setResult("failed");
     }
@@ -44,6 +44,7 @@ export function ResendVerification({ email }: { email?: string }) {
       <Button type="submit" variant="secondary" loading={loading}>
         Resend
       </Button>
+      {result === "limited" && <Banner variant="danger">Too many attempts. Try again in a few minutes.</Banner>}
       {result === "failed" && (
         <Banner variant="danger">Something went wrong. Check your connection and try again.</Banner>
       )}

@@ -12,6 +12,8 @@ const fake = vi.hoisted(() => ({
 vi.mock("next/server", () => ({ after: (task: () => unknown) => fake.later.push(task) }));
 vi.mock("@/lib/auth/verification", () => ({ sendVerification: fake.send }));
 vi.mock("server-only", () => ({}));
+const limit = vi.hoisted(() => ({ rateLimit: vi.fn(async (): Promise<Response | null> => null), clearLimit: vi.fn() }));
+vi.mock("@/lib/auth/rate-limit", () => ({ ...limit, clientIp: () => "203.0.113.5" }));
 vi.mock("@/lib/db/client", () => ({
   db: {
     insert: () => ({
@@ -74,6 +76,13 @@ describe("POST /api/auth/signup", () => {
     expect(fake.send).toHaveBeenCalledWith("new-id", "person@example.com");
     expect(log.mock.calls).toEqual([["Verification email failed"]]);
     log.mockRestore();
+  });
+
+  it("stops at the rate limit before storing anything", async () => {
+    limit.rateLimit.mockResolvedValueOnce(new Response("{}", { status: 429 }));
+    expect((await post(JSON.stringify(body))).status).toBe(429);
+    expect(limit.rateLimit).toHaveBeenCalledWith(["signupIp", "203.0.113.5"]);
+    expect(fake.values).not.toHaveBeenCalled();
   });
 
   it("answers 409 when the email is taken", async () => {

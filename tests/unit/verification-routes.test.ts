@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fake = vi.hoisted(() => ({ verify: vi.fn(), resend: vi.fn(), later: [] as (() => unknown)[] }));
 vi.mock("server-only", () => ({}));
+const limit = vi.hoisted(() => ({ rateLimit: vi.fn(async (): Promise<Response | null> => null), clearLimit: vi.fn() }));
+vi.mock("@/lib/auth/rate-limit", () => ({ ...limit, clientIp: () => "203.0.113.5" }));
 vi.mock("next/server", () => ({ after: (task: () => unknown) => fake.later.push(task) }));
 vi.mock("@/lib/auth/verification", () => ({ verifyEmail: fake.verify, resendVerification: fake.resend }));
 
@@ -56,6 +58,13 @@ describe("POST /api/auth/resend", () => {
     expect(fake.resend).toHaveBeenCalledWith("person@example.com");
     expect(log.mock.calls).toEqual([["Verification email failed"]]);
     log.mockRestore();
+  });
+
+  it("stops at the rate limit without sending", async () => {
+    limit.rateLimit.mockResolvedValueOnce(new Response("{}", { status: 429 }));
+    expect((await resend(post({ email: "person@example.com" }))).status).toBe(429);
+    expect(limit.rateLimit).toHaveBeenCalledWith(["resendIp", "203.0.113.5"], ["resendEmail", "person@example.com"]);
+    expect(fake.later).toHaveLength(0);
   });
 
   it("answers 400 to a bad email", async () => {

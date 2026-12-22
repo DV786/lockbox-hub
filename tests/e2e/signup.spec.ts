@@ -45,6 +45,7 @@ test("creates an account without sending the master password, with no CSP violat
 
 for (const [status, message] of [
   [409, TAKEN],
+  [429, "Too many attempts. Try again in a few minutes."],
   [500, "Something went wrong. Check your connection and try again."],
 ] as const) {
   test(`shows the message for a ${status} reply and lets the user try again`, async ({ page }) => {

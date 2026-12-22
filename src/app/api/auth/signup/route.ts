@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { hashAuthKey } from "@/lib/auth/password-hash";
+import { clientIp, rateLimit } from "@/lib/auth/rate-limit";
 import { sendVerification } from "@/lib/auth/verification";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
@@ -19,6 +20,10 @@ export async function POST(request: Request) {
   const { email, kdfSalt, kdfParams, authKey, wrappedVaultKey } = input;
 
   try {
+    // Before the hashing below, which is the costly part.
+    const limited = await rateLimit(["signupIp", clientIp(request.headers)]);
+    if (limited) return limited;
+
     // One statement, so two sign ups with the same email cannot both succeed. The hash is made
     // before we know if the email is free, so both answers take about as long.
     const [created] = await db
