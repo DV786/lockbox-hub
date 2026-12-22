@@ -14,4 +14,8 @@ if (!process.env.DATABASE_URL) {
 // password reset flow needs (docs/DESIGN.md).
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
+// Without a listener, an error on an idle connection is thrown and can crash the server.
+// The message is fixed on purpose, so no connection details reach the logs.
+pool.on("error", () => console.error("Database pool: idle connection error"));
+
 export const db = drizzle(pool, { schema });

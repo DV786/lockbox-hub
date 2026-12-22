@@ -4,7 +4,7 @@ Lockbox Hub is a personal password manager web app. Users sign up with email and
 
 ## Status
 
-Planning phase. Phase 1 (discovery) is done. Read `docs/PRD.md` for scope and `docs/DESIGN.md` for the technical plan.
+Phase A (project setup) is done. Features are not built yet. Read `docs/PRD.md` for scope and `docs/DESIGN.md` for the technical plan.
 
 ## Tech stack
 
@@ -15,7 +15,7 @@ Planning phase. Phase 1 (discovery) is done. Read `docs/PRD.md` for scope and `d
 
 ## Prerequisites
 
-- Node.js 20 or newer
+- Node.js 22.12 or newer (the database driver needs the built-in WebSocket)
 - npm
 - A Neon PostgreSQL database (free) and its connection string
 - A transactional email provider for password reset emails (for example Resend, free tier)
@@ -39,7 +39,7 @@ Planning phase. Phase 1 (discovery) is done. Read `docs/PRD.md` for scope and `d
 ## How to test
 
 - Unit tests (crypto helpers, password generator, validation): `npm test`
-- End-to-end tests (sign up, log in, vault, reset): `npm run test:e2e`
+- End-to-end tests: `npm run test:e2e` (builds the app and serves it on port 5100). First time only: `npx playwright install chromium`
 - Lint and type check: `npm run lint` and `npm run typecheck`
 
 ## Important notes

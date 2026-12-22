@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 5000;
+// Not the dev port (5000), so a running `npm run dev` is never tested by mistake.
+const PORT = 5100;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -13,10 +14,11 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // Starts the app on port 5000 (or reuses it when it is already running).
+  // Tests run against a production build, because the strict CSP only applies there.
   webServer: {
-    command: "npm run dev",
+    command: `npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
+    timeout: 180_000,
   },
 });

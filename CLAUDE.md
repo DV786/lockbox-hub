@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Lockbox Hub is a personal, zero-knowledge password manager (Next.js App Router, TypeScript, Tailwind, Drizzle ORM, PostgreSQL on Neon, hosted on Vercel Hobby). The repo is currently **docs only, with no code yet**. Build work follows `docs/TASKS.md` top to bottom (Phase 0 UI design, A setup, B crypto, C generator, D auth, E vault, F reset, G audit, H settings/theme, I responsive/a11y, J testing, K deploy). `docs/TODO.md` holds the single current step and its acceptance criteria.
+Lockbox Hub is a personal, zero-knowledge password manager (Next.js App Router, TypeScript, Tailwind, Drizzle ORM, PostgreSQL on Neon, hosted on Vercel Hobby). Phase A (setup) is built; features start in phase B. Build work follows `docs/TASKS.md` top to bottom (Phase 0 UI design, A setup, B crypto, C generator, D auth, E vault, F reset, G audit, H settings/theme, I responsive/a11y, J testing, K deploy). `docs/TODO.md` holds the single current step and its acceptance criteria.
 
 Source-of-truth docs (in `docs/`): `docs/PRD.md` (scope, out-of-scope list), `docs/REQUIREMENTS.md` (checklist), `docs/DESIGN.md` (stack, schema, security flows, planned folder layout), `docs/UI_DESIGN.md` (tokens, screens, components, exact copy text). Ask before guessing when a doc is silent; use the UI copy text exactly as written, and update `docs/UI_DESIGN.md` first if copy must change.
 
@@ -85,12 +85,13 @@ When providing code or solutions:
 - Point out trade-offs and potential pitfalls in real-world scenarios
 - Focus on clean, maintainable, and production-ready code
 
-## Commands (planned, defined in README; they exist only after TASKS A1–A3)
+## Commands
 
 - `npm install`, `npm run dev` (http://localhost:5000), `npm run build`, `npm start`
 - `npm run db:migrate` (Drizzle migrations)
-- `npm test` (unit: crypto, generator, validation), `npm run test:e2e`
+- `npm test` (unit: crypto, generator, validation), `npm run test:e2e` (builds the app and serves it on port 5100, so the production CSP is what gets tested)
 - `npm run lint`, `npm run typecheck`
+- Requires Node.js 22.12 or newer
 - Env vars in `.env.local` (copy from `.env.example`): `DATABASE_URL`, `SESSION_SECRET`, `EMAIL_API_KEY`, `APP_URL`
 
 ## Architecture (the parts that span files)

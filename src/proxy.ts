@@ -41,14 +41,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    {
-      // Everything except static build files. API routes are included (they get the same headers).
-      source: "/((?!_next/static|_next/image|favicon.ico).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  // Everything except static build files. API routes are included (they get the same headers).
+  // Prefetch requests are NOT skipped: a client can set those headers, and the response would
+  // then have no security headers at all.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

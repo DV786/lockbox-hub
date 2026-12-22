@@ -255,6 +255,15 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 - **Layout:** table on desktop, stacked cards on phone.
 - **States:** loading skeleton; empty "No activity yet."; error with Retry.
 
+### 4.12 Page not found
+
+- **Purpose:** shown for any address that does not exist. Added after the Phase A code review (design owner approved).
+- **Parts:**
+  - Heading "Page not found"
+  - Text "The page you are looking for does not exist."
+  - Link "Go to home page" (goes to `/`)
+- **Layout:** centered on `--bg`, no top bar.
+
 ## 5. Components
 
 Build these once and reuse them. Names are for code and must match the component names in the project.

@@ -60,7 +60,9 @@ describe("proxy security headers (docs/DESIGN.md section 4.7)", () => {
   });
 
   it("the matcher skips static build files and prefetches but not API routes", () => {
-    const source = (config.matcher[0] as { source: string }).source;
+    // A plain string has no `missing` condition, so prefetch headers cannot switch the proxy off.
+    const source = config.matcher[0];
+    expect(typeof source).toBe("string");
     const re = new RegExp(`^${source}$`);
     expect(re.test("/_next/static/chunks/a.js")).toBe(false);
     expect(re.test("/favicon.ico")).toBe(false);
