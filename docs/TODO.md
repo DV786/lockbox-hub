@@ -1,47 +1,37 @@
 # TODO: Current step
 
-## D9. Route protection
+## D10. Send email through Gmail
 
 ### Goal
 
-Vault, settings and activity pages open only with a valid session. Otherwise the visitor gets the login page.
+Verification email goes out through a Gmail account with an app password, so it reaches anyone without a domain.
 
 ### Inputs
 
-- `DESIGN.md` 2 (`proxy.ts`), 4.5; `UI_DESIGN.md` 4.3 and 6.3.
-- Decision: end-to-end tests create their own test user and session in the dev database and delete them.
+- `TASKS.md` D10; `DESIGN.md` 1; `UI_DESIGN.md` 4.2 (email text, unchanged).
+- Decision: Gmail replaces Resend.
 
 ### Skills used
 
-- `nextjs-best-practices`: cheap cookie check in `proxy.ts`, real check in the server page, next to the data.
-- `senior-architect`: two layers, because a proxy matcher mistake must not expose a page.
-- `code-reviewer`: security-sensitive step.
+- `nodejs-backend-patterns`: ideas only (timeouts on the outside call, fixed log messages).
+- `senior-architect`: stack change in `DESIGN.md`.
 
 ### Exact actions
 
-- [x] `requireSession` for server pages, used by `/vault`; redirect in `proxy.ts`.
-- [x] Test session helper; update the browser tests that open `/vault`.
-- [x] Unit, end-to-end and live checks; record it in `DESIGN.md`.
+- [x] Add `nodemailer`; rewrite `src/lib/email/send.ts`.
+- [x] Settings `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env.example`, `README.md`, `CLAUDE.md`; `DESIGN.md`.
+- [ ] Unit tests (done); then a real send once the settings are filled in.
 
 ### Acceptance criteria
 
-- No session cookie: redirected to `/login`, with the security headers.
-- A cookie for a missing or expired session: redirected to `/login?expired=1`, and the page is not rendered.
-- A valid session opens the page. Checking it does not extend it.
-
-### Not in this step
-
-The settings and activity pages (H1, G4). They must call `requireSession` when built.
+- With both settings, mail is sent over an encrypted connection to Gmail.
+- Without them, development prints the message and production fails without printing it.
+- The app password is never logged.
 
 ### Result report
 
-All of docs/test.md passed: 122 unit and 30 end-to-end tests (six full runs in a row), lint, typecheck, and a real log
-in and log out on the dev database. No test user left.
+Tests 1 and 2 in docs/test.md pass: 122 unit and 30 end-to-end tests, lint, typecheck, build, no known
+vulnerabilities in runtime packages.
 
-One browser test failed now and then: it expired the session while the page's first activity request was still on its
-way. The test now waits for that reply. The app behaved correctly.
-
-`code-reviewer` self-check: no defect found. Limits: with a SameSite=Strict cookie, following a link to `/vault` from
-another site shows the login page; a reload keeps the session but loses the vault key (E2).
-
-**Next:** commit when asked, then the Phase D review and pull request. D10 (Gmail) is still open.
+**Waiting:** test 3. No real email has been sent, because the Gmail settings are not filled in. D10 stays unticked in
+TASKS.md until then. Gmail limits how much an account may send per day, which suits a personal app only.

@@ -10,7 +10,7 @@
 | ORM and migrations | Drizzle ORM | Typed queries, simple migrations |
 | Password hashing (server) | Argon2id | Strong and modern |
 | Client crypto | Web Crypto API (AES-256-GCM, HKDF) plus an Argon2id library (WASM) | Runs in the browser, no keys sent to server |
-| Email | Transactional email API (for example Resend) | Password reset and email verification |
+| Email | Gmail SMTP with an app password (`nodemailer`) | Password reset and email verification |
 | Hosting | Vercel Hobby plan | Free, personal use only |
 
 Alternative database if Neon limits are hit: Aiven PostgreSQL (free tier, 1 GB).

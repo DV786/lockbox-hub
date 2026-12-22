@@ -1,26 +1,30 @@
-// Server only. Sends plain text email through the Resend HTTP API.
+// Server only. Sends plain text email through Gmail, using an app password.
 import "server-only";
 
-// Resend's test sender: it only delivers to the address that owns the API key.
-const DEFAULT_FROM = "Lockbox Hub <onboarding@resend.dev>";
+import { createTransport } from "nodemailer";
 
 export async function sendEmail(message: { to: string; subject: string; text: string }) {
-  const apiKey = process.env.EMAIL_API_KEY;
+  const user = process.env.GMAIL_USER;
+  // Google shows the app password in groups of four. The spaces are not part of it.
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
 
-  if (!apiKey) {
-    // Local testing without a provider. The text holds a working link, so never outside development.
+  if (!user || !pass) {
+    // Local testing without an account. The text holds a working link, so never outside development.
     if (process.env.NODE_ENV === "development") {
-      console.info(`EMAIL_API_KEY is not set. Email to ${message.to}:\n${message.text}`);
+      console.info(`Gmail is not set up. Email to ${message.to}:\n${message.text}`);
       return;
     }
-    throw new Error("EMAIL_API_KEY is not set.");
+    throw new Error("GMAIL_USER and GMAIL_APP_PASSWORD are not set.");
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || DEFAULT_FROM, ...message }),
-    signal: AbortSignal.timeout(10_000),
+  const transport = createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user, pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
   });
-  if (!response.ok) throw new Error(`Email provider answered ${response.status}.`);
+  await transport.sendMail({ from: { name: "Lockbox Hub", address: user }, ...message });
 }

@@ -1,8 +1,8 @@
-# Test: D9 route protection
+# Test: D10 Gmail sending
 
-Tick a box when the result matches "Expected". Run commands from the repo root. `npm run test:e2e` writes test users to
-the database in `.env.local` and deletes them.
+Tick a box when the result matches "Expected". Run commands from the repo root.
 
-- [x] **1.** `npm test`, `npm run lint`, `npm run typecheck` Expected: no errors.
-- [x] **2.** `npm run test:e2e` Expected: all pass, including no cookie, unknown cookie, expired and valid sessions.
-- [x] **3.** Live database after the run. Expected: no `e2e-` user left.
+- [x] **1.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` Expected: no errors.
+- [x] **2.** `npm run test:e2e` Expected: all pass.
+- [ ] **3.** By you: set `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env.local`, restart `npm run dev`, sign up with an
+  address you can read. Expected: the email arrives and its link verifies the account.

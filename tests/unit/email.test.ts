@@ -1,6 +1,11 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const smtp = vi.hoisted(() => {
+  const sendMail = vi.fn(async () => {});
+  return { sendMail, createTransport: vi.fn(() => ({ sendMail })) };
+});
 vi.mock("server-only", () => ({}));
+vi.mock("nodemailer", () => ({ createTransport: smtp.createTransport }));
 
 const { sendEmail } = await import("@/lib/email/send");
 const { createToken, hashToken } = await import("@/lib/auth/tokens");
@@ -18,42 +23,54 @@ describe("tokens", () => {
 });
 
 describe("sendEmail", () => {
+  beforeEach(() => {
+    vi.stubEnv("GMAIL_USER", "");
+    vi.stubEnv("GMAIL_APP_PASSWORD", "");
+  });
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
+    vi.clearAllMocks();
     vi.restoreAllMocks();
   });
 
-  it("prints the message in development when there is no key", async () => {
-    vi.stubEnv("EMAIL_API_KEY", "");
+  it("prints the message in development when Gmail is not set up", async () => {
     vi.stubEnv("NODE_ENV", "development");
     const log = vi.spyOn(console, "info").mockImplementation(() => {});
 
     await sendEmail(message);
     expect(log.mock.calls[0][0]).toContain(message.text);
+    expect(smtp.createTransport).not.toHaveBeenCalled();
   });
 
-  it("fails without printing the link in production when there is no key", async () => {
-    vi.stubEnv("EMAIL_API_KEY", "");
+  it("fails without printing the link in production when Gmail is not set up", async () => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GMAIL_USER", "sender@example.com");
     const log = vi.spyOn(console, "info").mockImplementation(() => {});
 
-    await expect(sendEmail(message)).rejects.toThrow("EMAIL_API_KEY is not set.");
+    await expect(sendEmail(message)).rejects.toThrow("not set");
     expect(log).not.toHaveBeenCalled();
+    expect(smtp.createTransport).not.toHaveBeenCalled();
   });
 
-  it("posts to Resend and fails on an error reply", async () => {
-    vi.stubEnv("EMAIL_API_KEY", "test-key");
-    const request = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
-    vi.stubGlobal("fetch", request);
+  it("sends through Gmail over TLS, and passes a failure on", async () => {
+    vi.stubEnv("GMAIL_USER", "sender@example.com");
+    vi.stubEnv("GMAIL_APP_PASSWORD", "abcd efgh ijkl mnop");
 
     await sendEmail(message);
-    const [url, init] = request.mock.calls[0];
-    expect(url).toBe("https://api.resend.com/emails");
-    expect(init.headers.Authorization).toBe("Bearer test-key");
-    expect(JSON.parse(init.body)).toMatchObject(message);
+    expect(smtp.createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        auth: { user: "sender@example.com", pass: "abcdefghijklmnop" },
+      }),
+    );
+    expect(smtp.sendMail).toHaveBeenCalledWith({
+      from: { name: "Lockbox Hub", address: "sender@example.com" },
+      ...message,
+    });
 
-    request.mockResolvedValue(new Response("{}", { status: 403 }));
-    await expect(sendEmail(message)).rejects.toThrow("403");
+    smtp.sendMail.mockRejectedValueOnce(new Error("Invalid login"));
+    await expect(sendEmail(message)).rejects.toThrow("Invalid login");
   });
 });
