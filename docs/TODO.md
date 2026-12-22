@@ -1,46 +1,43 @@
 # TODO: Current step
 
-## Step B2. HKDF split into auth key and wrap key (browser)
+## Step B3. AES-256-GCM encrypt and decrypt helpers (browser)
 
 ### Goal
 
-A browser-only helper that turns the 256-bit master key into two independent keys: the auth key (sent to the server) and the wrap key (never leaves the browser).
+Browser-only helpers that encrypt a text (the item JSON) with the vault key and decrypt it again.
 
 ### Inputs
 
-- `DESIGN.md` section 4.1: HKDF, purposes "auth" and "wrap"
-- `src/lib/crypto/kdf.ts` (B1)
+- `DESIGN.md` sections 3 (`vault_items`: `encrypted_payload`, `iv`), 4.1 and 4.4
+- `src/lib/db/schema.ts`: both columns are bytes
 
 ### Skills used
 
-- `senior-architect` (checklist only): the form of each output key.
+- `senior-architect` (checklist only): what the ciphertext should be bound to.
 - `code-reviewer`: runs when phase B is complete, before its PR.
 
 ### Exact actions
 
-1. Add `src/lib/crypto/hkdf.ts` using Web Crypto (no new package).
-2. HKDF-SHA-256, empty salt (the master key is already salted by Argon2id), info "auth" or "wrap".
-3. Add unit tests that compare against a second implementation (Node `crypto`).
-4. Tick B2. Do not add AES or vault key helpers (B3, B4).
+1. Add `src/lib/crypto/aes.ts` using Web Crypto (no new package): 12-byte random IV per call, 128-bit tag.
+2. Add unit tests: published test vector, round trip, wrong key, tampered data, fresh IV.
+3. Fix `DESIGN.md` section 3, which still said the master key encrypts the vault key.
+4. Tick B3. Do not add vault key creation or wrapping (B4).
 
 ### Acceptance criteria
 
-- [x] Both keys are 256-bit and match Node's HKDF for the purposes "auth" and "wrap"
-- [x] The wrap key is not extractable and can only wrap and unwrap
-- [x] A master key of the wrong length is rejected
+- [x] A published AES-256-GCM test vector decrypts, and Node can read the helper's output
+- [x] Every call uses a fresh 12-byte IV
+- [x] A wrong key, changed ciphertext, changed tag or changed IV is rejected
 - [x] `npm test`, `lint`, `typecheck` pass
 
-## Step B2 result
+## Step B3 result
 
-**Files:** `src/lib/crypto/hkdf.ts` (`splitMasterKey`), `tests/unit/hkdf.test.ts` (5 tests). No new packages.
+**Files:** `src/lib/crypto/aes.ts` (`encrypt`, `decrypt`), `tests/unit/aes.test.ts` (6 tests). No new packages. `DESIGN.md` section 3 now says the wrap key.
 
-**Choices:**
-- The auth key is returned as bytes, because it is sent to the server.
-- The wrap key is a non-extractable `CryptoKey`. B4 uses it to wrap and unwrap the vault key.
-- The purpose strings "auth" and "wrap" cannot change once accounts exist.
+**Choice:** the ciphertext is not bound to an item or user id. All item fields are in one encrypted payload, and each user has their own vault key, so binding would add little protection.
 
-**Not checked:** no real-browser run; Web Crypto is built in and needs no CSP change. `test:e2e` not run, since no page uses this code yet.
+**Not checked:** no real-browser run (Web Crypto is built in). `test:e2e` not run, since no page uses this code yet.
 
 **Skills used (result):** `senior-architect` as a checklist. `code-reviewer` runs before the phase B PR.
 
-**Next:** step B3 (AES-256-GCM encrypt and decrypt). Not started.
+**Next:** step B4 (vault key creation and wrap/unwrap). Not started.
