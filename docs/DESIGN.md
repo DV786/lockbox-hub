@@ -187,6 +187,9 @@ deadline the browser asks, and on 401 it clears the vault key and opens `/login?
 - Copy: browser copies the value to the clipboard, clears it after 30 seconds, and logs `password_copied` through the API. Copying a username is not logged.
 - View password: browser logs `password_viewed` through the API.
 
+`GET /api/vault/items` replies `{ items: [{ id, encryptedPayload, iv, version }] }`, oldest first, with bytes as base64,
+or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listing does not extend the session.
+
 ### 4.5 Session and timeout
 - Session token is random (at least 256 bits). Only its hash is stored in the database.
 - Cookie is HttpOnly, Secure, SameSite=Strict.

@@ -1,33 +1,36 @@
 # TODO: Current step
 
-## Phase D review fix
+## E1. Vault list API
 
 ### Goal
 
-The sign up and resend forms and the server accept the same email addresses.
+`GET /api/vault/items` returns the signed-in user's encrypted items, and nobody else's.
 
 ### Inputs
 
-Phase D review findings (low: email mismatch; medium: address squatting, moved to Phase F as F5).
+- `TASKS.md` E1; `DESIGN.md` 3 (`vault_items`), 4.4 and 4.5.
 
 ### Skills used
 
-- `code-reviewer`: the findings.
+- `nextjs-best-practices`: route handler.
+- `nodejs-backend-patterns`: ideas only (session check, fixed error messages).
 
 ### Exact actions
 
-- [x] One rule in `src/lib/validation/email.ts`, used by both forms and the server.
-- [x] Add F5 to `TASKS.md`.
-- [x] Tests and a browser check.
+- [x] `src/app/api/vault/items/route.ts` with `GET`.
+- [x] Reply shape in `DESIGN.md` 4.4.
+- [x] Unit and end-to-end tests.
 
 ### Acceptance criteria
 
-- `a&b@example.com` is accepted by form and server.
-- Characters that could redirect the email (`, ; < >`) are refused by both.
+- No session or an expired one: 401 `no_session`.
+- A user gets only their own items, oldest first, as base64 ciphertext and IV.
+- The reply is not cached. Listing does not extend the session.
 
 ### Result report
 
-Done: 135 unit and 30 end-to-end tests, lint, typecheck and build pass, and the field behaves as expected in the browser.
-Non-English letters before the `@` (such as `jöhn@`) are still refused by the browser's own email field.
+All of docs/test.md passed: 139 unit and 32 end-to-end tests, lint, typecheck, build, and no test user left.
 
-**Next:** commit when asked, then the Phase D pull request.
+No paging: a personal vault is small. The list page that uses this API is E2.
+
+**Next:** commit when asked, then E2.
