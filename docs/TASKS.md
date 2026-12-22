@@ -48,7 +48,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] D8. Rate limit on login, sign up and resend verification
 - [x] D9. Route protection: vault and settings pages need a valid session
 
-- [ ] D10. Send email through Gmail with an app password (adds `nodemailer`; development still prints the link without credentials)
+- [x] D10. Send email through Gmail with an app password (adds `nodemailer`; development still prints the link without credentials)
 
 ## Phase E: Vault
 

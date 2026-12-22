@@ -20,7 +20,7 @@ Verification email goes out through a Gmail account with an app password, so it 
 
 - [x] Add `nodemailer`; rewrite `src/lib/email/send.ts`.
 - [x] Settings `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env.example`, `README.md`, `CLAUDE.md`; `DESIGN.md`.
-- [ ] Unit tests (done); then a real send once the settings are filled in.
+- [x] Unit tests; then a real send.
 
 ### Acceptance criteria
 
@@ -33,5 +33,7 @@ Verification email goes out through a Gmail account with an app password, so it 
 Tests 1 and 2 in docs/test.md pass: 122 unit and 30 end-to-end tests, lint, typecheck, build, no known
 vulnerabilities in runtime packages.
 
-**Waiting:** test 3. No real email has been sent, because the Gmail settings are not filled in. D10 stays unticked in
-TASKS.md until then. Gmail limits how much an account may send per day, which suits a personal app only.
+Test 3 passed: a real verification email sent through Gmail arrived, and its link verified the account (checked in the
+database; test account deleted). Gmail limits how much an account may send per day, which suits a personal app only.
+
+**Next:** Phase D review and pull request.
