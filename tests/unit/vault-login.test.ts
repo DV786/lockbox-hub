@@ -24,3 +24,10 @@ describe("sealLogin", () => {
     expect(await openItems(key, [{ id: "1", ...sealed }])).toEqual([{ id: "1", name: login.name, url: login.url }]);
   });
 });
+
+describe("isWebAddress without //", () => {
+  // The browser would treat these as paths inside the app.
+  it.each(["https:example.com", "https:/example.com", "http:foo"])("refuses %s", (url) =>
+    expect(isWebAddress(url)).toBe(false),
+  );
+});

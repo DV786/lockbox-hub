@@ -7,6 +7,8 @@ export type Login = { name: string; url: string; username: string; password: str
 
 // Only http and https, so a saved address can safely become a link.
 export function isWebAddress(value: string) {
+  // "https:example.com" parses as an address, but a link with it stays inside this app.
+  if (!/^https?:\/\//i.test(value)) return false;
   try {
     return ["http:", "https:"].includes(new URL(value).protocol);
   } catch {

@@ -7,11 +7,11 @@ import { Banner } from "@/components/banner";
 import { Button, buttonClass } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { guardedClick } from "@/components/leave-guard";
-import { leaveLocked } from "@/components/log-out";
+import { leaveExpired, leaveLocked } from "@/components/log-out";
 import { Skeleton } from "@/components/skeleton";
 import { onVaultChanged } from "@/components/vault-changed";
 import { VaultListItem } from "@/components/vault-list-item";
-import { clearVaultKey, getVaultKey } from "@/lib/crypto/key-store";
+import { getVaultKey } from "@/lib/crypto/key-store";
 import { openItems, type ListedItem } from "@/lib/vault/open-items";
 
 // Copy: docs/UI_DESIGN.md 4.6.
@@ -35,8 +35,7 @@ export function VaultList() {
       try {
         const response = await fetch("/api/vault/items");
         if (response.status === 401) {
-          clearVaultKey();
-          return window.location.replace("/login?expired=1");
+          return leaveExpired();
         }
         if (!response.ok) throw new Error("The list request failed.");
         const opened = await openItems(key, (await response.json()).items);

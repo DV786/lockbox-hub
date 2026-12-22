@@ -24,7 +24,16 @@ export async function logOut() {
   return false;
 }
 
-// After a reload or in a new tab: still logged in, but nothing can be decrypted (docs/DESIGN.md 4.5).
+// The server says the session is over. A full page load, so nothing decrypted stays in memory; the copied secret
+// is cleared first, because the load would drop its timer.
+export async function leaveExpired() {
+  clearVaultKey();
+  await clearClipboard();
+  window.location.replace("/login?expired=1");
+}
+
+// The key is gone but the page is still there: after a reload, in a new tab or after a failed log out
+// (docs/DESIGN.md 4.5).
 export async function leaveLocked() {
   await logOut();
   window.location.replace("/login?locked=1");

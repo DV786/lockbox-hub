@@ -6,13 +6,13 @@ import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { setLeaveGuard } from "@/components/leave-guard";
-import { leaveLocked } from "@/components/log-out";
+import { leaveExpired, leaveLocked } from "@/components/log-out";
 import { PasswordField } from "@/components/password-field";
 import { PasswordGenerator } from "@/components/password-generator";
 import { TextField } from "@/components/text-field";
 import { showToast } from "@/components/toast";
 import { vaultChanged } from "@/components/vault-changed";
-import { clearVaultKey, getVaultKey } from "@/lib/crypto/key-store";
+import { getVaultKey } from "@/lib/crypto/key-store";
 import { isWebAddress, sealLogin, type Login } from "@/lib/vault/login";
 
 function read(form: HTMLFormElement): Login {
@@ -109,8 +109,7 @@ export function ItemForm({ saved }: { saved?: Login & { id: string } }) {
         body: JSON.stringify(await sealLogin(key, login)),
       });
       if (response.status === 401) {
-        clearVaultKey();
-        return window.location.replace("/login?expired=1");
+        return leaveExpired();
       }
       if (response.ok) {
         setLeaveGuard(null);

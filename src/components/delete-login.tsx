@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { clearVaultKey } from "@/lib/crypto/key-store";
 import { Banner } from "./banner";
 import { Button } from "./button";
 import { ConfirmDialog } from "./confirm-dialog";
+import { leaveExpired } from "./log-out";
 import { showToast } from "./toast";
 import { vaultChanged } from "./vault-changed";
 
@@ -23,8 +23,7 @@ export function DeleteLogin({ id, name }: { id: string; name?: string }) {
     try {
       const response = await fetch(`/api/vault/items/${id}`, { method: "DELETE" });
       if (response.status === 401) {
-        clearVaultKey();
-        return window.location.replace("/login?expired=1");
+        return leaveExpired();
       }
       // 404: already gone, for example deleted in another tab.
       if (response.ok || response.status === 404) {

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { clearVaultKey, getVaultKey } from "@/lib/crypto/key-store";
+import { getVaultKey } from "@/lib/crypto/key-store";
 import type { Login } from "@/lib/vault/login";
 import { openLogin } from "@/lib/vault/open-items";
 import { Banner } from "./banner";
 import { Button } from "./button";
+import { leaveExpired, leaveLocked } from "./log-out";
 import { Skeleton } from "./skeleton";
 
 type State = "loading" | "failed" | "missing" | "damaged" | Login;
@@ -36,15 +37,13 @@ export function ItemLoader({
     let cancelled = false;
 
     async function load() {
-      // Without a key the list beside this page logs out and leaves.
       const key = getVaultKey();
-      if (!key) return;
+      if (!key) return leaveLocked();
 
       try {
         const response = await fetch(`/api/vault/items/${id}`);
         if (response.status === 401) {
-          clearVaultKey();
-          return window.location.replace("/login?expired=1");
+          return leaveExpired();
         }
         if (!response.ok && response.status !== 404) throw new Error("The item request failed.");
         const next = response.ok ? ((await openLogin(key, await response.json())) ?? "damaged") : "missing";

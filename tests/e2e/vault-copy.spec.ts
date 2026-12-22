@@ -59,3 +59,22 @@ test("a second copy gets its own 30 seconds", async ({ page }) => {
   await page.clock.fastForward("11");
   await expect.poll(() => clipboard(page)).toBe("");
 });
+
+test("an ended session found while loading clears the clipboard before leaving", async ({ page }) => {
+  await copyPassword(page).click();
+  await expect(page.getByText("Password copied.")).toBeVisible();
+  await page.route("**/api/vault/items/*", (route) => route.fulfill({ status: 401, json: {} }));
+  await page.getByRole("link", { name: "Edit" }).click();
+
+  await expect(page).toHaveURL(/\/login\?expired=1$/);
+  expect(await clipboard(page)).toBe("");
+});
+
+test("after a failed log out, opening a login leads to the log in page", async ({ page }) => {
+  await page.route("**/api/auth/logout", (route) => route.fulfill({ status: 500, json: {} }));
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Something went wrong." })).toBeVisible();
+  await page.getByRole("link", { name: "Edit" }).click();
+
+  await expect(page).toHaveURL(/\/login\?locked=1$/);
+});
