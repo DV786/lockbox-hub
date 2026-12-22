@@ -8,11 +8,12 @@ export function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV === "development";
 
   // Only scripts that carry this request's nonce can run, so an injected script is blocked.
+  // 'wasm-unsafe-eval' lets the Argon2id WebAssembly compile; it does not allow JavaScript eval.
   // 'unsafe-eval' is needed in development only (React debugging). upgrade-insecure-requests is
   // production only, because plain http://localhost must keep working.
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "img-src 'self' blob: data:",
     "font-src 'self'",

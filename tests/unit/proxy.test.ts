@@ -37,7 +37,9 @@ describe("proxy security headers (docs/DESIGN.md section 4.7)", () => {
     vi.stubEnv("NODE_ENV", "production");
     const policy = csp(run());
     expect(policy).not.toContain("unsafe-inline");
-    expect(policy).not.toContain("unsafe-eval");
+    // The quoted form: 'wasm-unsafe-eval' is allowed (Argon2id), JavaScript 'unsafe-eval' is not.
+    expect(policy).not.toContain("'unsafe-eval'");
+    expect(policy).toContain("'wasm-unsafe-eval'");
     expect(policy).toContain("upgrade-insecure-requests");
     expect(policy).toContain("script-src 'self' 'nonce-");
     expect(policy).toContain("'strict-dynamic'");

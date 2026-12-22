@@ -1,34 +1,49 @@
 # TODO: Current step
 
-## Phase A code review fixes (before the phase PR)
+## Step B1. Argon2id key derivation helper (browser)
 
 ### Goal
 
-Fix the seven findings from the `code-reviewer` run on `phase-a-setup` (5 medium, 2 low).
+A browser-only helper that turns the master password and a per-user salt into the 256-bit master key.
 
 ### Inputs
 
-- The review of `origin/develop...phase-a-setup`
-- User decision: 404 page text "Page not found" / "The page you are looking for does not exist." / "Go to home page"
+- `DESIGN.md` sections 2, 3 (`kdf_salt`, `kdf_params`) and 4.1, 4.7
+- User decisions: library `hash-wasm`; default 64 MiB, 3 passes, parallelism 1
 
 ### Skills used
 
-- `code-reviewer`: produced the findings.
-- `nextjs-best-practices`: `not-found.tsx` and the proxy matcher.
+- `senior-architect` (checklist only): library and cost setting trade-offs.
+- `code-reviewer`: runs when phase B is complete, before its PR.
 
-### Exact actions and result
+### Exact actions
 
-- [x] 1. Prefetch requests had no security headers: removed the `missing` block from the proxy matcher.
-- [x] 2. The default 404 page broke under the production CSP: added `src/app/not-found.tsx` (classes only), with its copy in `UI_DESIGN.md` section 4.12.
-- [x] 3. The database connection fails on Node 20: Node 22.12 or newer is now required (`package.json` `engines`, README).
-- [x] 4. `typecheck` failed on a fresh clone: the script is now `next typegen && tsc --noEmit`.
-- [x] 5. An idle database connection error could crash the server: added a pool `error` listener with a fixed message.
-- [x] 6. The production CSP had no browser test: `test:e2e` now builds the app and serves it on port 5100.
-- [x] 7. `CLAUDE.md` and `README.md` still said the project had no code.
+1. Add `hash-wasm` and `client-only`.
+2. Add `src/lib/crypto/config.ts` (settings, shared with the server) and `src/lib/crypto/kdf.ts` (browser only).
+3. Allow WebAssembly in the CSP (`'wasm-unsafe-eval'`), and update its test.
+4. Add unit tests, and check the helper once in a real browser under the production CSP (temporary page, then deleted).
+5. Tick B1. Do not add HKDF, AES or any screen (B2 onward).
 
 ### Acceptance criteria
 
-- [x] `npm run lint`, `typecheck` (also without generated files), `npm test` (15) and `npm run test:e2e` (7) pass
-- [x] No new screen beyond the approved 404 page
+- [x] Default settings are 64 MiB, 3 passes, parallelism 1, and give a 32-byte key
+- [x] Weaker or missing settings and short salts are rejected
+- [x] The Argon2id reference test vector matches
+- [x] Works in a real browser under the production CSP, with the same key as Node
+- [x] `npm test`, `lint`, `typecheck`, `test:e2e` pass
 
-**Next:** push `phase-a-setup`, open the PR into `develop`. Reset the Neon password if not done. Then Phase B, step B1. Not started.
+## Step B1 result
+
+**Files:** `src/lib/crypto/config.ts`, `src/lib/crypto/kdf.ts` (`generateSalt`, `deriveMasterKey`), `tests/unit/kdf.test.ts` (6 tests). `src/proxy.ts` now allows `'wasm-unsafe-eval'`.
+
+**Added beyond the plain helper (safety):**
+- The browser refuses settings below 19 MiB / 2 passes, so a tampered server response cannot weaken the key.
+- The password is normalized (Unicode NFC) before derivation. This cannot change after accounts exist.
+
+**Checked in the browser:** blocked without the CSP change; with it, the key matched Node (about 280 ms on this PC).
+
+**Skills used (result):** `senior-architect` as a checklist. `code-reviewer` runs before the phase B PR.
+
+**Note:** `npm audit` shows 4 moderate warnings for an old `esbuild` inside `drizzle-kit` (development only). Left as is.
+
+**Next:** step B2 (HKDF split into auth key and wrap key). Not started.
