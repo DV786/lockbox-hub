@@ -1,7 +1,11 @@
 // Next.js 16 name for middleware. Runs before every matched request (Node.js runtime).
 // Sets the security headers from docs/DESIGN.md section 4.7, with a per-request CSP nonce.
-// Route protection (sessions) is added in phase D.
+// Also sends visitors without a session cookie away from signed-in pages. That is only a first check: each page
+// verifies the session itself (src/lib/auth/require-session.ts).
 import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE } from "@/lib/auth/cookie";
+
+const SIGNED_IN_PATHS = ["/vault", "/settings", "/activity"];
 
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -29,7 +33,14 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const { pathname } = request.nextUrl;
+  const signedOut =
+    SIGNED_IN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`)) &&
+    !request.cookies.has(SESSION_COOKIE);
+
+  const response = signedOut
+    ? NextResponse.redirect(new URL("/login", request.url))
+    : NextResponse.next({ request: { headers: requestHeaders } });
 
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains");

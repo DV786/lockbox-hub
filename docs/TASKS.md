@@ -38,15 +38,17 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 ## Phase D: Authentication
 
-- [ ] D1. Sign up API: validate input, store user with salt, auth hash, wrapped vault key
-- [ ] D2. Sign up page UI with warning about vault wipe on reset
-- [ ] D3. Email verification: send email, verify token, expire after use
-- [ ] D4. Login API: return salt and KDF params (same shape for unknown emails), check auth key, create session
-- [ ] D5. Login page UI, generic error message
-- [ ] D6. Logout API and button (clears vault key from memory)
-- [ ] D7. Session cookie settings and session timeout (1 hour or 1 day from user settings)
-- [ ] D8. Rate limit on login and sign up
-- [ ] D9. Route protection: vault and settings pages need a valid session
+- [x] D1. Sign up API: validate input, store user with salt, auth hash, wrapped vault key
+- [x] D2. Sign up page UI with warning about vault wipe on reset
+- [x] D3. Email verification: send email, verify token, expire after use
+- [x] D4. Login API: return salt and KDF params (same shape for unknown emails), check auth key, create session
+- [x] D5. Login page UI, generic error message
+- [x] D6. Logout API and button (clears vault key from memory)
+- [x] D7. Session cookie settings and session timeout (1 hour or 1 day from user settings)
+- [x] D8. Rate limit on login, sign up and resend verification
+- [x] D9. Route protection: vault and settings pages need a valid session
+
+- [x] D10. Send email through Gmail with an app password (adds `nodemailer`; development still prints the link without credentials)
 
 ## Phase E: Vault
 
@@ -65,6 +67,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [ ] F2. Reset page: warning about vault wipe, then new master password form
 - [ ] F3. Reset confirm API: check token, delete vault items, update keys, delete sessions, mark token used
 - [ ] F4. Tests: expired token fails, used token fails, vault is empty after reset
+- [ ] F5. A completed reset also marks the email verified, so the owner can take back an address someone else signed up with (request and reset must work for unverified accounts)
 
 ## Phase G: Audit log
 

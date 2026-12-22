@@ -1,17 +1,33 @@
 # TODO: Current step
 
-## Phase C code review fix (before the phase PR)
+## Phase D review fix
 
 ### Goal
 
-Record the two generator decisions in the design, so they are not only in the code.
+The sign up and resend forms and the server accept the same email addresses.
+
+### Inputs
+
+Phase D review findings (low: email mismatch; medium: address squatting, moved to Phase F as F5).
 
 ### Skills used
 
-- `code-reviewer`: produced the finding.
+- `code-reviewer`: the findings.
 
-### Exact actions and result
+### Exact actions
 
-- [x] `UI_DESIGN.md` 4.9 now lists the 23 symbols and the "at least one of each type" rule. No code or screen text changed.
+- [x] One rule in `src/lib/validation/email.ts`, used by both forms and the server.
+- [x] Add F5 to `TASKS.md`.
+- [x] Tests and a browser check.
 
-**Next:** push `phase-c-generator`, open the PR into `develop`. Then Phase D (authentication). Not started.
+### Acceptance criteria
+
+- `a&b@example.com` is accepted by form and server.
+- Characters that could redirect the email (`, ; < >`) are refused by both.
+
+### Result report
+
+Done: 135 unit and 30 end-to-end tests, lint, typecheck and build pass, and the field behaves as expected in the browser.
+Non-English letters before the `@` (such as `jöhn@`) are still refused by the browser's own email field.
+
+**Next:** commit when asked, then the Phase D pull request.

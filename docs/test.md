@@ -1,6 +1,5 @@
-# Test: Phase C code review fix
+# Test: Phase D review fix
 
-Tick a box when the result matches "Expected". Run commands from the repo root.
-
-- [x] **1.** `npm test` Expected: 57 tests pass, including "uses the agreed symbols".
-- [x] **2.** Compare the symbols in `UI_DESIGN.md` 4.9 with `CHARACTER_SETS.symbols` in `src/lib/generator/password.ts`. Expected: identical.
+- [x] **1.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` Expected: no errors.
+- [x] **2.** `npm run test:e2e` Expected: all pass.
+- [x] **3.** Sign up page in a real browser: `a&b@example.com` is valid in the field, `a,b@example.com` is not.

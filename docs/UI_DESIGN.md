@@ -81,7 +81,7 @@ Max content width on desktop: 1200px, centered.
 - Right: theme toggle (icon button), Activity link, Settings link, Log out button.
 - On phone: the top bar shows the app name, theme toggle, and a menu button that opens Activity, Settings, and Log out.
 - Height: 56px. Background: `--surface`. Bottom border: `--border`.
-- Log out: ends the session, clears the vault key from memory, and goes to the log in page.
+- Log out: ends the session, clears the vault key from memory, and goes to the log in page. If it fails, a banner under the bar says "Something went wrong. Check your connection and try again." and the user stays.
 - Theme toggle: changes the theme right away and saves the choice for the account (same value as Settings, see 4.10).
 
 ### 3.2 Floating add button (phone only)
@@ -117,16 +117,21 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Loading: button shows spinner and text "Creating account..." and is disabled.
   - Error (email taken): show a generic message "We could not create this account. Try a different email or log in."
   - Error (passwords do not match): under the confirm field, "Passwords do not match."
+  - Rate limited (also for Resend, here and in 4.2 and 4.3): "Too many attempts. Try again in a few minutes."
+  - Error (anything else, such as no network): banner "Something went wrong. Check your connection and try again." The page error screen shows the same text with a "Retry" button. While a page loads, a spinner is announced as "Loading...".
 - **After success:** go to a "Check your email" screen. Text: "We sent a link to {email}. Open it to verify your account." Below it: a "Resend" button (uses the email just entered; result text as in 4.2) and a link "Back to log in".
 
 ### 4.2 Verify email
 
 - **Purpose:** confirm the email link.
-- **States:** verifying (spinner), success ("Your email is verified. Log in to continue." with a Log in button), expired or used link ("This link is no longer valid. Request a new one." with an email field and a Resend button). After Resend, always show "If this email needs verification, we sent a new link."
+- **Heading:** "Verify email".
+- **States:** verifying (spinner, announced as "Verifying..."), success ("Your email is verified. Log in to continue." with a Log in button), expired or used link ("This link is no longer valid. Request a new one." with an email field and a Resend button). After Resend, always show "If this email needs verification, we sent a new link."
+- **Verification email** (plain text): subject "Verify your email for Lockbox Hub". Text: "Open this link to verify your account:", the link, then "The link works once and expires in 24 hours. If you did not create an account, ignore this email."
 
 ### 4.3 Log in
 
 - **Purpose:** log in with email and master password.
+- **Layout:** auth card. Heading "Log in".
 - **Parts:**
   - Email field
   - Master password field with show/hide toggle

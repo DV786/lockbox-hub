@@ -10,7 +10,7 @@
 | ORM and migrations | Drizzle ORM | Typed queries, simple migrations |
 | Password hashing (server) | Argon2id | Strong and modern |
 | Client crypto | Web Crypto API (AES-256-GCM, HKDF) plus an Argon2id library (WASM) | Runs in the browser, no keys sent to server |
-| Email | Transactional email API (for example Resend) | Password reset and email verification |
+| Email | Gmail SMTP with an app password (`nodemailer`) | Password reset and email verification |
 | Hosting | Vercel Hobby plan | Free, personal use only |
 
 Alternative database if Neon limits are hit: Aiven PostgreSQL (free tier, 1 GB).
@@ -130,7 +130,8 @@ All sensitive vault data is stored encrypted. Column names below describe purpos
 Notes:
 - Vault items are hard-deleted when the user deletes them.
 - Reset deletes all rows in vault_items for that user.
-- Rate limit counters can be kept in memory or in a small table (decided in TASKS step).
+- Rate limit counters are kept in **rate_limits**: key (text, primary key: rule name and a hash of the email or IP),
+  count (int), reset_at (timestamp).
 
 ## 4. Security design
 
@@ -157,6 +158,21 @@ vault key (random 256-bit, made at sign up)
 5. Server hashes the auth key with Argon2id and stores everything.
 6. Server sends a verification email.
 
+`POST /api/auth/signup` takes JSON `{ email, kdfSalt, kdfParams, authKey, wrappedVaultKey }`, with bytes as base64. Replies:
+201, 400 `invalid_input`, 409 `account_unavailable` (email taken), 500 `server_error`. The server hashes the auth key with
+`SERVER_HASH_PARAMS` from `src/lib/crypto/config.ts` (19 MiB, 2 passes), using `hash-wasm`.
+
+The email link opens `/verify/[token]`, which sends `POST /api/auth/verify` `{ token }` (200, or 400 `invalid_token`).
+`POST /api/auth/resend` `{ email }` answers 200 for any email and sends after the reply.
+
+Log in is two requests. `POST /api/auth/login/params` `{ email }` returns `{ kdfSalt, kdfParams }`; for an unknown email
+the salt is derived from the email with `SESSION_SECRET`. `POST /api/auth/login` `{ email, authKey }` returns
+`{ wrappedVaultKey }` and sets the `session` cookie, or 401 `invalid_credentials`, or 403 `email_not_verified`.
+
+While the app is open, clicks, keys and touches send `POST /api/auth/session` (at most once a minute), which moves the
+expiry to now plus the user's timeout. `GET /api/auth/session` returns the seconds left without extending. At the
+deadline the browser asks, and on 401 it clears the vault key and opens `/login?expired=1`.
+
 ### 4.3 Login flow
 1. Browser asks for email and master password.
 2. Server returns the salt and KDF params for that email (same response shape for unknown emails, to avoid user enumeration).
@@ -175,6 +191,8 @@ vault key (random 256-bit, made at sign up)
 - Session token is random (at least 256 bits). Only its hash is stored in the database.
 - Cookie is HttpOnly, Secure, SameSite=Strict.
 - Session expires after the user setting (1 hour or 1 day). Idle timeout is refreshed on activity.
+- Signed-in pages (`/vault`, `/settings`, `/activity`): `src/proxy.ts` redirects when there is no cookie, and each page
+  calls `requireSession()` to check it against the database. API routes check the session themselves.
 - On timeout or logout, the browser clears the vault key from memory.
 
 ### 4.6 Password reset (vault is wiped)
@@ -186,7 +204,9 @@ vault key (random 256-bit, made at sign up)
 6. All existing sessions for that user are deleted.
 
 ### 4.7 Other controls
-- Rate limit login and reset endpoints per IP and per account.
+- Rate limit login and reset endpoints per IP and per account. Fixed windows: log in 5 per email and 20 per IP in 15
+  minutes (a successful log in clears the email count); sign up 5 per IP in 1 hour; resend 3 per email and 10 per IP in
+  1 hour. Over the limit: 429 `rate_limited` with `Retry-After`.
 - Argon2id parameters are set in one config file and stored per user (kdf_params), so they can be raised later.
 - Security headers via the proxy file (`src/proxy.ts`): Content-Security-Policy, Strict-Transport-Security, X-Frame-Options (DENY), Referrer-Policy, X-Content-Type-Options.
 - Server logs never include request bodies for auth or vault routes.

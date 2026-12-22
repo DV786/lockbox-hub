@@ -18,7 +18,7 @@ Phase A (project setup) is done. Features are not built yet. Read `docs/PRD.md` 
 - Node.js 22.12 or newer (the database driver needs the built-in WebSocket)
 - npm
 - A Neon PostgreSQL database (free) and its connection string
-- A transactional email provider for password reset emails (for example Resend, free tier)
+- A Gmail account with 2-Step Verification and an app password, for verification and reset emails
 
 ## Installation
 
@@ -27,7 +27,7 @@ Phase A (project setup) is done. Features are not built yet. Read `docs/PRD.md` 
 3. Copy `.env.example` to `.env.local` and fill in:
    - `DATABASE_URL` (Neon connection string)
    - `SESSION_SECRET` (long random string)
-   - `EMAIL_API_KEY` (email provider key)
+   - `GMAIL_USER` and `GMAIL_APP_PASSWORD` (the account that sends email, and its app password)
    - `APP_URL` (for example `http://localhost:5000`)
 4. Run database migrations: `npm run db:migrate`
 
