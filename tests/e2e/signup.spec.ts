@@ -25,8 +25,6 @@ const submit = (page: Page) => page.getByRole("button", { name: "Create account"
 test("creates an account without sending the master password, with no CSP violations", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (m) => {
-    // /login does not exist until D5, and Next.js prefetches links to it. Remove this exception then.
-    if (new URL(m.location().url || page.url()).pathname === "/login") return;
     if (m.type() === "error" || m.text().includes(PASSWORD)) problems.push(m.text());
   });
   page.on("pageerror", (e) => problems.push(e.message));

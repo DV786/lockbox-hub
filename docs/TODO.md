@@ -1,48 +1,45 @@
 # TODO: Current step
 
-## D4. Login API
+## D5. Login page
 
 ### Goal
 
-The browser gets the salt and KDF settings for an email, sends the auth key, and gets a session cookie and the
-wrapped vault key.
+`/login` derives the keys in the browser, logs in through the D4 API, keeps the vault key in memory only and opens
+`/vault`.
 
 ### Inputs
 
-- `DESIGN.md` 3, 4.3, 4.5; `UI_DESIGN.md` 4.3 (unverified email is shown only after correct credentials).
-- Decision: `SESSION_SECRET` added to `.env.local`.
+- `UI_DESIGN.md` 3.3, 4.3, 5, 8; `DESIGN.md` 4.3.
+- Decision: a placeholder `/vault` page ("Your logins") until E2.
 
 ### Skills used
 
-- `nextjs-best-practices`: two route handlers, cookie set on the response.
-- `nodejs-backend-patterns`: ideas only (validate, one generic failure, fixed log messages).
-- `senior-architect`: unknown emails must look like known ones.
+- `nextjs-best-practices`: server page with client form, client navigation so module memory survives, `(vault)` group.
+- `senior-fullstack`: the page, the two login requests and the key helpers have to agree.
 - `code-reviewer`: security-sensitive step.
 
 ### Exact actions
 
-- [x] Validation, auth key check, login logic, session creation.
-- [x] `login/params` and `login` routes.
-- [x] Unit tests and live database checks; record the requests in `DESIGN.md`.
+- [x] In-memory vault key store and browser login function.
+- [x] Login page and form; placeholder vault page.
+- [x] End-to-end tests; a real sign up and log in on the dev database.
 
 ### Acceptance criteria
 
-- Unknown emails get the same reply shape, with a salt that stays the same between requests.
-- Wrong key and unknown email give the same 401. No session is created.
-- An unverified account with the right key gets 403 and no session.
-- Only the session token hash is stored. The cookie is HttpOnly, Secure and SameSite=Strict.
+- The master password is never sent. The vault key is not written to any browser storage.
+- Wrong credentials show "Email or master password is incorrect."; the unverified banner offers Resend.
+- Copy and states match `UI_DESIGN.md` 4.3.
 
 ### Not in this step
 
-Login page (D5), logout (D6), idle timeout refresh (D7), rate limit (D8), audit log (G2).
+Logout (D6), session expired banner (D7), rate limit itself (D8), route protection (D9), vault list (E2).
 
 ### Result report
 
-All of docs/test.md passed: 94 unit tests, lint, typecheck, build and live checks on the dev database (test rows
-deleted).
+All of docs/test.md passed: 94 unit and 20 end-to-end tests, lint, typecheck, and a real sign up and log in on the dev
+database (test user deleted).
 
-`code-reviewer` self-check: no defect found. Open: no rate limit (D8); the sign up 409 still reveals that an email has
-an account; if the default KDF settings are raised later, unknown emails must not stand out from older accounts.
-Session expiry is stored but nothing enforces it yet (D7, D9).
+`code-reviewer` self-check: no defect found. Open: `/vault` is not protected yet (D9), a reload loses the vault key
+without sending the user to log in (E2), and "Forgot master password?" leads to a 404 (F).
 
-**Next:** commit when asked, then D5 (login page).
+**Next:** commit when asked, then D6 (logout).

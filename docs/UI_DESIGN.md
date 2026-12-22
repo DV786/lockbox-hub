@@ -130,6 +130,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 ### 4.3 Log in
 
 - **Purpose:** log in with email and master password.
+- **Layout:** auth card. Heading "Log in".
 - **Parts:**
   - Email field
   - Master password field with show/hide toggle
