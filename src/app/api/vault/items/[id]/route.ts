@@ -63,3 +63,25 @@ export async function PUT(request: NextRequest, { params }: RouteContext<"/api/v
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
 }
+
+// A hard delete (docs/DESIGN.md section 3). SameSite=Strict keeps other sites from asking for it.
+export async function DELETE(request: NextRequest, { params }: RouteContext<"/api/vault/items/[id]">) {
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+
+  try {
+    const session = token ? await findSession(token) : null;
+    if (!session) return NextResponse.json({ error: "no_session" }, { status: 401 });
+
+    const id = z.uuid().safeParse((await params).id);
+    if (!id.success) return notFound();
+
+    const deleted = await db
+      .delete(vaultItems)
+      .where(and(eq(vaultItems.id, id.data), eq(vaultItems.userId, session.userId)))
+      .returning({ id: vaultItems.id });
+    return deleted.length ? NextResponse.json({}) : notFound();
+  } catch {
+    console.error("Vault delete failed");
+    return NextResponse.json({ error: "server_error" }, { status: 500 });
+  }
+}

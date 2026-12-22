@@ -301,8 +301,9 @@ Build these once and reuse them. Names are for code and must match the component
 
 ### 6.1 Delete login (ConfirmDialog)
 - Heading: "Delete this login?"
-- Text: "{name} will be deleted. This cannot be undone."
+- Text: "{name} will be deleted. This cannot be undone." For an item that cannot be opened: "This item will be deleted. This cannot be undone."
 - Buttons: "Cancel" (secondary, focused first) and "Delete" (danger).
+- After deleting: return to the vault list and show toast "Login deleted." A damaged item's page also has the Delete button.
 
 ### 6.2 Discard changes
 - Heading: "Discard changes?"

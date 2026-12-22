@@ -1,17 +1,18 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn(), update: vi.fn() }));
+const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn(), update: vi.fn(), remove: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "session", findSession: fake.find }));
 vi.mock("@/lib/db/client", () => ({
   db: {
     select: () => ({ from: () => ({ where: fake.rows }) }),
+    delete: () => ({ where: () => ({ returning: fake.remove }) }),
     update: () => ({ set: (row: unknown) => ({ where: () => ({ returning: () => fake.update(row) }) }) }),
   },
 }));
 
-const { GET, PUT } = await import("@/app/api/vault/items/[id]/route");
+const { GET, PUT, DELETE } = await import("@/app/api/vault/items/[id]/route");
 
 const ID = "123e4567-e89b-42d3-a456-426614174000";
 const get = (id = ID, cookie = "session=abc") =>
@@ -83,5 +84,26 @@ describe("PUT /api/vault/items/[id]", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ id: ID });
     expect(fake.update).toHaveBeenCalledWith({ encryptedPayload: Buffer.alloc(40, 1), iv: Buffer.alloc(12, 1) });
+  });
+});
+
+const del = (id = ID) =>
+  DELETE(
+    new NextRequest(`http://localhost/api/vault/items/${id}`, { method: "DELETE", headers: { cookie: "session=abc" } }),
+    { params: Promise.resolve({ id }) },
+  );
+
+describe("DELETE /api/vault/items/[id]", () => {
+  it("refuses without a session or for a bad id, without deleting", async () => {
+    fake.find.mockResolvedValueOnce(null);
+    expect((await del()).status).toBe(401);
+    expect((await del("not-a-uuid")).status).toBe(404);
+    expect(fake.remove).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 when the user has no such item, and 200 when it is gone", async () => {
+    fake.remove.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: ID }]);
+    expect((await del()).status).toBe(404);
+    expect((await del()).status).toBe(200);
   });
 });

@@ -4,11 +4,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { isWebAddress, type Login } from "@/lib/vault/login";
 import { buttonClass } from "./button";
+import { DeleteLogin } from "./delete-login";
 import { BackToVault, ItemLoader } from "./item-loader";
 
 // docs/UI_DESIGN.md 4.7. Give it a key per item, so nothing shown carries over to the next one.
 export function ItemDetail({ id }: { id: string }) {
-  return <ItemLoader id={id}>{(login) => <Details id={id} login={login} />}</ItemLoader>;
+  return (
+    <ItemLoader id={id} damagedActions={<DeleteLogin id={id} />}>
+      {(login) => <Details id={id} login={login} />}
+    </ItemLoader>
+  );
 }
 
 function Details({ id, login }: { id: string; login: Login }) {
@@ -54,6 +59,7 @@ function Details({ id, login }: { id: string; login: Login }) {
       <Link href={`/vault/${id}/edit`} className={buttonClass("secondary")}>
         Edit
       </Link>
+      <DeleteLogin id={id} name={name} />
     </div>
   );
 }

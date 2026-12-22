@@ -19,7 +19,15 @@ export const BackToVault = () => (
 );
 
 // Fetches and decrypts one login, then shows the children. Give it a key per item.
-export function ItemLoader({ id, children }: { id: string; children: (login: Login) => ReactNode }) {
+export function ItemLoader({
+  id,
+  children,
+  damagedActions,
+}: {
+  id: string;
+  children: (login: Login) => ReactNode;
+  damagedActions?: ReactNode;
+}) {
   const [item, setItem] = useState<State>("loading");
   // Raised by Retry, which loads again.
   const [attempt, setAttempt] = useState(0);
@@ -89,6 +97,7 @@ export function ItemLoader({ id, children }: { id: string; children: (login: Log
         <h1 className="text-2xl font-semibold">
           {item === "missing" ? "The page you are looking for does not exist." : "Could not open this item"}
         </h1>
+        {item === "damaged" && damagedActions}
       </div>
     );
   }

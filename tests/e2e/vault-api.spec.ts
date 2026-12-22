@@ -34,6 +34,7 @@ test("each user sees only their own items", async ({ page, context, session }) =
     expect((await page.request.get(`${path}/${theirs.id}`, { headers })).status()).toBe(404);
     const change = { encryptedPayload: Buffer.alloc(40, 9).toString("base64"), iv: Buffer.alloc(12, 9).toString("base64") };
     expect((await page.request.put(`${path}/${theirs.id}`, { headers, data: change })).status()).toBe(404);
+    expect((await page.request.delete(`${path}/${theirs.id}`, { headers })).status()).toBe(404);
     const [unchanged] = await sql`select iv from vault_items where id = ${theirs.id}`;
     expect(unchanged.iv).toEqual(Buffer.from([2]));
 

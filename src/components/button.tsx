@@ -5,6 +5,7 @@ const variants = {
   primary: "bg-primary text-primary-text",
   secondary: "border border-border-input",
   danger: "bg-danger-bg text-danger",
+  dangerText: "text-danger",
 } as const;
 
 export const buttonClass = (variant: keyof typeof variants = "primary", fullWidth = true) =>

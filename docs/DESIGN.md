@@ -196,6 +196,7 @@ or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listi
 another user's item.
 `PUT /api/vault/items/[id]` takes the same body as `POST`, replaces the item, and replies 200 `{ id }` or 404. The last
 save wins. The edit form is at `/vault/[id]/edit`.
+`DELETE /api/vault/items/[id]` removes the item and replies 200, or 404 `not_found`.
 
 ### 4.5 Session and timeout
 - Session token is random (at least 256 bits). Only its hash is stored in the database.

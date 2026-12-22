@@ -45,7 +45,7 @@ export function ConfirmDialog({
       <h2 id={`${id}-heading`} className="text-xl font-semibold">
         {heading}
       </h2>
-      <p id={`${id}-text`} className="py-3 text-text-muted">
+      <p id={`${id}-text`} className="py-3 break-words text-text-muted">
         {text}
       </p>
       <div className="flex gap-3">

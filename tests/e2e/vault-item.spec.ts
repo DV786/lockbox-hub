@@ -138,3 +138,49 @@ test("asks on Cancel only when something differs", async ({ page }) => {
   await page.getByRole("button", { name: "Discard" }).click();
   await expect(heading(page, "Bank")).toBeVisible();
 });
+
+const confirm = (page: Page) => page.getByRole("dialog", { name: "Delete this login?" });
+const remove = (page: Page) => page.getByRole("button", { name: "Delete", exact: true });
+
+test("deletes a login only after confirming", async ({ page }) => {
+  await row(page, "Bank").click();
+  await remove(page).click();
+
+  await expect(confirm(page)).toContainText("Bank will be deleted. This cannot be undone.");
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await shot(page, "delete-dialog");
+  await page.keyboard.press("Escape");
+  await expect(confirm(page)).toBeHidden();
+  await remove(page).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(3);
+
+  await remove(page).click();
+  await confirm(page).getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/vault$/);
+  await expect(page.getByRole("status").filter({ hasText: "Login deleted." })).toBeVisible();
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(row(page, "Bank")).toHaveCount(0);
+});
+
+test("a failed delete says so and keeps the login", async ({ page }) => {
+  await row(page, "Bank").click();
+  await expect(heading(page, "Bank")).toBeVisible();
+  await page.route("**/api/vault/items/*", (route) =>
+    route.request().method() === "DELETE" ? route.fulfill({ status: 500, json: {} }) : route.continue(),
+  );
+  await remove(page).click();
+  await confirm(page).getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Something went wrong." })).toBeVisible();
+  await expect(remove(page)).toBeEnabled();
+  await expect(row(page, "Bank")).toBeVisible();
+});
+
+test("a damaged item can be deleted", async ({ page }) => {
+  await row(page, "Could not open this item").click();
+  await remove(page).click();
+  await expect(confirm(page)).toContainText("This item will be deleted. This cannot be undone.");
+  await confirm(page).getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+  await expect(row(page, "Could not open this item")).toHaveCount(0);
+});
