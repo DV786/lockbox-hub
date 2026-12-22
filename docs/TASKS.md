@@ -28,7 +28,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] B2. Add HKDF helper to split the master key into auth key and wrap key
 - [x] B3. Add AES-256-GCM encrypt and decrypt helpers
 - [x] B4. Add vault key creation and wrap/unwrap helpers
-- [ ] B5. Unit tests for all crypto helpers (known test vectors, wrong key fails, tampered data fails)
+- [x] B5. Unit tests for all crypto helpers (known test vectors, wrong key fails, tampered data fails)
 
 ## Phase C: Password generator
 

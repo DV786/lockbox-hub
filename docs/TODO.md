@@ -1,45 +1,41 @@
 # TODO: Current step
 
-## Step B4. Vault key creation and wrap/unwrap (browser)
+## Step B5. Unit tests for all crypto helpers
 
 ### Goal
 
-Browser-only helpers that make the random vault key, wrap it with the wrap key for storage, and unwrap it at login.
+Confirm that every crypto helper is tested with known values, wrong keys and tampered data, and close any gap.
 
 ### Inputs
 
-- `DESIGN.md` sections 3 (`wrapped_vault_key`), 4.1, 4.2, 4.3
-- `hkdf.ts` (B2): the wrap key only allows wrap and unwrap
-- User decision: the IV is stored inside `wrapped_vault_key` (no migration)
+- `TASKS.md` B5
+- `tests/unit/` for `kdf`, `hkdf`, `aes`, `vault-key` (written with B1 to B4)
 
 ### Skills used
 
-- `senior-architect` (checklist only): storage format and key extractability.
-- `code-reviewer`: runs when phase B is complete, before its PR.
+- None for writing the tests. `code-reviewer` runs next, before the phase B PR.
 
 ### Exact actions
 
-1. Add `src/lib/crypto/vault-key.ts` using Web Crypto (no new package).
-2. Record the 60-byte format in `DESIGN.md`.
-3. Add unit tests: round trip, format, wrong wrap key, tampered data, key not extractable.
-4. Tick B4. Do not add any screen or API (phase D).
+1. Check the existing tests against the three requirements.
+2. Add `tests/unit/crypto-chain.test.ts`: fixed values for password to auth key, stored vault key and stored item.
+3. Change the code on purpose to confirm the tests fail, then restore it.
+4. Tick B5. No change to `src/`.
 
 ### Acceptance criteria
 
-- [x] A key wrapped at sign up unwraps with the same master key and reads saved data
-- [x] The stored value is 60 bytes in the documented layout (checked with Node)
-- [x] Another master key, changed bytes or a wrong length are rejected
-- [x] The returned vault key is not extractable and only encrypts and decrypts
+- [x] Known values: Argon2id and AES-GCM published vectors, HKDF against Node, and the fixed chain
+- [x] Wrong password or key fails
+- [x] Tampered ciphertext, tag, IV and wrapped key fail
+- [x] A change to a purpose string, normalization or default settings makes a test fail
 - [x] `npm test`, `lint`, `typecheck` pass
 
-## Step B4 result
+## Step B5 result
 
-**Files:** `src/lib/crypto/vault-key.ts` (`createVaultKey`, `unwrapVaultKey`), `tests/unit/vault-key.test.ts` (5 tests). No new packages. `DESIGN.md` section 3 records the format.
+**Gap found:** nothing pinned the whole chain, so a format change could have locked users out with all tests passing. `crypto-chain.test.ts` (4 tests) closes it. Reference values were made with Node's `crypto`, not with the helpers.
 
-**Note:** because the vault key cannot be read back out, a future "change master password" feature (not in v1) would need to unwrap it as extractable for that one operation.
+**Note:** if a test in that file fails, do not update the values: existing accounts depend on them.
 
-**Not checked:** no real-browser run (Web Crypto is built in). `test:e2e` not run, since no page uses this code yet.
+**Not measured:** no coverage percentage (no coverage tool is installed). Gaps were checked by reading and by breaking the code.
 
-**Skills used (result):** `senior-architect` as a checklist. `code-reviewer` runs before the phase B PR.
-
-**Next:** step B5 (check the crypto test coverage), then review and PR for phase B. Not started.
+**Next:** `code-reviewer` run on phase B, then the PR into `develop`. Not started.
