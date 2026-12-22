@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Banner } from "@/components/banner";
 import { Button, buttonClass } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { logOut } from "@/components/log-out";
+import { leaveLocked } from "@/components/log-out";
 import { Skeleton } from "@/components/skeleton";
 import { VaultListItem } from "@/components/vault-list-item";
 import { clearVaultKey, getVaultKey } from "@/lib/crypto/key-store";
@@ -13,7 +13,7 @@ import { openItems, type ListedItem } from "@/lib/vault/open-items";
 
 // Copy: docs/UI_DESIGN.md 4.6.
 const addLogin = (
-  <Link href="/vault/new" prefetch={false} className={buttonClass()}>
+  <Link href="/vault/new" className={buttonClass()}>
     Add login
   </Link>
 );
@@ -29,11 +29,7 @@ export function VaultList() {
 
     async function load() {
       const key = getVaultKey();
-      // A reload or a new tab: still logged in, but nothing can be decrypted (docs/DESIGN.md 4.5).
-      if (!key) {
-        await logOut();
-        return window.location.replace("/login?locked=1");
-      }
+      if (!key) return leaveLocked();
 
       try {
         const response = await fetch("/api/vault/items");

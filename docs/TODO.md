@@ -1,42 +1,46 @@
 # TODO: Current step
 
-## E2. Vault list page
+## E3. Add login
 
 ### Goal
 
-`/vault` shows the user's logins (name and website), decrypted in the browser.
+A signed-in user saves a login (name, website, username, password), encrypted in the browser.
 
 ### Inputs
 
-- `TASKS.md` E2; `UI_DESIGN.md` 4.3, 4.6 and 5; `DESIGN.md` 4.4 and 4.5.
-- Decision: without the vault key (reload, new tab) the session ends and the log in page says
-  "Log in again to open your vault."
+- `TASKS.md` E3; `UI_DESIGN.md` 4.8, 5, 6.2 and 7; `DESIGN.md` 4.4.
+- Decision: "Discard changes?" on Cancel, the app name link and Log out; the browser's own warning on reload or
+  close; the Back button does not ask.
 
 ### Skills used
 
-- `nextjs-best-practices`: Server Component page (session check) around a client list (decryption).
+- `nextjs-best-practices`: Server Component page around a client form.
 - `senior-fullstack`: browser, API and database together.
+- `nodejs-backend-patterns`: ideas only (validation, fixed error messages).
 
 ### Exact actions
 
-- [x] `UI_DESIGN.md` and `DESIGN.md`: reload behaviour.
-- [x] `src/lib/vault/open-items.ts`; list, `VaultListItem`, `EmptyState`, `Skeleton`.
-- [x] Log in notice; unit and end-to-end tests.
+- [x] `POST /api/vault/items` with server validation; shape in `DESIGN.md`.
+- [x] `/vault/new` form, `ConfirmDialog`, `Toast`, leave guard.
+- [x] Unit and end-to-end tests.
 
 ### Acceptance criteria
 
-- Loading, empty, error with Retry, and "Could not open this item" states as in `UI_DESIGN.md`.
-- Passwords and usernames are not kept or shown by the list.
-- Without the vault key: log in page with the notice, and the session is gone.
+- The request holds only ciphertext and IV; the user id comes from the session.
+- Save is disabled until name and password are filled and the website, if given, is an http(s) address.
+- After saving: the list shows the login and the toast "Login saved."
+- A session timeout is never held back by the unsaved-changes warning.
 
 ### Out of this step
 
-Item page and two-pane detail (E5), add login (E3), floating add button and phone layout (I). The "Add login"
-and row links point to pages that do not exist yet.
+Generate button (E4). The right-hand pane layout (E5).
 
 ### Result report
 
-All of docs/test.md passed: 140 unit tests, 35 end-to-end tests (three runs in a row), lint, typecheck, build, both
-widths checked by screenshot, no test user left. The browser tests now reach the vault through the log in page.
+All of docs/test.md passed: 156 unit tests, 41 end-to-end tests, lint, typecheck, build, screenshots checked, no test
+user left.
 
-**Next:** commit when asked, then E3 (add login).
+The end-to-end tests found one bug while building: closing the dialog did not give focus back. Fixed. The browser
+'Back button leaves the form without asking, as decided. Nothing limits how many logins one account saves.
+
+**Next:** commit when asked, then E4 (Generate button).

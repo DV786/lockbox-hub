@@ -54,7 +54,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 - [x] E1. Vault list API (returns encrypted items for the user only)
 - [x] E2. Vault list page: decrypt in browser and show name and website
-- [ ] E3. Add login API and page form (name, URL, username, password)
+- [x] E3. Add login API and page form (name, URL, username, password)
 - [ ] E4. Password field: show/hide toggle, Generate button wired to the generator
 - [ ] E5. View item page
 - [ ] E6. Edit item API and page

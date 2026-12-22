@@ -6,6 +6,7 @@ const path = "/api/vault/items";
 
 test("the vault list needs a live session", async ({ page, context, session }) => {
   expect((await page.request.get(path)).status()).toBe(401);
+  expect((await page.request.post(path, { data: {} })).status()).toBe(401);
   const unknown = await page.request.get(path, { headers: { cookie: "session=unknown" } });
   expect(unknown.status()).toBe(401);
 

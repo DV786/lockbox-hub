@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 const variants = {
   primary: "bg-primary text-primary-text",
   secondary: "border border-border-input",
+  danger: "bg-danger-bg text-danger",
 } as const;
 
 export const buttonClass = (variant: keyof typeof variants = "primary", fullWidth = true) =>

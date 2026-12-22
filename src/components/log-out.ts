@@ -20,3 +20,9 @@ export async function logOut() {
   loggingOut = false;
   return false;
 }
+
+// After a reload or in a new tab: still logged in, but nothing can be decrypted (docs/DESIGN.md 4.5).
+export async function leaveLocked() {
+  await logOut();
+  window.location.replace("/login?locked=1");
+}

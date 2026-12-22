@@ -1,14 +1,17 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn() }));
+const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn(), insert: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "session", findSession: fake.find }));
 vi.mock("@/lib/db/client", () => ({
-  db: { select: () => ({ from: () => ({ where: () => ({ orderBy: fake.rows }) }) }) },
+  db: {
+    select: () => ({ from: () => ({ where: () => ({ orderBy: fake.rows }) }) }),
+    insert: () => ({ values: (row: unknown) => ({ returning: () => fake.insert(row) }) }),
+  },
 }));
 
-const { GET } = await import("@/app/api/vault/items/route");
+const { GET, POST } = await import("@/app/api/vault/items/route");
 
 const request = (cookie?: string) =>
   new NextRequest("http://localhost/api/vault/items", { headers: cookie ? { cookie } : {} });
@@ -52,5 +55,48 @@ describe("GET /api/vault/items", () => {
     expect(await response.json()).toEqual({ error: "server_error" });
     expect(log).toHaveBeenCalledWith("Vault list failed");
     log.mockRestore();
+  });
+});
+
+const save = (body: unknown, cookie = "session=abc", type = "application/json") =>
+  POST(
+    new NextRequest("http://localhost/api/vault/items", {
+      method: "POST",
+      headers: { cookie, "content-type": type },
+      body: JSON.stringify(body),
+    }),
+  );
+const b64 = (length: number) => Buffer.alloc(length, 1).toString("base64");
+const good = { encryptedPayload: b64(40), iv: b64(12) };
+
+describe("POST /api/vault/items", () => {
+  it("refuses a request without a session", async () => {
+    fake.find.mockResolvedValue(null);
+    expect((await save(good)).status).toBe(401);
+    expect(fake.insert).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a short payload", { ...good, encryptedPayload: b64(16) }],
+    ["a huge payload", { ...good, encryptedPayload: b64(32 * 1024 + 1) }],
+    ["a wrong IV length", { ...good, iv: b64(16) }],
+    ["a user id", { ...good, userId: "someone-else" }],
+    ["a plain name", { ...good, name: "Bank" }],
+  ])("refuses %s", async (_, body) => {
+    expect((await save(body)).status).toBe(400);
+    expect(fake.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a body that is not sent as JSON", async () => {
+    expect((await save(good, "session=abc", "text/plain")).status).toBe(400);
+  });
+
+  it("saves the bytes for the user of the session", async () => {
+    fake.insert.mockResolvedValue([{ id: "new" }]);
+    const response = await save(good);
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ id: "new" });
+    expect(fake.insert).toHaveBeenCalledWith({ userId: "u", encryptedPayload: Buffer.alloc(40, 1), iv: Buffer.alloc(12, 1) });
   });
 });
