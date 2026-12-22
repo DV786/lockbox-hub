@@ -1,6 +1,6 @@
 import { argon2id } from "hash-wasm";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_KDF_PARAMS, MIN_KDF_PARAMS } from "@/lib/crypto/config";
+import { DEFAULT_KDF_PARAMS, MAX_KDF_PARAMS, MIN_KDF_PARAMS } from "@/lib/crypto/config";
 import { deriveMasterKey, generateSalt } from "@/lib/crypto/kdf";
 
 const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");
@@ -23,11 +23,9 @@ describe("Argon2id key derivation", () => {
     expect(out).toBe("09316115d5cf24ed5a15a31a3ba326e5cf32edc24702987c02b6566f61913cf7");
   });
 
-  it("uses 64 MiB, 3 passes, parallelism 1 by default", async () => {
+  it("has defaults of 64 MiB, 3 passes, parallelism 1, within the allowed range", async () => {
     expect(DEFAULT_KDF_PARAMS).toEqual({ memoryKiB: 65536, iterations: 3, parallelism: 1 });
-    const byDefault = await deriveMasterKey("correct horse", salt);
-    expect(hex(byDefault)).toBe(hex(await deriveMasterKey("correct horse", salt, DEFAULT_KDF_PARAMS)));
-    expect(byDefault).toHaveLength(32);
+    expect(await deriveMasterKey("correct horse", salt, DEFAULT_KDF_PARAMS)).toHaveLength(32);
   });
 
   it("is repeatable, and changes with the password, salt or settings", async () => {
@@ -58,6 +56,15 @@ describe("Argon2id key derivation", () => {
       await expect(deriveMasterKey("secret", salt, params)).rejects.toThrow("too weak");
     }
     await expect(deriveMasterKey("secret", new Uint8Array(8), fast)).rejects.toThrow("Salt");
+  });
+
+  it("rejects settings above the maximum before doing any work", async () => {
+    expect(MAX_KDF_PARAMS).toEqual({ memoryKiB: 1048576, iterations: 10, parallelism: 4 });
+    for (const key of ["memoryKiB", "iterations", "parallelism"] as const) {
+      const params = { ...fast, [key]: MAX_KDF_PARAMS[key] + 1 };
+      await expect(deriveMasterKey("secret", salt, params)).rejects.toThrow("too high");
+    }
+    expect(await deriveMasterKey("secret", salt, { ...fast, iterations: 10 })).toHaveLength(32);
   });
 
   it("generates a fresh 16-byte salt each time", () => {

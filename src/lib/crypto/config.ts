@@ -14,5 +14,9 @@ export const DEFAULT_KDF_PARAMS: KdfParams = { memoryKiB: 64 * 1024, iterations:
 // send an auth key that is cheap to crack.
 export const MIN_KDF_PARAMS: KdfParams = { memoryKiB: 19 * 1024, iterations: 2, parallelism: 1 };
 
+// Also refused: settings so high that a corrupted or tampered kdf_params would freeze the browser.
+// Raise these before raising the defaults above them.
+export const MAX_KDF_PARAMS: KdfParams = { memoryKiB: 1024 * 1024, iterations: 10, parallelism: 4 };
+
 export const SALT_BYTES = 16;
 export const MASTER_KEY_BYTES = 32;

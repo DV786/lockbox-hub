@@ -1,41 +1,23 @@
 # TODO: Current step
 
-## Step B5. Unit tests for all crypto helpers
+## Phase B code review fixes (before the phase PR)
 
 ### Goal
 
-Confirm that every crypto helper is tested with known values, wrong keys and tampered data, and close any gap.
-
-### Inputs
-
-- `TASKS.md` B5
-- `tests/unit/` for `kdf`, `hkdf`, `aes`, `vault-key` (written with B1 to B4)
+Fix the two low findings from the `code-reviewer` run on `phase-b-crypto`.
 
 ### Skills used
 
-- None for writing the tests. `code-reviewer` runs next, before the phase B PR.
+- `code-reviewer`: produced the findings.
 
-### Exact actions
+### Exact actions and result
 
-1. Check the existing tests against the three requirements.
-2. Add `tests/unit/crypto-chain.test.ts`: fixed values for password to auth key, stored vault key and stored item.
-3. Change the code on purpose to confirm the tests fail, then restore it.
-4. Tick B5. No change to `src/`.
+- [x] 1. `deriveMasterKey` now requires `params`, so login code cannot forget the user's stored settings.
+- [x] 2. Settings above 1 GiB, 10 passes or parallelism 4 are rejected (`MAX_KDF_PARAMS` in `config.ts`). Raise these before raising the defaults above them.
 
 ### Acceptance criteria
 
-- [x] Known values: Argon2id and AES-GCM published vectors, HKDF against Node, and the fixed chain
-- [x] Wrong password or key fails
-- [x] Tampered ciphertext, tag, IV and wrapped key fail
-- [x] A change to a purpose string, normalization or default settings makes a test fail
-- [x] `npm test`, `lint`, `typecheck` pass
+- [x] `npm test` (42), `lint`, `typecheck` pass
+- [x] The fixed key chain values are unchanged
 
-## Step B5 result
-
-**Gap found:** nothing pinned the whole chain, so a format change could have locked users out with all tests passing. `crypto-chain.test.ts` (4 tests) closes it. Reference values were made with Node's `crypto`, not with the helpers.
-
-**Note:** if a test in that file fails, do not update the values: existing accounts depend on them.
-
-**Not measured:** no coverage percentage (no coverage tool is installed). Gaps were checked by reading and by breaking the code.
-
-**Next:** `code-reviewer` run on phase B, then the PR into `develop`. Not started.
+**Next:** push `phase-b-crypto`, open the PR into `develop`. Then Phase C (password generator). Not started.

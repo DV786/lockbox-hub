@@ -1,6 +1,7 @@
 // Fixed values for the whole key chain. If one of these tests fails, the change would lock existing
 // users out of their vaults: do not update the values to make it pass.
 import { describe, expect, it } from "vitest";
+import { DEFAULT_KDF_PARAMS } from "@/lib/crypto/config";
 import { decrypt } from "@/lib/crypto/aes";
 import { splitMasterKey } from "@/lib/crypto/hkdf";
 import { deriveMasterKey } from "@/lib/crypto/kdf";
@@ -24,11 +25,11 @@ const ITEM = {
 };
 
 const login = async (password: string) =>
-  splitMasterKey(await deriveMasterKey(password, new Uint8Array(16).fill(7)));
+  splitMasterKey(await deriveMasterKey(password, new Uint8Array(16).fill(7), DEFAULT_KDF_PARAMS));
 
 describe("crypto key chain", () => {
   it("turns a password into the same master key and auth key as before", async () => {
-    const master = await deriveMasterKey("browser-check", new Uint8Array(16).fill(7));
+    const master = await deriveMasterKey("browser-check", new Uint8Array(16).fill(7), DEFAULT_KDF_PARAMS);
     expect(hex(master)).toBe(MASTER);
     expect(hex((await splitMasterKey(master)).authKey)).toBe(AUTH_KEY);
   });
