@@ -42,3 +42,6 @@ export const signupSchema = z.strictObject({
   // 12-byte IV, 32-byte key, 16-byte tag (docs/DESIGN.md section 3).
   wrappedVaultKey: bytes(60),
 });
+
+// The same new key material as sign up, for the account the token belongs to.
+export const resetConfirmSchema = signupSchema.omit({ email: true }).extend({ token: verifySchema.shape.token });

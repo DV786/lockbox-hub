@@ -8,8 +8,6 @@ test("opens the vault without sending the password or storing anything", async (
   await session.logIn(context);
   const problems: string[] = [];
   page.on("console", (m) => {
-    // /reset does not exist until F, and Next.js prefetches links to it. Remove this exception then.
-    if (new URL(m.location().url || page.url()).pathname === "/reset") return;
     if (m.type() === "error" || m.text().includes(PASSWORD)) problems.push(m.text());
   });
   const { bodies } = await fakeLogin(page);
