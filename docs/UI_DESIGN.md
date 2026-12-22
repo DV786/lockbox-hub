@@ -229,6 +229,8 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Button "Use this password" (primary)
 - **Rules:**
   - The password is made in the browser with a secure random source. It is never sent to the server.
+  - Symbols are exactly these 23: `!@#$%^&*()-_=+[]{};:,.?`
+  - A generated password has at least one character of each type that is on.
   - At least one checkbox must stay on. If the user turns off the last one, that checkbox stays on and shows the text "Keep at least one option on."
   - Strength text under the password: "Strong", "Very strong" (based on length and types). Do not use color alone.
 
