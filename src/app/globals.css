@@ -2,6 +2,8 @@
 
 /* Design tokens: docs/UI_DESIGN.md section 2. Dark is the default theme. */
 :root {
+  /* Native controls (checkbox, scrollbars) follow the theme. */
+  color-scheme: dark;
   --bg: #0b0f19;
   --surface: #141a29;
   --surface-2: #1c2435;
@@ -20,6 +22,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-2: #f1f5f9;

@@ -117,6 +117,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Loading: button shows spinner and text "Creating account..." and is disabled.
   - Error (email taken): show a generic message "We could not create this account. Try a different email or log in."
   - Error (passwords do not match): under the confirm field, "Passwords do not match."
+  - Error (anything else, such as no network): banner "Something went wrong. Check your connection and try again." The page error screen shows the same text with a "Retry" button. While a page loads, a spinner is announced as "Loading...".
 - **After success:** go to a "Check your email" screen. Text: "We sent a link to {email}. Open it to verify your account." Below it: a "Resend" button (uses the email just entered; result text as in 4.2) and a link "Back to log in".
 
 ### 4.2 Verify email

@@ -39,7 +39,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 ## Phase D: Authentication
 
 - [x] D1. Sign up API: validate input, store user with salt, auth hash, wrapped vault key
-- [ ] D2. Sign up page UI with warning about vault wipe on reset
+- [x] D2. Sign up page UI with warning about vault wipe on reset
 - [ ] D3. Email verification: send email, verify token, expire after use
 - [ ] D4. Login API: return salt and KDF params (same shape for unknown emails), check auth key, create session
 - [ ] D5. Login page UI, generic error message
