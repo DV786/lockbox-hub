@@ -1,4 +1,6 @@
-// Lets a form with unsaved changes ask before the top bar leaves the page (docs/UI_DESIGN.md 4.8).
+// Lets a form with unsaved changes ask before the page is left (docs/UI_DESIGN.md 4.8).
+import type { MouseEvent } from "react";
+
 type Guard = (proceed: () => void) => void;
 
 let guard: Guard | null = null;
@@ -12,3 +14,8 @@ export function askToLeave(proceed: () => void) {
   guard?.(proceed);
   return guard !== null;
 }
+
+// For a link: holds the navigation back while a form asks.
+export const guardedClick = (router: { push: (href: string) => void }, href: string) => (event: MouseEvent) => {
+  if (askToLeave(() => router.push(href))) event.preventDefault();
+};

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Banner } from "./banner";
 import { buttonClass } from "./button";
-import { askToLeave } from "./leave-guard";
+import { askToLeave, guardedClick } from "./leave-guard";
 import { logOut } from "./log-out";
 
 // Theme toggle, Activity and Settings join with their own steps (docs/UI_DESIGN.md 3.1).
@@ -28,9 +28,7 @@ export function TopBar() {
       <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between px-4">
         <Link
           href="/vault"
-          onClick={(event) => {
-            if (askToLeave(() => router.push("/vault"))) event.preventDefault();
-          }}
+          onClick={guardedClick(router, "/vault")}
           className="inline-flex min-h-11 items-center font-semibold"
         >
           Lockbox Hub

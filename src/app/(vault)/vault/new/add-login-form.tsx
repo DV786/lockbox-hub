@@ -11,6 +11,7 @@ import { PasswordField } from "@/components/password-field";
 import { PasswordGenerator } from "@/components/password-generator";
 import { TextField } from "@/components/text-field";
 import { showToast } from "@/components/toast";
+import { vaultChanged } from "@/components/vault-changed";
 import { clearVaultKey, getVaultKey } from "@/lib/crypto/key-store";
 import { isWebAddress, sealLogin, type Login } from "@/lib/vault/login";
 
@@ -110,6 +111,7 @@ export function AddLoginForm() {
       if (response.status === 201) {
         setLeaveGuard(null);
         showToast("Login saved.");
+        vaultChanged();
         return router.push("/vault");
       }
     } catch {

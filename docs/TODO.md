@@ -1,40 +1,42 @@
 # TODO: Current step
 
-## E4. Generate button on the password field
+## E5. View item page
 
 ### Goal
 
-The add login form can make a strong password and put it in the password field.
+A row in the list opens the login's details: beside the list on wide screens, full screen on a phone.
 
 ### Inputs
 
-- `TASKS.md` E4; `UI_DESIGN.md` 4.9, 5 and 7; `src/lib/generator/password.ts`.
-- Decisions: strength is Weak (under 60 bits), Strong, or Very strong (100 bits or more). Copy clears the
-  clipboard after 30 seconds, or when the tab is focused again, even if it cannot be read.
+- `TASKS.md` E5; `UI_DESIGN.md` 4.6, 4.7 and 5.
+- Decision: with nothing selected, the right pane says "Select a login to see its details."
 
 ### Skills used
 
-- `nextjs-best-practices`: client components only where the browser is needed.
-- `senior-fullstack`: none of the server changes; form and generator together.
+- `nextjs-best-practices`: a nested layout keeps the list while the right pane changes.
+- `senior-fullstack`: browser, API and database together.
 
 ### Exact actions
 
-- [x] `UI_DESIGN.md`: strength rule and labels.
-- [x] Strength helper, clipboard helper, `PasswordGenerator`, `CopyButton`, Generate button.
+- [x] `UI_DESIGN.md`: the hint. `GET /api/vault/items/[id]`.
+- [x] Two-pane layout, `ItemDetail`, `/vault/[id]`.
 - [x] Unit and end-to-end tests.
 
 ### Acceptance criteria
 
-- Panel parts, limits and texts as in `UI_DESIGN.md` 4.9; show/hide still works.
-- "Use this password" fills the field, so Save can be used.
-- The password is never sent to the server by the panel.
+- Name, website (opens in a new tab), username, and a masked password with Show and Hide.
+- Another user's item, or an unknown id, gives 404.
+- Picking another login never carries over a shown password. Unsaved form input is still protected.
+
+### Out of this step
+
+Edit (E6), Delete (E7), copy buttons (E8), and logging "password viewed" (G3).
 
 ### Result report
 
-All of docs/test.md passed: 169 unit tests, 45 end-to-end tests, lint, typecheck, build, both widths checked by
-screenshot, no test user left. At 320px the two panel buttons overflowed; they now stack.
+All of docs/test.md passed: 173 unit tests, 49 end-to-end tests (three runs), lint, typecheck, build, both layouts
+checked by screenshot, no test user left.
 
-Limit: a copied password stays on the clipboard if the tab is reloaded or closed within 30 seconds, or if a session
-timeout happens while the tab is in the background. The clipboard helper is ready for E8.
+Showing a password is not logged yet (G3). "Back to vault" is a link at the top, on narrow screens only.
 
-**Next:** commit when asked, then E5 (view item page).
+**Next:** commit when asked, then E6 (edit).

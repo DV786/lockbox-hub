@@ -1,0 +1,93 @@
+import type { Page } from "@playwright/test";
+import { expect, test, type TestSession } from "./test-session";
+
+async function addLogin(session: TestSession, key: CryptoKey, login: Record<string, string>) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(login));
+  await session.addItem(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)), iv);
+}
+
+const password = (page: Page) => page.getByTestId("password");
+const heading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+const row = (page: Page, name: string) => page.getByRole("listitem").getByRole("link", { name });
+const shot = async (page: Page, file: string) => {
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${file}.png` });
+};
+
+// Adds two logins and reloads the list without a page load, which would lose the key.
+test.beforeEach(async ({ page, session }) => {
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { expiresIn: 3600 } }));
+  await page.route("**/api/vault/items", (route) => route.fulfill({ status: 500, json: {} }));
+  const key = await session.openVault(page);
+  await addLogin(session, key, { name: "Bank", url: "https://bank.example", username: "me", password: "bank-secret" });
+  await addLogin(session, key, { name: "Email", url: "", username: "", password: "email-secret" });
+  await session.addItem(new Uint8Array(32), new Uint8Array(12));
+  await page.unroute("**/api/vault/items");
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByRole("listitem")).toHaveCount(3);
+});
+
+test("shows a login beside the list, with the password hidden until asked", async ({ page }) => {
+  await expect(page.getByText("Select a login to see its details.")).toBeVisible();
+  await row(page, "Bank").click();
+
+  await expect(heading(page, "Bank")).toBeVisible();
+  await expect(row(page, "Bank")).toHaveAttribute("aria-current", "page");
+  const website = page.getByRole("link", { name: "https://bank.example", exact: true });
+  await expect(website).toHaveAttribute("target", "_blank");
+  await expect(website).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.getByText("me", { exact: true })).toBeVisible();
+  await expect(password(page)).toHaveText("••••••••••••");
+  await expect(page.locator("body")).not.toContainText("bank-secret");
+  await expect(page.getByRole("link", { name: "Back to vault" })).toBeHidden();
+
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(password(page)).toHaveText("bank-secret");
+  await shot(page, "item-wide");
+  await page.getByRole("button", { name: "Hide" }).click();
+  await expect(password(page)).toHaveText("••••••••••••");
+
+  // A shown password does not follow to the next login. Empty fields have no row.
+  await page.getByRole("button", { name: "Show" }).click();
+  await row(page, "Email").click();
+  await expect(heading(page, "Email")).toBeVisible();
+  await expect(password(page)).toHaveText("••••••••••••");
+  await expect(page.getByRole("heading", { name: "Username" })).toHaveCount(0);
+
+  await row(page, "Could not open this item").click();
+  await expect(heading(page, "Could not open this item")).toBeVisible();
+});
+
+test("a phone shows one thing at a time", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.getByText("Select a login to see its details.")).toBeHidden();
+  await row(page, "Bank").click();
+
+  await expect(heading(page, "Bank")).toBeVisible();
+  // The list is not on screen, so it has no rows in the accessibility tree.
+  await expect(row(page, "Email")).toBeHidden();
+  await page.getByRole("button", { name: "Show" }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await shot(page, "item-320");
+
+  await page.getByRole("link", { name: "Back to vault" }).click();
+  await expect(row(page, "Email")).toBeVisible();
+});
+
+test("an id that is not yours says the page does not exist", async ({ page }) => {
+  await page.route("**/api/vault/items/*", (route) => route.continue({ url: route.request().url().replace(/[^/]+$/, "00000000-0000-4000-8000-000000000000") }));
+  await row(page, "Bank").click();
+  await expect(heading(page, "The page you are looking for does not exist.")).toBeVisible();
+});
+
+test("a click on a row does not drop unsaved input without asking", async ({ page }) => {
+  await page.getByRole("link", { name: "Add login" }).click();
+  await page.getByLabel("Name", { exact: true }).fill("Half done");
+  await row(page, "Bank").click();
+  await page.getByRole("button", { name: "Keep editing" }).click();
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Half done");
+
+  await row(page, "Bank").click();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(heading(page, "Bank")).toBeVisible();
+});

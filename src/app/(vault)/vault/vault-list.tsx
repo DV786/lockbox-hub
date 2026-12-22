@@ -1,28 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Banner } from "@/components/banner";
 import { Button, buttonClass } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
+import { guardedClick } from "@/components/leave-guard";
 import { leaveLocked } from "@/components/log-out";
 import { Skeleton } from "@/components/skeleton";
+import { onVaultChanged } from "@/components/vault-changed";
 import { VaultListItem } from "@/components/vault-list-item";
 import { clearVaultKey, getVaultKey } from "@/lib/crypto/key-store";
 import { openItems, type ListedItem } from "@/lib/vault/open-items";
 
 // Copy: docs/UI_DESIGN.md 4.6.
-const addLogin = (
-  <Link href="/vault/new" className={buttonClass()}>
-    Add login
-  </Link>
-);
-
 export function VaultList() {
   const [items, setItems] = useState<ListedItem[] | "loading" | "failed">("loading");
 
   // Raised by Retry, which loads again.
   const [attempt, setAttempt] = useState(0);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => onVaultChanged(() => setAttempt((n) => n + 1)), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,6 +51,12 @@ export function VaultList() {
       cancelled = true;
     };
   }, [attempt]);
+
+  const addLogin = (
+    <Link href="/vault/new" onClick={guardedClick(router, "/vault/new")} className={buttonClass()}>
+      Add login
+    </Link>
+  );
 
   if (items === "loading") {
     return (
@@ -93,7 +100,12 @@ export function VaultList() {
       {addLogin}
       <ul className="flex flex-col gap-1">
         {items.map((item) => (
-          <VaultListItem key={item.id} item={item} />
+          <VaultListItem
+            key={item.id}
+            item={item}
+            selected={pathname === `/vault/${item.id}`}
+            onClick={guardedClick(router, `/vault/${item.id}`)}
+          />
         ))}
       </ul>
     </>

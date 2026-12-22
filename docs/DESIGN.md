@@ -192,6 +192,8 @@ or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listi
 
 `POST /api/vault/items` takes `{ encryptedPayload, iv }` in base64 (IV 12 bytes, payload at most 32 KB) and replies
 201 `{ id }`, or 400 `invalid_input`, or 401 `no_session`. A website in an item must be an http or https address.
+`GET /api/vault/items/[id]` replies `{ id, encryptedPayload, iv }`, or 404 `not_found` for an unknown id and for
+another user's item.
 
 ### 4.5 Session and timeout
 - Session token is random (at least 256 bits). Only its hash is stored in the database.

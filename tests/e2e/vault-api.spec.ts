@@ -30,6 +30,8 @@ test("each user sees only their own items", async ({ page, context, session }) =
     const own = async () => (await (await page.request.get(path, { headers })).json()).items;
     await sql`insert into vault_items (user_id, encrypted_payload, iv) values (${other.id}, '\\x02', '\\x02')`;
     expect(await own()).toEqual([]);
+    const [theirs] = await sql`select id from vault_items where user_id = ${other.id}`;
+    expect((await page.request.get(`${path}/${theirs.id}`, { headers })).status()).toBe(404);
 
     await sql`insert into vault_items (user_id, encrypted_payload, iv)
       select user_id, '\\x01', '\\x01' from sessions where token_hash = encode(sha256(${cookie.value}::bytea), 'hex')`;

@@ -1,14 +1,25 @@
 import Link from "next/link";
+import type { MouseEventHandler } from "react";
 import type { ListedItem } from "@/lib/vault/open-items";
 
 // docs/UI_DESIGN.md 4.6: the whole row is one link.
-export function VaultListItem({ item: { id, name, url } }: { item: ListedItem }) {
+export function VaultListItem({
+  item: { id, name, url },
+  selected,
+  onClick,
+}: {
+  item: ListedItem;
+  selected: boolean;
+  onClick: MouseEventHandler;
+}) {
   return (
     <li>
       <Link
         href={`/vault/${id}`}
         prefetch={false}
-        className="flex min-h-14 items-center gap-3 rounded-lg p-2 hover:bg-surface-2 focus-visible:bg-surface-2"
+        onClick={onClick}
+        aria-current={selected ? "page" : undefined}
+        className="flex min-h-14 items-center gap-3 rounded-lg p-2 hover:bg-surface-2 focus-visible:bg-surface-2 aria-[current=page]:bg-surface-2"
       >
         <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-2 font-medium">
           {name === null ? "!" : [...name][0]?.toUpperCase()}

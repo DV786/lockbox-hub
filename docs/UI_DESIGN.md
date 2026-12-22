@@ -171,7 +171,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 - **Purpose:** see all saved logins and copy from them.
 - **Desktop layout (two panes):**
   - Left pane (360px wide): page heading "Vault", list of login items, "Add login" button at the top of the pane.
-  - Right pane: item detail for the selected item, or an empty state if none is selected.
+  - Right pane: item detail for the selected item, or an empty state if none is selected: "Select a login to see its details."
 - **Phone layout:** full-width list. Tapping an item opens the item detail screen. Floating Add login button.
 - **List item (VaultListItem):**
   - Left: first letter of the name in a 40px square avatar (background `--surface-2`).
