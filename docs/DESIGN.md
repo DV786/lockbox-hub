@@ -162,7 +162,7 @@ vault key (random 256-bit, made at sign up)
 2. Server returns the salt and KDF params for that email (same response shape for unknown emails, to avoid user enumeration).
 3. Browser derives the auth key and sends it.
 4. Server checks it against auth_hash, creates a session, and sets the cookie.
-5. Server returns wrapped_vault_key. Browser unwraps the vault key with the master key and keeps it in memory only.
+5. Server returns wrapped_vault_key. Browser unwraps the vault key with the wrap key and keeps it in memory only.
 6. Login success or failure is written to audit_logs.
 
 ### 4.4 Vault item flow

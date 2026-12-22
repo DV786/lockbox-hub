@@ -1,49 +1,46 @@
 # TODO: Current step
 
-## Step B1. Argon2id key derivation helper (browser)
+## Step B2. HKDF split into auth key and wrap key (browser)
 
 ### Goal
 
-A browser-only helper that turns the master password and a per-user salt into the 256-bit master key.
+A browser-only helper that turns the 256-bit master key into two independent keys: the auth key (sent to the server) and the wrap key (never leaves the browser).
 
 ### Inputs
 
-- `DESIGN.md` sections 2, 3 (`kdf_salt`, `kdf_params`) and 4.1, 4.7
-- User decisions: library `hash-wasm`; default 64 MiB, 3 passes, parallelism 1
+- `DESIGN.md` section 4.1: HKDF, purposes "auth" and "wrap"
+- `src/lib/crypto/kdf.ts` (B1)
 
 ### Skills used
 
-- `senior-architect` (checklist only): library and cost setting trade-offs.
+- `senior-architect` (checklist only): the form of each output key.
 - `code-reviewer`: runs when phase B is complete, before its PR.
 
 ### Exact actions
 
-1. Add `hash-wasm` and `client-only`.
-2. Add `src/lib/crypto/config.ts` (settings, shared with the server) and `src/lib/crypto/kdf.ts` (browser only).
-3. Allow WebAssembly in the CSP (`'wasm-unsafe-eval'`), and update its test.
-4. Add unit tests, and check the helper once in a real browser under the production CSP (temporary page, then deleted).
-5. Tick B1. Do not add HKDF, AES or any screen (B2 onward).
+1. Add `src/lib/crypto/hkdf.ts` using Web Crypto (no new package).
+2. HKDF-SHA-256, empty salt (the master key is already salted by Argon2id), info "auth" or "wrap".
+3. Add unit tests that compare against a second implementation (Node `crypto`).
+4. Tick B2. Do not add AES or vault key helpers (B3, B4).
 
 ### Acceptance criteria
 
-- [x] Default settings are 64 MiB, 3 passes, parallelism 1, and give a 32-byte key
-- [x] Weaker or missing settings and short salts are rejected
-- [x] The Argon2id reference test vector matches
-- [x] Works in a real browser under the production CSP, with the same key as Node
-- [x] `npm test`, `lint`, `typecheck`, `test:e2e` pass
+- [x] Both keys are 256-bit and match Node's HKDF for the purposes "auth" and "wrap"
+- [x] The wrap key is not extractable and can only wrap and unwrap
+- [x] A master key of the wrong length is rejected
+- [x] `npm test`, `lint`, `typecheck` pass
 
-## Step B1 result
+## Step B2 result
 
-**Files:** `src/lib/crypto/config.ts`, `src/lib/crypto/kdf.ts` (`generateSalt`, `deriveMasterKey`), `tests/unit/kdf.test.ts` (6 tests). `src/proxy.ts` now allows `'wasm-unsafe-eval'`.
+**Files:** `src/lib/crypto/hkdf.ts` (`splitMasterKey`), `tests/unit/hkdf.test.ts` (5 tests). No new packages.
 
-**Added beyond the plain helper (safety):**
-- The browser refuses settings below 19 MiB / 2 passes, so a tampered server response cannot weaken the key.
-- The password is normalized (Unicode NFC) before derivation. This cannot change after accounts exist.
+**Choices:**
+- The auth key is returned as bytes, because it is sent to the server.
+- The wrap key is a non-extractable `CryptoKey`. B4 uses it to wrap and unwrap the vault key.
+- The purpose strings "auth" and "wrap" cannot change once accounts exist.
 
-**Checked in the browser:** blocked without the CSP change; with it, the key matched Node (about 280 ms on this PC).
+**Not checked:** no real-browser run; Web Crypto is built in and needs no CSP change. `test:e2e` not run, since no page uses this code yet.
 
 **Skills used (result):** `senior-architect` as a checklist. `code-reviewer` runs before the phase B PR.
 
-**Note:** `npm audit` shows 4 moderate warnings for an old `esbuild` inside `drizzle-kit` (development only). Left as is.
-
-**Next:** step B2 (HKDF split into auth key and wrap key). Not started.
+**Next:** step B3 (AES-256-GCM encrypt and decrypt). Not started.

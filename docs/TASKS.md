@@ -25,7 +25,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 ## Phase B: Encryption helpers (no UI yet)
 
 - [x] B1. Add Argon2id key derivation helper (browser)
-- [ ] B2. Add HKDF helper to split the master key into auth key and wrap key
+- [x] B2. Add HKDF helper to split the master key into auth key and wrap key
 - [ ] B3. Add AES-256-GCM encrypt and decrypt helpers
 - [ ] B4. Add vault key creation and wrap/unwrap helpers
 - [ ] B5. Unit tests for all crypto helpers (known test vectors, wrong key fails, tampered data fails)
