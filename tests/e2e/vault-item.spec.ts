@@ -91,3 +91,50 @@ test("a click on a row does not drop unsaved input without asking", async ({ pag
   await page.getByRole("button", { name: "Discard" }).click();
   await expect(heading(page, "Bank")).toBeVisible();
 });
+
+test("edits a login and saves it encrypted", async ({ page }) => {
+  await row(page, "Bank").click();
+  await page.getByRole("link", { name: "Edit" }).click();
+
+  await expect(heading(page, "Edit login")).toBeVisible();
+  await expect(row(page, "Bank")).toHaveAttribute("aria-current", "page");
+  const name = page.getByLabel("Name", { exact: true });
+  await expect(name).toHaveValue("Bank");
+  await expect(page.getByLabel("Website")).toHaveValue("https://bank.example");
+  await expect(page.getByLabel("Username")).toHaveValue("me");
+  const field = page.getByLabel("Password", { exact: true });
+  await expect(field).toHaveValue("bank-secret");
+  await expect(field).toHaveAttribute("type", "password");
+
+  await name.fill("My bank");
+  await field.fill("new-secret");
+  const request = page.waitForRequest((r) => r.method() === "PUT");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  const body = (await request).postData()!;
+  for (const secret of ["My bank", "bank.example", "new-secret"]) expect(body).not.toContain(secret);
+
+  await expect(heading(page, "My bank")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Login saved." })).toBeVisible();
+  await expect(row(page, "My bank")).toBeVisible();
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(password(page)).toHaveText("new-secret");
+});
+
+test("asks on Cancel only when something differs", async ({ page }) => {
+  const edit = page.getByRole("link", { name: "Edit" });
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  const name = page.getByLabel("Name", { exact: true });
+  await row(page, "Bank").click();
+
+  await edit.click();
+  await name.fill("Other");
+  await name.fill("Bank");
+  await cancel.click();
+  await expect(heading(page, "Bank")).toBeVisible();
+
+  await edit.click();
+  await name.fill("Other");
+  await cancel.click();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect(heading(page, "Bank")).toBeVisible();
+});

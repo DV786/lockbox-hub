@@ -1,42 +1,46 @@
 # TODO: Current step
 
-## E5. View item page
+## E6. Edit item
 
 ### Goal
 
-A row in the list opens the login's details: beside the list on wide screens, full screen on a phone.
+A login can be changed with the same form that adds one.
 
 ### Inputs
 
-- `TASKS.md` E5; `UI_DESIGN.md` 4.6, 4.7 and 5.
-- Decision: with nothing selected, the right pane says "Select a login to see its details."
+- `TASKS.md` E6; `UI_DESIGN.md` 4.7, 4.8 and 6.2; `DESIGN.md` 4.4.
 
 ### Skills used
 
-- `nextjs-best-practices`: a nested layout keeps the list while the right pane changes.
+- `nextjs-best-practices`: nested route for the edit form.
 - `senior-fullstack`: browser, API and database together.
+- `nodejs-backend-patterns`: ideas only (ownership in the update, fixed error messages).
 
 ### Exact actions
 
-- [x] `UI_DESIGN.md`: the hint. `GET /api/vault/items/[id]`.
-- [x] Two-pane layout, `ItemDetail`, `/vault/[id]`.
+- [x] `PUT /api/vault/items/[id]`.
+- [x] One `ItemForm` for add and edit; `/vault/[id]/edit`; "Edit" button on the details.
 - [x] Unit and end-to-end tests.
 
 ### Acceptance criteria
 
-- Name, website (opens in a new tab), username, and a masked password with Show and Hide.
-- Another user's item, or an unknown id, gives 404.
-- Picking another login never carries over a shown password. Unsaved form input is still protected.
+- The form is filled in; "Save changes" re-encrypts with a new IV and returns to the details with "Login saved."
+- Another user's item or an unknown id cannot be changed (404).
+- "Discard changes?" only when something differs from what was saved.
 
 ### Out of this step
 
-Edit (E6), Delete (E7), copy buttons (E8), and logging "password viewed" (G3).
+Delete (E7), copy buttons (E8).
 
 ### Result report
 
-All of docs/test.md passed: 173 unit tests, 49 end-to-end tests (three runs), lint, typecheck, build, both layouts
-checked by screenshot, no test user left.
+All of docs/test.md passed: 176 unit tests, 52 end-to-end tests (three runs), lint, typecheck, build, no test user
+left.
 
-Showing a password is not logged yet (G3). "Back to vault" is a link at the top, on narrow screens only.
+Also fixed a bug from E5: on an expired session the vault list could start before the page redirected, showing "Log in
+again to open your vault" instead of the timeout notice. The vault layout now checks the session too. No data was
+exposed, because the API checks the session itself.
 
-**Next:** commit when asked, then E6 (edit).
+The end-to-end run now takes about 100 seconds; it was about 45 before E6, and the cause was not found.
+
+**Next:** commit when asked, then E7 (delete).

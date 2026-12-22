@@ -1,12 +1,17 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn() }));
+const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn(), update: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "session", findSession: fake.find }));
-vi.mock("@/lib/db/client", () => ({ db: { select: () => ({ from: () => ({ where: fake.rows }) }) } }));
+vi.mock("@/lib/db/client", () => ({
+  db: {
+    select: () => ({ from: () => ({ where: fake.rows }) }),
+    update: () => ({ set: (row: unknown) => ({ where: () => ({ returning: () => fake.update(row) }) }) }),
+  },
+}));
 
-const { GET } = await import("@/app/api/vault/items/[id]/route");
+const { GET, PUT } = await import("@/app/api/vault/items/[id]/route");
 
 const ID = "123e4567-e89b-42d3-a456-426614174000";
 const get = (id = ID, cookie = "session=abc") =>
@@ -42,5 +47,41 @@ describe("GET /api/vault/items/[id]", () => {
 
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual({ id: ID, encryptedPayload: "c2VjcmV0", iv: "AAAAAAAAAAAAAAAA" });
+  });
+});
+
+const b64 = (length: number) => Buffer.alloc(length, 1).toString("base64");
+const good = { encryptedPayload: b64(40), iv: b64(12) };
+const put = (body: unknown, id = ID) =>
+  PUT(
+    new NextRequest(`http://localhost/api/vault/items/${id}`, {
+      method: "PUT",
+      headers: { cookie: "session=abc", "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+    { params: Promise.resolve({ id }) },
+  );
+
+describe("PUT /api/vault/items/[id]", () => {
+  it("refuses without a session, for a bad id, and for a bad body, without writing", async () => {
+    fake.find.mockResolvedValueOnce(null);
+    expect((await put(good)).status).toBe(401);
+    expect((await put(good, "not-a-uuid")).status).toBe(404);
+    expect((await put({ ...good, userId: "someone-else" })).status).toBe(400);
+    expect(fake.update).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 when the user has no such item", async () => {
+    fake.update.mockResolvedValue([]);
+    expect((await put(good)).status).toBe(404);
+  });
+
+  it("replaces the encrypted bytes", async () => {
+    fake.update.mockResolvedValue([{ id: ID }]);
+    const response = await put(good);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: ID });
+    expect(fake.update).toHaveBeenCalledWith({ encryptedPayload: Buffer.alloc(40, 1), iv: Buffer.alloc(12, 1) });
   });
 });

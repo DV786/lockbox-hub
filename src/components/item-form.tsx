@@ -21,14 +21,26 @@ function read(form: HTMLFormElement): Login {
   return { name: field("name").trim(), url: field("url").trim(), username: field("username"), password: field("password") };
 }
 
-const empty = { dirty: false, name: false, password: false, url: true };
+const blank: Login = { name: "", url: "", username: "", password: "" };
 
-// Copy: docs/UI_DESIGN.md 4.8 and 6.2.
-export function AddLoginForm() {
+const status = (login: Login, saved: Login) => ({
+  dirty: (Object.keys(saved) as (keyof Login)[]).some((field) => login[field] !== saved[field]),
+  name: Boolean(login.name),
+  password: Boolean(login.password),
+  url: !login.url || isWebAddress(login.url),
+});
+
+// Adds a login, or changes the saved one when given. Copy: docs/UI_DESIGN.md 4.8 and 6.2.
+export function ItemForm({ saved }: { saved?: Login & { id: string } }) {
   const router = useRouter();
+  const before: Login = saved
+    ? { name: saved.name, url: saved.url, username: saved.username, password: saved.password }
+    : blank;
+  // Where the form leads back to.
+  const home = saved ? `/vault/${saved.id}` : "/vault";
   const formRef = useRef<HTMLFormElement>(null);
   // Only what the buttons and messages need: the typed values stay in the inputs.
-  const [filled, setFilled] = useState(empty);
+  const [filled, setFilled] = useState(() => status(before, before));
   const [left, setLeft] = useState({ name: false, url: false, password: false });
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -55,15 +67,7 @@ export function AddLoginForm() {
     };
   }, [filled.dirty]);
 
-  function check() {
-    const { name, url, username, password } = read(formRef.current!);
-    setFilled({
-      dirty: Boolean(name || url || username || password),
-      name: Boolean(name),
-      password: Boolean(password),
-      url: !url || isWebAddress(url),
-    });
-  }
+  const check = () => setFilled(status(read(formRef.current!), before));
 
   function applyPassword(password: string) {
     passwordRef.current!.value = password;
@@ -74,7 +78,7 @@ export function AddLoginForm() {
   }
 
   function cancel() {
-    const back = () => router.push("/vault");
+    const back = () => router.push(home);
     if (filled.dirty) return setLeaving(() => back);
     back();
   }
@@ -82,9 +86,9 @@ export function AddLoginForm() {
   function discard() {
     const proceed = leaving!;
     setLeaving(null);
-    // Emptying the form removes the warnings before the page is left.
+    // Putting the saved values back removes the warnings before the page is left.
     formRef.current!.reset();
-    setFilled(empty);
+    setFilled(status(before, before));
     setLeaveGuard(null);
     // After the effect above has removed its listener.
     setTimeout(proceed);
@@ -99,8 +103,8 @@ export function AddLoginForm() {
     setFailed(false);
     setSaving(true);
     try {
-      const response = await fetch("/api/vault/items", {
-        method: "POST",
+      const response = await fetch(saved ? `/api/vault/items/${saved.id}` : "/api/vault/items", {
+        method: saved ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(await sealLogin(key, login)),
       });
@@ -108,11 +112,11 @@ export function AddLoginForm() {
         clearVaultKey();
         return window.location.replace("/login?expired=1");
       }
-      if (response.status === 201) {
+      if (response.ok) {
         setLeaveGuard(null);
         showToast("Login saved.");
         vaultChanged();
-        return router.push("/vault");
+        return router.push(home);
       }
     } catch {
       // Reported below.
@@ -129,6 +133,7 @@ export function AddLoginForm() {
       <form ref={formRef} method="post" onSubmit={submit} onInput={check} className="flex flex-col gap-4">
         <TextField
           name="name"
+          defaultValue={before.name}
           label="Name"
           placeholder="For example, Work email"
           maxLength={100}
@@ -139,6 +144,7 @@ export function AddLoginForm() {
         />
         <TextField
           name="url"
+          defaultValue={before.url}
           label="Website"
           placeholder="https://example.com"
           maxLength={2048}
@@ -151,6 +157,7 @@ export function AddLoginForm() {
         />
         <TextField
           name="username"
+          defaultValue={before.username}
           label="Username"
           maxLength={254}
           autoComplete="off"
@@ -162,6 +169,7 @@ export function AddLoginForm() {
           onGenerate={() => setGenerating((open) => !open)}
           generating={generating}
           name="password"
+          defaultValue={before.password}
           label="Password"
           maxLength={1000}
           autoComplete="off"
@@ -171,7 +179,7 @@ export function AddLoginForm() {
         />
         {generating && <PasswordGenerator onUse={applyPassword} />}
         <Button type="submit" disabled={!(filled.name && filled.password && filled.url)} loading={saving}>
-          Save login
+          {saved ? "Save changes" : "Save login"}
         </Button>
         <Button type="button" variant="secondary" onClick={cancel}>
           Cancel

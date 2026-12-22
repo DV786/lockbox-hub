@@ -4,6 +4,8 @@ import { z } from "zod";
 import { findSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { vaultItems } from "@/lib/db/schema";
+import { readJson } from "@/lib/validation/request";
+import { itemSchema } from "@/lib/validation/vault";
 
 export const runtime = "nodejs";
 
@@ -32,6 +34,32 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/api/v
     );
   } catch {
     console.error("Vault item failed");
+    return NextResponse.json({ error: "server_error" }, { status: 500 });
+  }
+}
+
+export async function PUT(request: NextRequest, { params }: RouteContext<"/api/vault/items/[id]">) {
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+
+  try {
+    const session = token ? await findSession(token) : null;
+    if (!session) return NextResponse.json({ error: "no_session" }, { status: 401 });
+
+    const id = z.uuid().safeParse((await params).id);
+    if (!id.success) return notFound();
+    const input = await readJson(request, itemSchema);
+    if (!input) return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+
+    // The owner is part of the update itself, so no one can change another user's item.
+    const updated = await db
+      .update(vaultItems)
+      .set({ encryptedPayload: input.encryptedPayload, iv: input.iv })
+      .where(and(eq(vaultItems.id, id.data), eq(vaultItems.userId, session.userId)))
+      .returning({ id: vaultItems.id });
+    return updated.length ? NextResponse.json({ id: id.data }) : notFound();
+  } catch {
+    // Fixed message on purpose: database errors can quote the values that were sent.
+    console.error("Vault save failed");
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
 }

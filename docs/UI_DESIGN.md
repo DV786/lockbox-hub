@@ -210,6 +210,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Website (optional). Placeholder "https://example.com"
   - Username (optional)
   - Password (required) with show/hide toggle and a "Generate" button
+  - Heading "Add login", or "Edit login" on edit
   - Primary button "Save login" (or "Save changes" on edit)
   - Secondary button "Cancel"
 - **Generate button:** opens the Password generator panel (see 4.9) under the password field.

@@ -194,6 +194,8 @@ or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listi
 201 `{ id }`, or 400 `invalid_input`, or 401 `no_session`. A website in an item must be an http or https address.
 `GET /api/vault/items/[id]` replies `{ id, encryptedPayload, iv }`, or 404 `not_found` for an unknown id and for
 another user's item.
+`PUT /api/vault/items/[id]` takes the same body as `POST`, replaces the item, and replies 200 `{ id }` or 404. The last
+save wins. The edit form is at `/vault/[id]/edit`.
 
 ### 4.5 Session and timeout
 - Session token is random (at least 256 bits). Only its hash is stored in the database.

@@ -103,7 +103,7 @@ export function VaultList() {
           <VaultListItem
             key={item.id}
             item={item}
-            selected={pathname === `/vault/${item.id}`}
+            selected={pathname === `/vault/${item.id}` || pathname === `/vault/${item.id}/edit`}
             onClick={guardedClick(router, `/vault/${item.id}`)}
           />
         ))}

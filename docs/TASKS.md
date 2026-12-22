@@ -57,7 +57,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] E3. Add login API and page form (name, URL, username, password)
 - [x] E4. Password field: show/hide toggle, Generate button wired to the generator
 - [x] E5. View item page
-- [ ] E6. Edit item API and page
+- [x] E6. Edit item API and page
 - [ ] E7. Delete item API with confirmation dialog
 - [ ] E8. Copy username and copy password buttons, with clipboard auto-clear
 
