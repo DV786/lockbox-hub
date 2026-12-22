@@ -164,6 +164,10 @@ vault key (random 256-bit, made at sign up)
 The email link opens `/verify/[token]`, which sends `POST /api/auth/verify` `{ token }` (200, or 400 `invalid_token`).
 `POST /api/auth/resend` `{ email }` answers 200 for any email and sends after the reply.
 
+Log in is two requests. `POST /api/auth/login/params` `{ email }` returns `{ kdfSalt, kdfParams }`; for an unknown email
+the salt is derived from the email with `SESSION_SECRET`. `POST /api/auth/login` `{ email, authKey }` returns
+`{ wrappedVaultKey }` and sets the `session` cookie, or 401 `invalid_credentials`, or 403 `email_not_verified`.
+
 ### 4.3 Login flow
 1. Browser asks for email and master password.
 2. Server returns the salt and KDF params for that email (same response shape for unknown emails, to avoid user enumeration).

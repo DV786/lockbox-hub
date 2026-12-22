@@ -16,6 +16,8 @@ const setting = (key: keyof typeof MIN_KDF_PARAMS) =>
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 
 export const resendSchema = z.strictObject({ email });
+export const loginParamsSchema = z.strictObject({ email });
+export const loginSchema = z.strictObject({ email, authKey: bytes(32) });
 
 // A base64url token of 32 bytes.
 export const verifySchema = z.strictObject({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });

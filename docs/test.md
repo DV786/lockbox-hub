@@ -1,12 +1,12 @@
-# Test: D3 email verification
+# Test: D4 login API
 
 Tick a box when the result matches "Expected". Run commands from the repo root.
 
-- [x] **1.** `npm test` Expected: all pass, including the token, email, verify and resend tests.
-- [x] **2.** `npm run lint`, `npm run typecheck`, `npm run test:e2e` Expected: no errors, all pass.
-- [x] **3.** Live database: verify a fresh token twice, then an expired one. Expected: 200 and the user is verified,
-  then 400, then 400 with the user still unverified. Test rows deleted.
-- [x] **4.** Live database: resend for an unknown, a verified and an unverified address. Expected: the same 200 reply,
-  and a new token row only for the unverified one.
-- [x] **5.** With `npm run dev`, sign up and open the link printed in that terminal. Expected: "Your email is
-  verified. Log in to continue."
+- [x] **1.** `npm test` Expected: all pass, including the login and session tests.
+- [x] **2.** `npm run lint`, `npm run typecheck`, `npm run build` Expected: no errors.
+- [x] **3.** Live database: ask for params for a known and an unknown email, twice. Expected: same fields, each salt
+  stable, the known one matches sign up.
+- [x] **4.** Live database: log in with a wrong key, an unknown email, then before and after verification. Expected:
+  401, 401, 403, 200. Only the 200 creates a session and sets the cookie.
+- [x] **5.** Live database: the session row. Expected: a 64 character hash that is not the cookie value, expiry in
+  24 hours. Test rows deleted.
