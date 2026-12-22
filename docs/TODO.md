@@ -1,38 +1,41 @@
 # TODO: Current step
 
-## Step C1. Password generator function using secure random values
+## Step C2. Length and character type options, block empty selections
 
 ### Goal
 
-A browser-only function that makes a strong random password.
+The generator takes a length and the chosen character types, and refuses to run with no type chosen.
 
 ### Inputs
 
-- `PRD.md` 4.3, `UI_DESIGN.md` 4.9, `DESIGN.md` folder layout (`src/lib/generator/`)
-- User decisions: symbols `!@#$%^&*()-_=+[]{};:,.?`; at least one character of each selected type
+- `UI_DESIGN.md` 4.9: length 8 to 64, default 20, four checkboxes, "Keep at least one option on."
+- `src/lib/generator/password.ts` (C1)
 
 ### Skills used
 
-- None. One small function, no design trade-off beyond the decisions above.
+- None. The behaviour is fully defined by `UI_DESIGN.md` 4.9 and the C1 decisions.
 - `code-reviewer`: runs when phase C is complete, before its PR.
 
 ### Exact actions
 
-1. Add `src/lib/generator/password.ts`: `generatePassword()` with the defaults (length 20, all four types).
-2. Use `crypto.getRandomValues`, without modulo bias.
-3. Add unit tests.
-4. Tick C1. No length or type options (C2), no screen (phase E).
+1. Give `generatePassword` options for length and the four types, with the C1 behaviour as the default.
+2. Refuse an empty selection and a length outside 8 to 64 or not a whole number.
+3. Add unit tests for the new behaviour.
+4. Tick C2. No screen (phase E).
 
 ### Acceptance criteria
 
-- [x] 20 characters from the agreed sets, with at least one of each type
-- [x] Randomness comes from `crypto.getRandomValues`, without modulo bias
+- [x] Any length from 8 to 64 works; others are refused
+- [x] For all 15 type selections, only chosen characters appear, and each chosen type at least once
+- [x] An empty selection is refused with "Keep at least one option on."
 - [x] `npm test`, `lint`, `typecheck` pass
 
-## Step C1 result
+## Step C2 result
 
-**Files:** `src/lib/generator/password.ts` (`generatePassword`, `CHARACTER_SETS`, `DEFAULT_LENGTH`), `tests/unit/generator.test.ts` (5 tests). No new packages.
+**Files:** `src/lib/generator/password.ts` now takes `GeneratorOptions` (`length` and the four types), defaulting to `DEFAULT_OPTIONS`; `DEFAULT_LENGTH` was replaced by it. `tests/unit/generator.test.ts` has 10 tests.
+
+**For phase E:** the screen keeps the last checkbox on; the function also refuses an empty selection, as a safety net.
 
 **Not checked:** no real-browser run and no `test:e2e`, since no page uses this yet.
 
-**Next:** step C2 (length and character type options, block empty selections). Not started.
+**Next:** step C3 (check the generator test coverage). Not started.

@@ -8,7 +8,21 @@ export const CHARACTER_SETS = {
   symbols: "!@#$%^&*()-_=+[]{};:,.?",
 } as const;
 
-export const DEFAULT_LENGTH = 20;
+export type CharacterType = keyof typeof CHARACTER_SETS;
+export type GeneratorOptions = { length: number } & Record<CharacterType, boolean>;
+
+export const MIN_LENGTH = 8;
+export const MAX_LENGTH = 64;
+export const DEFAULT_OPTIONS: Readonly<GeneratorOptions> = {
+  length: 20,
+  uppercase: true,
+  lowercase: true,
+  numbers: true,
+  symbols: true,
+};
+
+// Text from docs/UI_DESIGN.md 4.9.
+export const NO_TYPE_MESSAGE = "Keep at least one option on.";
 
 // A uniform number from 0 to max - 1. Taking "value % max" alone would favour small numbers,
 // so values from the incomplete last block are thrown away.
@@ -20,13 +34,21 @@ function randomBelow(max: number): number {
   return value[0] % max;
 }
 
-export function generatePassword(): string {
-  const sets = Object.values(CHARACTER_SETS);
+export function generatePassword(options: Readonly<GeneratorOptions> = DEFAULT_OPTIONS): string {
+  const { length } = options;
+  if (!Number.isInteger(length) || length < MIN_LENGTH || length > MAX_LENGTH) {
+    throw new Error(`Length must be a whole number from ${MIN_LENGTH} to ${MAX_LENGTH}.`);
+  }
+  const sets = (Object.keys(CHARACTER_SETS) as CharacterType[])
+    .filter((type) => options[type])
+    .map((type) => CHARACTER_SETS[type]);
+  if (sets.length === 0) throw new Error(NO_TYPE_MESSAGE);
+
   const all = sets.join("");
-  // Start again until every type is present. Fixing up single positions instead would make
-  // some passwords more likely than others.
+  // Start again until every chosen type is present. Fixing up single positions instead would
+  // make some passwords more likely than others.
   for (;;) {
-    const password = Array.from({ length: DEFAULT_LENGTH }, () => all[randomBelow(all.length)]).join("");
+    const password = Array.from({ length }, () => all[randomBelow(all.length)]).join("");
     if (sets.every((set) => [...password].some((c) => set.includes(c)))) return password;
   }
 }
