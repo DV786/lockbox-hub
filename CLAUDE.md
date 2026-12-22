@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Lockbox Hub is a personal, zero-knowledge password manager (Next.js App Router, TypeScript, Tailwind, Drizzle ORM, PostgreSQL on Neon, hosted on Vercel Hobby). The repo is currently **docs only, with no code yet**. Build work follows `docs/TASKS.md` top to bottom (Phase 0 UI design, A setup, B crypto, C generator, D auth, E vault, F reset, G audit, H settings/theme, I responsive/a11y, J testing, K deploy). `docs/TODO.md` holds the single current step and its acceptance criteria.
+Lockbox Hub is a personal, zero-knowledge password manager (Next.js App Router, TypeScript, Tailwind, Drizzle ORM, PostgreSQL on Neon, hosted on Vercel Hobby). Phase A (setup) is built; features start in phase B. Build work follows `docs/TASKS.md` top to bottom (Phase 0 UI design, A setup, B crypto, C generator, D auth, E vault, F reset, G audit, H settings/theme, I responsive/a11y, J testing, K deploy). `docs/TODO.md` holds the single current step and its acceptance criteria.
 
 Source-of-truth docs (in `docs/`): `docs/PRD.md` (scope, out-of-scope list), `docs/REQUIREMENTS.md` (checklist), `docs/DESIGN.md` (stack, schema, security flows, planned folder layout), `docs/UI_DESIGN.md` (tokens, screens, components, exact copy text). Ask before guessing when a doc is silent; use the UI copy text exactly as written, and update `docs/UI_DESIGN.md` first if copy must change.
 
@@ -85,12 +85,13 @@ When providing code or solutions:
 - Point out trade-offs and potential pitfalls in real-world scenarios
 - Focus on clean, maintainable, and production-ready code
 
-## Commands (planned, defined in README; they exist only after TASKS A1–A3)
+## Commands
 
-- `npm install`, `npm run dev` (http://localhost:3000), `npm run build`, `npm start`
+- `npm install`, `npm run dev` (http://localhost:5000), `npm run build`, `npm start`
 - `npm run db:migrate` (Drizzle migrations)
-- `npm test` (unit: crypto, generator, validation), `npm run test:e2e`
+- `npm test` (unit: crypto, generator, validation), `npm run test:e2e` (builds the app and serves it on port 5100, so the production CSP is what gets tested)
 - `npm run lint`, `npm run typecheck`
+- Requires Node.js 22.12 or newer
 - Env vars in `.env.local` (copy from `.env.example`): `DATABASE_URL`, `SESSION_SECRET`, `EMAIL_API_KEY`, `APP_URL`
 
 ## Architecture (the parts that span files)
@@ -107,9 +108,32 @@ When providing code or solutions:
 
 - Never write passwords, keys or request bodies for auth/vault routes to logs; never put a password in a URL or toast.
 - Session cookie: HttpOnly, Secure, SameSite=Strict; only the token hash is stored. Timeout is the user's 1h/1d setting.
-- Rate limit login and reset; validate inputs on the server (zod in `src/lib/validation/`); security headers via `src/middleware.ts`.
+- Rate limit login and reset; validate inputs on the server (zod in `src/lib/validation/`); security headers via `src/proxy.ts` (Next.js 16 renamed `middleware.ts` to `proxy.ts`).
 - UI: tokens are CSS variables (dark default, `data-theme="light"`), WCAG 2.2 AA, 44px touch targets, visible focus ring, mobile-first (phone, tablet, desktop two-pane at 1024px+). Reuse the shared components in `docs/UI_DESIGN.md` §5 and don't add screens, colors or components without design-owner approval. No keyboard shortcuts in v1.
 - Out of scope for v1: mobile app, extension, import/export, 2FA, sharing, notes/cards, teams/SSO, recovery key, master password rules.
+
+## Next.js conventions
+
+The `nextjs-best-practices` skill (`.claude/skills/`) applies, with these exceptions for Lockbox Hub:
+
+- Server Components are the default. Use `'use client'` for screens that touch the vault key or crypto (sign up, login, vault, generator, settings). Vault data is encrypted, so the browser must fetch it from the API and decrypt it. Fetching in client components is correct there.
+- Use API route handlers (`src/app/api/`), not Server Actions, as `docs/DESIGN.md` plans. Validate input with zod. Do not use the Edge runtime: server-side Argon2 needs the Node runtime (`export const runtime = "nodejs"`).
+- Add `loading.tsx` and `error.tsx` for each route group. Skip Open Graph, canonical URL and other marketing metadata: this is a private app.
+- `nodejs-backend-patterns` is generic Express/Fastify guidance. Use only its ideas (error classes, input validation, transactions, graceful errors). Do not copy its stack: no Express/Fastify, JWT, bcrypt, Redis or Mongoose, and no controller/service/repository folders. Lockbox Hub uses route handlers, session cookies, Argon2id, Postgres and Drizzle, as in `docs/DESIGN.md`.
+- `code-reviewer` is for reviews before a PR. Its rules never override this file or `docs/`.
+- `senior-architect` and `senior-fullstack` are short checklists. Their Python scripts are empty templates (they print an empty report): do not run them or use them to scaffold. Their Docker, Kubernetes and other-stack advice does not apply. `docs/DESIGN.md` wins on any design question.
+- CSP: `src/proxy.ts` sets a nonce-based Content-Security-Policy, so every page must render per request (`export const dynamic = "force-dynamic"` in the root layout) and `cacheComponents` and `partialPrefetching` stay `false` in `next.config.ts`. Never add `'unsafe-inline'` or `'unsafe-eval'` to the production policy. A new inline script or third-party script needs the nonce (`x-nonce` header). Argon2 in the browser (phase B) will need `'wasm-unsafe-eval'` added to `script-src`: add only that, and change the unit test in `tests/unit/proxy.test.ts` with it.
+- Read `node_modules/next/dist/docs/` before using a Next.js API (see `AGENTS.md`), since this Next.js version may differ from what you remember.
+
+## Skills per step
+
+Every step's `docs/TODO.md` has a "Skills used" section, written before the work starts. It names each skill applied and why (or "none"), and the result report says what each changed. Pick from:
+
+- `nextjs-best-practices`: pages, layouts, route handlers, loading and error states (phases A, D to I).
+- `nodejs-backend-patterns`: API routes, errors, validation, transactions, database code (phases A4 to A6, D to G). Ideas only.
+- `senior-architect`: a design decision or trade-off, or a change to `docs/DESIGN.md`.
+- `senior-fullstack`: a step that spans the browser, API and database together.
+- `code-reviewer`: before each phase PR, and after any security-sensitive step (B, D, F).
 
 ## Git workflow
 

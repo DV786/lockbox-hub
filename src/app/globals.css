@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* Design tokens: docs/UI_DESIGN.md section 2. Dark is the default theme. */
+:root {
+  --bg: #0b0f19;
+  --surface: #141a29;
+  --surface-2: #1c2435;
+  --border: #2a3347;
+  --border-input: #64748b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #4f46e5;
+  --primary-text: #ffffff;
+  --link: #818cf8;
+  --danger: #f87171;
+  --danger-bg: #3b1d1d;
+  --warning: #fbbf24;
+  --warning-bg: #3a2e12;
+  --success: #34d399;
+}
+
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --border-input: #64748b;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #4f46e5;
+  --primary-text: #ffffff;
+  --link: #4338ca;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --warning: #92400e;
+  --warning-bg: #fef3c7;
+  --success: #047857;
+}
+
+/* Tailwind v4 has no tailwind.config file: tokens are exposed to utilities here.
+   Colors reference the CSS variables, so utilities follow the active theme. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-input: var(--border-input);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-link: var(--link);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-success: var(--success);
+
+  --font-sans: var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Corner radius: 8 inputs and buttons, 12 cards and dialogs, 999 pills */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  /* Breakpoints use Tailwind defaults: sm 640px (tablet), lg 1024px (desktop). */
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Focus ring: 2px solid --link with a 2px offset. Never removed. */
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}

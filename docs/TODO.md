@@ -1,39 +1,34 @@
 # TODO: Current step
 
-## Step 0.4. Design owner sign-off
+## Phase A code review fixes (before the phase PR)
 
 ### Goal
 
-Get the design owner's decision on the colors, the name, and the open points in `UI_DESIGN.md` section 10, so frontend work can start with no open design questions.
+Fix the seven findings from the `code-reviewer` run on `phase-a-setup` (5 medium, 2 low).
 
 ### Inputs
 
-- `UI_DESIGN.md` section 2.1 (colors) and section 10 (open design points)
-- The user, who is the design owner for v1
+- The review of `origin/develop...phase-a-setup`
+- User decision: 404 page text "Page not found" / "The page you are looking for does not exist." / "Go to home page"
 
-### Exact actions
+### Skills used
 
-1. Ask the user about each open point, one at a time: accent color, name and logo, icon set.
-2. Record each answer in `UI_DESIGN.md` section 10. If a color changes, check contrast in both themes first.
-3. Tick 0.4 in `TASKS.md`. Do not change other docs.
+- `code-reviewer`: produced the findings.
+- `nextjs-best-practices`: `not-found.tsx` and the proxy matcher.
+
+### Exact actions and result
+
+- [x] 1. Prefetch requests had no security headers: removed the `missing` block from the proxy matcher.
+- [x] 2. The default 404 page broke under the production CSP: added `src/app/not-found.tsx` (classes only), with its copy in `UI_DESIGN.md` section 4.12.
+- [x] 3. The database connection fails on Node 20: Node 22.12 or newer is now required (`package.json` `engines`, README).
+- [x] 4. `typecheck` failed on a fresh clone: the script is now `next typegen && tsc --noEmit`.
+- [x] 5. An idle database connection error could crash the server: added a pool `error` listener with a fixed message.
+- [x] 6. The production CSP had no browser test: `test:e2e` now builds the app and serves it on port 5100.
+- [x] 7. `CLAUDE.md` and `README.md` still said the project had no code.
 
 ### Acceptance criteria
 
-- [x] Accent color is confirmed or changed (with contrast check)
-- [x] Name and logo are confirmed or changed
-- [x] Icon set is chosen
-- [x] `UI_DESIGN.md` section 10 has no open points left
-- [x] Only `UI_DESIGN.md`, `TASKS.md`, `TODO.md`, `test.md` changed
+- [x] `npm run lint`, `typecheck` (also without generated files), `npm test` (15) and `npm run test:e2e` (7) pass
+- [x] No new screen beyond the approved 404 page
 
-## Step 0.4 result
-
-**Sign-off (user, 2026-12-21):**
-1. Accent color `#4F46E5` and the whole palette in section 2.1 are final. White text on the accent measures 6.29:1.
-2. Name is "Lockbox Hub", shown as text with a lock icon. No logo file in v1.
-3. Icon set is Lucide (open source). The lock icon is Lucide "lock".
-
-**Colors changed:** none.
-
-**Open questions:** none.
-
-**Next:** step 0.5 (turn the section 2 tokens into the project theme file). TASKS.md says this is done in step A1 or the first UI step, so it waits for the project to exist.
+**Next:** push `phase-a-setup`, open the PR into `develop`. Reset the Neon password if not done. Then Phase B, step B1. Not started.
