@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/checkbox";
 import { PasswordField } from "@/components/password-field";
 import { ResendVerification } from "@/components/resend-verification";
 import { TextField } from "@/components/text-field";
+import { EMAIL_PATTERN } from "@/lib/validation/email";
 import { buildSignupRequest } from "./build-request";
 
 // Copy: docs/UI_DESIGN.md 4.1.
@@ -92,7 +93,7 @@ export function SignupForm() {
           type="email"
           autoComplete="email"
           // The server needs a dot in the domain, which the browser's own email check does not.
-          pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+          pattern={EMAIL_PATTERN}
           maxLength={254}
           required
         />

@@ -67,6 +67,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [ ] F2. Reset page: warning about vault wipe, then new master password form
 - [ ] F3. Reset confirm API: check token, delete vault items, update keys, delete sessions, mark token used
 - [ ] F4. Tests: expired token fails, used token fails, vault is empty after reset
+- [ ] F5. A completed reset also marks the email verified, so the owner can take back an address someone else signed up with (request and reset must work for unverified accounts)
 
 ## Phase G: Audit log
 

@@ -1,8 +1,5 @@
-# Test: D10 Gmail sending
-
-Tick a box when the result matches "Expected". Run commands from the repo root.
+# Test: Phase D review fix
 
 - [x] **1.** `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` Expected: no errors.
 - [x] **2.** `npm run test:e2e` Expected: all pass.
-- [x] **3.** By you: set `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env.local`, restart `npm run dev`, sign up with an
-  address you can read. Expected: the email arrives and its link verifies the account.
+- [x] **3.** Sign up page in a real browser: `a&b@example.com` is valid in the field, `a,b@example.com` is not.

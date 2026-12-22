@@ -1,39 +1,33 @@
 # TODO: Current step
 
-## D10. Send email through Gmail
+## Phase D review fix
 
 ### Goal
 
-Verification email goes out through a Gmail account with an app password, so it reaches anyone without a domain.
+The sign up and resend forms and the server accept the same email addresses.
 
 ### Inputs
 
-- `TASKS.md` D10; `DESIGN.md` 1; `UI_DESIGN.md` 4.2 (email text, unchanged).
-- Decision: Gmail replaces Resend.
+Phase D review findings (low: email mismatch; medium: address squatting, moved to Phase F as F5).
 
 ### Skills used
 
-- `nodejs-backend-patterns`: ideas only (timeouts on the outside call, fixed log messages).
-- `senior-architect`: stack change in `DESIGN.md`.
+- `code-reviewer`: the findings.
 
 ### Exact actions
 
-- [x] Add `nodemailer`; rewrite `src/lib/email/send.ts`.
-- [x] Settings `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env.example`, `README.md`, `CLAUDE.md`; `DESIGN.md`.
-- [x] Unit tests; then a real send.
+- [x] One rule in `src/lib/validation/email.ts`, used by both forms and the server.
+- [x] Add F5 to `TASKS.md`.
+- [x] Tests and a browser check.
 
 ### Acceptance criteria
 
-- With both settings, mail is sent over an encrypted connection to Gmail.
-- Without them, development prints the message and production fails without printing it.
-- The app password is never logged.
+- `a&b@example.com` is accepted by form and server.
+- Characters that could redirect the email (`, ; < >`) are refused by both.
 
 ### Result report
 
-Tests 1 and 2 in docs/test.md pass: 122 unit and 30 end-to-end tests, lint, typecheck, build, no known
-vulnerabilities in runtime packages.
+Done: 135 unit and 30 end-to-end tests, lint, typecheck and build pass, and the field behaves as expected in the browser.
+Non-English letters before the `@` (such as `jöhn@`) are still refused by the browser's own email field.
 
-Test 3 passed: a real verification email sent through Gmail arrived, and its link verified the account (checked in the
-database; test account deleted). Gmail limits how much an account may send per day, which suits a personal app only.
-
-**Next:** Phase D review and pull request.
+**Next:** commit when asked, then the Phase D pull request.

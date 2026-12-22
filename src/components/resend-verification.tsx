@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { EMAIL_PATTERN } from "@/lib/validation/email";
 import { Banner } from "./banner";
 import { Button } from "./button";
 import { TextField } from "./text-field";
@@ -36,7 +37,7 @@ export function ResendVerification({ email }: { email?: string }) {
           label="Email"
           type="email"
           autoComplete="email"
-          pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+          pattern={EMAIL_PATTERN}
           maxLength={254}
           required
         />

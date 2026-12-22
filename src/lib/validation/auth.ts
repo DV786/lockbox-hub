@@ -1,6 +1,7 @@
 // Server-side checks for the auth routes. Byte values travel as base64.
 import { z } from "zod";
 import { MAX_KDF_PARAMS, MIN_KDF_PARAMS, SALT_BYTES } from "@/lib/crypto/config";
+import { EMAIL_PATTERN } from "./email";
 
 const bytes = (length: number) =>
   z
@@ -13,7 +14,12 @@ const bytes = (length: number) =>
 const setting = (key: keyof typeof MIN_KDF_PARAMS) =>
   z.number().int().min(MIN_KDF_PARAMS[key]).max(MAX_KDF_PARAMS[key]);
 
-const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .regex(new RegExp(`^(?:${EMAIL_PATTERN})$`));
 
 export const resendSchema = z.strictObject({ email });
 export const loginParamsSchema = z.strictObject({ email });
