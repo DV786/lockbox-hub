@@ -1,13 +1,7 @@
 import type { Page } from "@playwright/test";
-import { expect, test, type TestSession } from "./test-session";
+import { addLogin, expect, test } from "./test-session";
 
 // Real cryptography and the real list API; only the log in replies are faked.
-async function addLogin(session: TestSession, key: CryptoKey, login: Record<string, string>) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new TextEncoder().encode(JSON.stringify(login));
-  await session.addItem(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)), iv);
-}
-
 // Opens the vault again without a reload, which would lose the key.
 async function reopen(page: Page) {
   await page.getByRole("link", { name: "Lockbox Hub" }).click();

@@ -1,37 +1,40 @@
 # TODO: Current step
 
-## E7. Delete item
+## E8. Copy buttons
 
 ### Goal
 
-A login can be deleted from its details page after confirming.
+The login details can copy the username and the password, and the clipboard is cleared afterwards.
 
 ### Inputs
 
-- `TASKS.md` E7; `UI_DESIGN.md` 4.7 and 6.1; `DESIGN.md` 3 (items are hard-deleted).
-- Decisions: toast "Login deleted."; a damaged item can also be deleted, with "This item will be deleted. This cannot
-  be undone."
+- `TASKS.md` E8; `UI_DESIGN.md` 4.7, 5 and 7; `DESIGN.md` 4.4.
 
 ### Skills used
 
-- `senior-fullstack`: browser, API and database together.
-- `nodejs-backend-patterns`: ideas only (ownership in the delete, fixed error messages).
+- `nextjs-best-practices`: no new client boundary; the details are already a client component.
 
 ### Exact actions
 
-- [x] `UI_DESIGN.md`: the two texts.
-- [x] `DELETE /api/vault/items/[id]`, `DeleteLogin` button and dialog.
-- [x] Unit and end-to-end tests.
+- [x] `CopyButton` for username and password on the details.
+- [x] End-to-end tests.
 
 ### Acceptance criteria
 
-- "Delete this login?" with focus on Cancel; Cancel and Escape change nothing.
-- Deleting removes the row, returns to the list and shows the toast. A failure says so and keeps the login.
-- Another user's item cannot be deleted (404).
+- Toasts "Username copied." and "Password copied. It will be cleared from your clipboard in 30 seconds."
+- Each copy is cleared after 30 seconds (`UI_DESIGN.md` 7). The password is never put in a toast.
+- Copying the password does not need it to be shown.
+
+### Out of this step
+
+Logging "password copied" (G3).
 
 ### Result report
 
-All of docs/test.md passed: 178 unit tests, 55 end-to-end tests (three runs), lint, typecheck, build, dialog checked by
-screenshot, no test user left.
+All of docs/test.md passed: 178 unit tests, 58 end-to-end tests (three runs), lint, typecheck, build, both widths
+checked by screenshot, no test user left.
 
-**Next:** commit when asked, then E8 (copy buttons).
+Both copies are cleared after 30 seconds. Copying is not logged yet (G3). The end-to-end run time varies between 70
+and 110 seconds; the cause was not found.
+
+**Next:** commit when asked, then the Phase E review and pull request.

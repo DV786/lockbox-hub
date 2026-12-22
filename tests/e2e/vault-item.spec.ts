@@ -1,11 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test, type TestSession } from "./test-session";
-
-async function addLogin(session: TestSession, key: CryptoKey, login: Record<string, string>) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new TextEncoder().encode(JSON.stringify(login));
-  await session.addItem(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)), iv);
-}
+import { addLogin, expect, test } from "./test-session";
 
 const password = (page: Page) => page.getByTestId("password");
 const heading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });

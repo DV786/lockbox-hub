@@ -59,7 +59,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] E5. View item page
 - [x] E6. Edit item API and page
 - [x] E7. Delete item API with confirmation dialog
-- [ ] E8. Copy username and copy password buttons, with clipboard auto-clear
+- [x] E8. Copy username and copy password buttons, with clipboard auto-clear
 
 ## Phase F: Password reset
 

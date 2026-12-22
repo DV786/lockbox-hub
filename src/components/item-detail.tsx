@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { isWebAddress, type Login } from "@/lib/vault/login";
 import { buttonClass } from "./button";
+import { CopyButton } from "./copy-button";
 import { DeleteLogin } from "./delete-login";
 import { BackToVault, ItemLoader } from "./item-loader";
 
@@ -41,19 +42,35 @@ function Details({ id, login }: { id: string; login: Login }) {
       {username && (
         <div>
           <h2 className="text-sm font-medium text-text-muted">Username</h2>
-          <p className="break-all">{username}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="min-w-0 flex-1 break-all">{username}</p>
+            <div>
+              <CopyButton label="Copy username" value={username} message="Username copied." />
+            </div>
+          </div>
         </div>
       )}
       <div>
         <h2 className="text-sm font-medium text-text-muted">Password</h2>
         <div className="flex flex-wrap items-center gap-3">
-          <p data-testid="password" className="min-w-0 flex-1 font-mono break-all">
+          {/* The dots stay on one line: the buttons move below instead. */}
+          <p
+            data-testid="password"
+            className={`flex-1 font-mono ${shown ? "min-w-0 break-all" : "whitespace-nowrap"}`}
+          >
             {shown ? password : "••••••••••••"}
           </p>
-          {/* "password viewed" is logged from here in G3. */}
+          {/* "password viewed" and "password copied" are logged from here in G3. */}
           <button type="button" onClick={() => setShown(!shown)} className={buttonClass("secondary", false)}>
             {shown ? "Hide" : "Show"}
           </button>
+          <div>
+            <CopyButton
+              label="Copy password"
+              value={password}
+              message="Password copied. It will be cleared from your clipboard in 30 seconds."
+            />
+          </div>
         </div>
       </div>
       <Link href={`/vault/${id}/edit`} className={buttonClass("secondary")}>

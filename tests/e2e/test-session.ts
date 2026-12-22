@@ -60,4 +60,11 @@ export const test = base.extend<{ session: TestSession }>({
   },
 });
 
+// Encrypts a login with the vault key, as the app does, and saves it for the test user.
+export async function addLogin(session: TestSession, key: CryptoKey, login: Record<string, string>) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(login));
+  await session.addItem(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)), iv);
+}
+
 export { expect } from "@playwright/test";
