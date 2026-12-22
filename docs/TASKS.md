@@ -44,7 +44,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] D4. Login API: return salt and KDF params (same shape for unknown emails), check auth key, create session
 - [x] D5. Login page UI, generic error message
 - [x] D6. Logout API and button (clears vault key from memory)
-- [ ] D7. Session cookie settings and session timeout (1 hour or 1 day from user settings)
+- [x] D7. Session cookie settings and session timeout (1 hour or 1 day from user settings)
 - [ ] D8. Rate limit on login, sign up and resend verification
 - [ ] D9. Route protection: vault and settings pages need a valid session
 

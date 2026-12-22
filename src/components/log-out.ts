@@ -3,13 +3,20 @@ import "client-only";
 
 import { clearVaultKey } from "@/lib/crypto/key-store";
 
+let loggingOut = false;
+// So the session watcher does not report a deliberate logout as a timeout.
+export const isLoggingOut = () => loggingOut;
+
 // False when the server session may still be alive.
 export async function logOut() {
   // First, so the key is gone even if the request fails.
   clearVaultKey();
+  loggingOut = true;
   try {
-    return (await fetch("/api/auth/logout", { method: "POST" })).ok;
+    if ((await fetch("/api/auth/logout", { method: "POST" })).ok) return true;
   } catch {
-    return false;
+    // No network: reported below.
   }
+  loggingOut = false;
+  return false;
 }

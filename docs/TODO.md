@@ -1,42 +1,45 @@
 # TODO: Current step
 
-## D6. Logout
+## D7. Session cookie settings and timeout
 
 ### Goal
 
-A Log out button in the top bar ends the session on the server, clears the vault key from memory and opens `/login`.
+A session ends after the user's idle timeout (1 hour or 1 day). The browser then clears the vault key and shows the
+log in page with "You were logged out for your safety. Log in again."
 
 ### Inputs
 
-- `UI_DESIGN.md` 3.1; `DESIGN.md` 4.5.
+- `DESIGN.md` 4.5; `UI_DESIGN.md` 4.3 and 6.3. Cookie flags were set in D4.
+- Decision: clicks, typing and touches count as activity; the browser tells the server at most once a minute.
 
 ### Skills used
 
-- `nextjs-best-practices`: `(vault)` layout for the shared shell, route handler for logout.
-- `senior-fullstack`: button, API and key store have to agree.
+- `nextjs-best-practices`: route handler, `searchParams` for the banner.
+- `senior-architect`: the server decides when a session is over, so two open tabs cannot end each other early.
 - `code-reviewer`: security-sensitive step.
 
 ### Exact actions
 
-- [x] `POST /api/auth/logout`, deleting the session and the cookie.
-- [x] `clearVaultKey`, `AppShell` and `TopBar` (app name and Log out; the other items come with their steps).
-- [x] Unit and end-to-end tests; live check on the dev database.
+- [x] Session check and refresh; `GET` and `POST /api/auth/session`.
+- [x] `SessionWatcher` in the app shell; info banner on the login page.
+- [x] Unit, end-to-end and live database checks; record it in `DESIGN.md`.
 
 ### Acceptance criteria
 
-- The session row is deleted and the cookie removed.
-- The vault key is cleared even if the request fails.
-- If the request fails the user is told and can try again, not shown as logged out.
+- Activity moves the expiry to now plus the user's timeout, and the cookie with it. A check without activity does not.
+- An expired session cannot be revived.
+- On expiry the vault key is cleared and the banner shown. A deliberate logout does not show it.
 
 ### Not in this step
 
-Timeout (D7), route protection (D9), theme toggle (H2), Activity (G4), Settings (H1).
+Route protection (D9), choosing the timeout (H1).
 
 ### Result report
 
-All of docs/test.md passed: 100 unit and 22 end-to-end tests, lint, typecheck, and a real log in and log out on the dev
-database (test user deleted).
+All of docs/test.md passed: 106 unit and 25 end-to-end tests, lint, typecheck, and live checks on the dev database
+(test user deleted).
 
-`code-reviewer` self-check: no defect found. Open: `/vault` still opens after logout if typed in (D9).
+`code-reviewer` self-check: no defect found. Limits: a change of timeout applies from the next activity; expired session
+rows stay in the table; reading a page without clicking or typing does not count as activity.
 
-**Next:** commit when asked, then D7 (session cookie settings and timeout).
+**Next:** commit when asked, then D8 (rate limit).

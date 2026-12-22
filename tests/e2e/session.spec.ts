@@ -1,0 +1,44 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The API is faked and the browser clock is moved by hand.
+const BANNER = "You were logged out for your safety. Log in again.";
+
+async function fakeSession(page: Page, replies: { GET: () => number | null; POST: () => number | null }) {
+  const calls = { GET: 0, POST: 0 };
+  await page.route("**/api/auth/session", (route) => {
+    const method = route.request().method() as "GET" | "POST";
+    calls[method]++;
+    const expiresIn = replies[method]();
+    return route.fulfill(expiresIn === null ? { status: 401, json: {} } : { json: { expiresIn } });
+  });
+  await page.clock.install();
+  await page.goto("/vault");
+  await expect.poll(() => calls.POST).toBe(1);
+  return calls;
+}
+
+test("leaves with a notice when the server says the session ended", async ({ page }) => {
+  await fakeSession(page, { POST: () => 3600, GET: () => null });
+  await page.clock.fastForward("59:00");
+  await expect(page).toHaveURL(/\/vault$/);
+  await page.clock.fastForward("02:00");
+  await expect(page).toHaveURL(/\/login\?expired=1$/);
+  await expect(page.getByText(BANNER)).toBeVisible();
+});
+
+test("stays when another tab kept the session alive", async ({ page }) => {
+  const calls = await fakeSession(page, { POST: () => 3600, GET: () => 3600 });
+  await page.clock.fastForward("01:01:00");
+  await expect.poll(() => calls.GET).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/vault$/);
+});
+
+test("tells the server about activity at most once a minute", async ({ page }) => {
+  const calls = await fakeSession(page, { POST: () => 3600, GET: () => 3600 });
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  expect(calls.POST).toBe(1);
+  await page.clock.fastForward("01:01");
+  await page.keyboard.press("Tab");
+  await expect.poll(() => calls.POST).toBe(2);
+});

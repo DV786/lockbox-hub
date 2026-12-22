@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteSession, SESSION_COOKIE } from "@/lib/auth/session";
+import { deleteSession, SESSION_COOKIE, sessionCookie } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 
@@ -16,6 +16,6 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({});
-  response.cookies.set({ name: SESSION_COOKIE, value: "", path: "/", maxAge: 0, httpOnly: true, secure: true, sameSite: "strict" });
+  response.cookies.set(sessionCookie("", 0));
   return response;
 }

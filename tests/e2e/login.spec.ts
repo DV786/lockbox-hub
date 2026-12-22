@@ -103,3 +103,7 @@ test("an unverified account can ask for a new link", async ({ page }) => {
   await expect(page.getByText("If this email needs verification, we sent a new link.")).toBeVisible();
   expect(resends).toEqual([{ email: "person@example.com" }]);
 });
+
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { expiresIn: 3600 } }));
+});

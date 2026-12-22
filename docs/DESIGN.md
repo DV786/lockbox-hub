@@ -168,6 +168,10 @@ Log in is two requests. `POST /api/auth/login/params` `{ email }` returns `{ kdf
 the salt is derived from the email with `SESSION_SECRET`. `POST /api/auth/login` `{ email, authKey }` returns
 `{ wrappedVaultKey }` and sets the `session` cookie, or 401 `invalid_credentials`, or 403 `email_not_verified`.
 
+While the app is open, clicks, keys and touches send `POST /api/auth/session` (at most once a minute), which moves the
+expiry to now plus the user's timeout. `GET /api/auth/session` returns the seconds left without extending. At the
+deadline the browser asks, and on 401 it clears the vault key and opens `/login?expired=1`.
+
 ### 4.3 Login flow
 1. Browser asks for email and master password.
 2. Server returns the salt and KDF params for that email (same response shape for unknown emails, to avoid user enumeration).
