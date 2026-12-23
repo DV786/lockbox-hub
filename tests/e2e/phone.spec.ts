@@ -34,8 +34,12 @@ test("adds a login with a floating button that covers nothing", async ({ page, c
   await page.getByRole("link", { name: new RegExp(NAME) }).first().click();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy username" }).click();
+  const message = page.getByRole("status").filter({ hasText: "Username copied." }).locator("div");
+  // Here there is no floating button, so the message is at the bottom.
+  const low = (await message.boundingBox())!;
+  expect(low.y + low.height).toBe(640 - 16);
   await page.getByRole("link", { name: "Back to vault" }).click();
-  const toast = (await page.getByRole("status").filter({ hasText: "Username copied." }).locator("div").boundingBox())!;
+  const toast = (await message.boundingBox())!;
   expect(toast.y + toast.height).toBeLessThanOrEqual((await box(page, "Add login", "link")).y);
 
   await page.getByRole("link", { name: "Add login" }).click();

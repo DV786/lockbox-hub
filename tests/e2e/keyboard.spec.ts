@@ -57,4 +57,10 @@ test("saving keeps the focus on the button", async ({ page, context, session }) 
   await expect(page.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
   await expect(save).toBeDisabled();
   await expect(save).toBeFocused();
+
+  // A message that times out while the focus is in it gives the focus back too.
+  const close = page.getByRole("button", { name: "Close" });
+  await close.focus();
+  await expect(close).toHaveCount(0, { timeout: 10_000 });
+  await expect(save).toBeFocused();
 });

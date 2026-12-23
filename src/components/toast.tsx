@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
 // docs/UI_DESIGN.md 5 and 7. One message at a time, kept here so it survives a change of page.
@@ -26,6 +27,9 @@ export function Toaster() {
     () => nothing,
   );
   const { text } = toast;
+  // Only the list shows the floating add button. On a phone it stays in the page, hidden, behind a login.
+  const onList = usePathname() === "/vault";
+  const region = useRef<HTMLDivElement>(null);
   // Where the focus was before it moved into the message.
   const cameFrom = useRef<HTMLElement | null>(null);
 
@@ -36,19 +40,25 @@ export function Toaster() {
 
   useEffect(() => {
     if (!toast.text) return;
-    const timer = setTimeout(() => showToast(""), toast.duration);
+    const timer = setTimeout(() => {
+      // The message may time out while the focus is on its Close button.
+      const held = region.current?.contains(document.activeElement);
+      showToast("");
+      if (held) cameFrom.current?.focus();
+    }, toast.duration);
     return () => clearTimeout(timer);
   }, [toast]);
 
   return (
     // Always present, so a new message is announced.
     <div
+      ref={region}
       role="status"
       onFocus={(event) => {
         if (event.relatedTarget) cameFrom.current = event.relatedTarget as HTMLElement;
       }}
       // Above the floating add button when a phone shows it (16px + 56px + 16px).
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end max-sm:[body:has([data-fab])_&]:bottom-22"
+      className={`pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end ${onList ? "max-sm:[body:has([data-fab])_&]:bottom-22" : ""}`}
     >
       {text && (
         <div className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 py-1 pr-1 pl-4 sm:w-auto">
