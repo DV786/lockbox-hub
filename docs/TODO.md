@@ -1,35 +1,34 @@
 # TODO: Current step
 
-## I2. Tablet and desktop layout
+## I3. Keyboard-only walk through every page
 
 ### Goal
 
-List and detail side by side on desktop; one comfortable column on tablet.
+Every control works with the keyboard, and the focus is never lost.
 
 ### Inputs
 
-`UI_DESIGN.md` 2.4 and 4.6. Decision: tablet is a centred column, 600px at most.
+`UI_DESIGN.md` 7 and 8.
 
 ### Skills used
 
-None: layout classes on existing components.
+None.
 
 ### Exact actions
 
-- [x] Look at every signed-in page at 768, 1024 and 1280px.
-- [x] Desktop: the list scrolls on its own. Tablet: the column and taller rows.
-- [x] `wide.spec.ts`; `UI_DESIGN.md`.
+- [x] Walk every page with Tab, Enter, Space and Escape.
+- [x] Fix what the walk finds; `keyboard.spec.ts`; `UI_DESIGN.md`.
 
 ### Acceptance criteria
 
-- Choosing the last of many logins shows it without losing the place in the list.
+- Controls are reached in order with a visible ring, and no action drops the focus to the top of the page.
 
 ### Result report
 
-Desktop already had the two panes; choosing a login far down the list jumped the page to the top and lost the
-place in the list. The list now scrolls on its own. Tablet is a centred 600px column with 64px rows. No sideways
-scrolling at 768, 1024 or 1280px. Activity and Settings were left as they are.
+Tab order and the focus ring were right on every page. Focus was dropped to the top of the page after page changes,
+saving, changing the theme and closing a message; all fixed. A first full run had 14 failures: the new focus code
+crashed under Playwright's faked clock, which is now handled.
 
-271 unit tests, lint, typecheck and 90 end-to-end tests pass. The vault was looked at at 1280px and 900px.
+271 unit tests, lint, typecheck and 92 end-to-end tests pass. Not tried with a real screen reader (that is I4).
 
-**Next:** commit when asked, then I3, the keyboard walk.
+**Next:** commit when asked, then I4.

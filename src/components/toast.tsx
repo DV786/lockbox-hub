@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 // docs/UI_DESIGN.md 5 and 7. One message at a time, kept here so it survives a change of page.
 // A new object for every call, so showing the same text again restarts its time.
@@ -26,6 +26,13 @@ export function Toaster() {
     () => nothing,
   );
   const { text } = toast;
+  // Where the focus was before it moved into the message.
+  const cameFrom = useRef<HTMLElement | null>(null);
+
+  function close() {
+    showToast("");
+    cameFrom.current?.focus();
+  }
 
   useEffect(() => {
     if (!toast.text) return;
@@ -37,6 +44,9 @@ export function Toaster() {
     // Always present, so a new message is announced.
     <div
       role="status"
+      onFocus={(event) => {
+        if (event.relatedTarget) cameFrom.current = event.relatedTarget as HTMLElement;
+      }}
       // Above the floating add button when a phone shows it (16px + 56px + 16px).
       className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end max-sm:[body:has([data-fab])_&]:bottom-22"
     >
@@ -46,7 +56,7 @@ export function Toaster() {
           <button
             type="button"
             aria-label="Close"
-            onClick={() => showToast("")}
+            onClick={close}
             className="flex size-11 cursor-pointer items-center justify-center rounded-lg"
           >
             <span aria-hidden="true">✕</span>

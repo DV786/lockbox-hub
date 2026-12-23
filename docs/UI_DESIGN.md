@@ -328,6 +328,7 @@ Build these once and reuse them. Names are for code and must match the component
 - **Clipboard:** after copy, the app clears the clipboard after 30 seconds if it still holds the copied value. Show the toast text from 4.7.
 - **Destructive actions:** always use a confirm dialog (the reset page confirms with its checkbox instead, 4.5). Reset and delete use the danger color.
 - **Keyboard shortcuts:** none in v1. Do not add them without a design review.
+- **Focus:** when a page change removes the focused control, focus moves to the new page's heading. A button that is busy or has nothing to do stays focusable. Closing a message returns focus to where it was.
 - **Animations:** short fades only (150 to 200ms). Respect `prefers-reduced-motion` and remove motion when it is set.
 
 ## 8. Accessibility checklist for every screen

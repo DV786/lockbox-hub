@@ -86,7 +86,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 - [x] I1. Phone layout for all pages
 - [x] I2. Tablet and desktop layout (list and detail side by side)
-- [ ] I3. Keyboard-only walk through every page
+- [x] I3. Keyboard-only walk through every page
 - [ ] I4. Focus styles, labels, and screen reader error announcements
 - [ ] I5. Run an accessibility check tool and fix critical issues
 

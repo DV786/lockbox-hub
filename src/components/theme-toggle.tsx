@@ -20,6 +20,7 @@ export function ThemeToggle() {
   const next = shown === "dark" ? "light" : "dark";
 
   async function toggle() {
+    if (saving) return;
     const before = saved;
     setSaved(next);
     setPreview(null);
@@ -45,8 +46,10 @@ export function ThemeToggle() {
       type="button"
       aria-label={`Switch to ${next} theme`}
       onClick={toggle}
-      disabled={!ready || saving}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-input disabled:cursor-default"
+      disabled={!ready}
+      // Not disabled while saving, which would drop the keyboard focus.
+      aria-disabled={saving || undefined}
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-input disabled:cursor-default aria-disabled:cursor-default"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
         {shown === "dark" ? (
