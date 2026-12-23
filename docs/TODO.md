@@ -1,14 +1,15 @@
 # TODO: Current step
 
-## I5. Run an accessibility check tool and fix critical issues
+## J1. End-to-end test: sign up, verify, log in, add login, copy, log out
 
 ### Goal
 
-An automated checker finds no critical or serious problem on any screen, in both themes.
+One test walks the whole path against the real server and database, with nothing faked.
 
 ### Inputs
 
-`UI_DESIGN.md` 4 and 8. Decision: add `@axe-core/playwright` (dev dependency, MPL-2.0).
+`TASKS.md` J1, `UI_DESIGN.md` 4.1 to 4.9. The test server sends no email, so the test adds its own verification
+token and opens that link.
 
 ### Skills used
 
@@ -16,20 +17,20 @@ None.
 
 ### Exact actions
 
-- [x] Add `tests/e2e/a11y.spec.ts`: every screen, WCAG 2.2 AA and best-practice rules.
-- [x] Fix critical and serious findings; record the rest.
+- [x] Add `tests/e2e/full-flow.spec.ts`.
+- [x] Watch it in a visible browser.
 
 ### Acceptance criteria
 
-- No axe violations of critical or serious impact.
+- The path passes with real API routes, and the user it creates is deleted afterwards.
 
 ### Result report
 
-axe-core 4.14 found no violations of any impact on any screen it scanned, so no app code changed. Signed-out pages
-were checked in the dark theme; signed-in screens, dialogs, the toast and the phone menu in both. Loading screens
-were not scanned.
+The test passes: sign up, verify, log in, save a login, copy its password and log out against the real routes and
+database. It was watched in a visible Edge window, as Playwright's own visible Chromium is blocked by a Windows
+policy on this machine. No app code changed.
 
-271 unit tests, lint, typecheck and 99 end-to-end tests pass. An automated check finds only part of what matters:
-it does not replace a try with a real screen reader, which has not been done.
+271 unit tests, lint, typecheck and 100 end-to-end tests pass. In visible Edge, two layout tests differ by the width
+of the scrollbar and pass with it hidden. Not covered: a real email being sent and its link opened.
 
-**Next:** commit when asked, then the Phase I review.
+**Next:** commit when asked, then J2.
