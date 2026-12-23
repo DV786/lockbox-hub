@@ -22,9 +22,9 @@ A log in that overlaps a password reset gets no session.
 ### Result report
 
 189 unit tests, lint and typecheck pass; the five reset end-to-end tests pass with one worker. The full end-to-end
-suite was not run, because the machine has been crashing under load.
+suite passed afterwards with one worker (72 tests).
 
 Not fixed: if the connection drops just after a reset, the page shows a general error and a retry says the link is no
 longer valid, although the new password works.
 
-**Next:** commit when asked, then the Phase F pull request into `develop`.
+**Next:** merge pull request 9 into `develop`.
