@@ -13,6 +13,10 @@ export type TestSession = {
   logIn: (context: BrowserContext) => Promise<void>;
   expire: () => Promise<void>;
   revive: () => Promise<void>;
+  addSession: (minutes: number) => Promise<void>;
+  // Minutes left on each of the user's sessions, fewest first.
+  sessionMinutes: () => Promise<number[]>;
+  timeout: () => Promise<string>;
   // The vault needs its key in memory, so this goes through the log in page. Returns the key, to make items.
   openVault: (page: Page) => Promise<CryptoKey>;
   addItem: (encryptedPayload: Uint8Array, iv: Uint8Array) => Promise<void>;
@@ -115,6 +119,14 @@ export const test = base.extend<{ session: TestSession }>({
             values (${user.id}, decode(${hex(encryptedPayload)}, 'hex'), decode(${hex(iv)}, 'hex'))`;
         },
         exists: async () => (await sql`select 1 from sessions where token_hash = ${tokenHash}`).length > 0,
+        addSession: async (minutes) => {
+          await sql`insert into sessions (user_id, token_hash, expires_at)
+            values (${user.id}, ${randomUUID()}, now() + make_interval(mins => ${minutes}))`;
+        },
+        sessionMinutes: async () =>
+          (await sql`select extract(epoch from expires_at - now()) / 60 as minutes from sessions
+            where user_id = ${user.id} order by expires_at`).map((row) => Number(row.minutes)),
+        timeout: async () => (await sql`select session_timeout from users where id = ${user.id}`)[0].session_timeout,
         revive: async () => {
           await sql`update sessions set expires_at = now() + interval '1 hour' where token_hash = ${tokenHash}`;
         },

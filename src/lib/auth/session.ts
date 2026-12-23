@@ -76,6 +76,15 @@ export async function refreshSession(token: string) {
   return updated.length ? sessionCookie(token, maxAge) : null;
 }
 
+// Saves the new timeout and cuts every session of the user to it at once. Never makes one longer.
+export async function changeTimeout(userId: string, timeout: keyof typeof TIMEOUT_SECONDS) {
+  const end = new Date(Date.now() + TIMEOUT_SECONDS[timeout] * 1000);
+  await db.transaction(async (tx) => {
+    await tx.update(users).set({ sessionTimeout: timeout }).where(eq(users.id, userId));
+    await tx.update(sessions).set({ expiresAt: end }).where(and(eq(sessions.userId, userId), gt(sessions.expiresAt, end)));
+  });
+}
+
 export async function deleteSession(token: string) {
   await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
 }

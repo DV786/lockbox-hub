@@ -8,12 +8,18 @@ import { buttonClass } from "./button";
 import { askToLeave, guardedClick } from "./leave-guard";
 import { logOut } from "./log-out";
 
-// Theme toggle and Settings join with their own steps, and the phone menu with I1 (docs/UI_DESIGN.md 3.1).
+// The theme toggle joins with H2 (docs/UI_DESIGN.md 3.1).
+const LINKS = [
+  { href: "/activity", label: "Activity" },
+  { href: "/settings", label: "Settings" },
+];
+
 export function TopBar() {
   const router = useRouter();
   const pathname = usePathname();
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState(false);
 
   async function click() {
     setFailed(false);
@@ -25,8 +31,8 @@ export function TopBar() {
   }
 
   return (
-    <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between px-4">
+    <header className="border-b border-border bg-surface" onKeyDown={(event) => event.key === "Escape" && setOpen(false)}>
+      <div className="relative mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between px-4">
         <Link
           href="/vault"
           onClick={guardedClick(router, "/vault")}
@@ -34,16 +40,35 @@ export function TopBar() {
         >
           Lockbox Hub
         </Link>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/activity"
-            onClick={guardedClick(router, "/activity")}
-            aria-current={pathname === "/activity" ? "page" : undefined}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-medium text-link underline"
-          >
-            Activity
-          </Link>
-          <button type="button" onClick={() => askToLeave(click) || click()} disabled={loading} className={buttonClass("secondary", false)}>
+        {/* Phones get a menu button. From 640px the same items sit in the bar. */}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="top-menu"
+          onClick={() => setOpen(!open)}
+          className={`${buttonClass("secondary", false)} sm:hidden`}
+        >
+          Menu
+        </button>
+        <div
+          id="top-menu"
+          className={`${open ? "flex" : "hidden"} absolute top-full right-4 z-10 flex-col gap-2 rounded-lg border border-border bg-surface p-3 sm:static sm:flex sm:flex-row sm:items-center sm:gap-3 sm:border-0 sm:p-0`}
+        >
+          {LINKS.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={(event) => {
+                setOpen(false);
+                guardedClick(router, href)(event);
+              }}
+              aria-current={pathname === href ? "page" : undefined}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-medium text-link underline"
+            >
+              {label}
+            </Link>
+          ))}
+          <button type="button" onClick={() => { setOpen(false); if (!askToLeave(click)) void click(); }} disabled={loading} className={buttonClass("secondary", false)}>
             Log out
           </button>
         </div>

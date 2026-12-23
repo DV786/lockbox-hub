@@ -79,7 +79,7 @@ Max content width on desktop: 1200px, centered.
 
 - Left: app name "Lockbox Hub" (links to the vault).
 - Right: theme toggle (icon button), Activity link, Settings link, Log out button.
-- On phone: the top bar shows the app name, theme toggle, and a menu button that opens Activity, Settings, and Log out.
+- On phone: the top bar shows the app name, theme toggle, and a menu button (label "Menu") that opens Activity, Settings, and Log out.
 - Height: 56px. Background: `--surface`. Bottom border: `--border`.
 - Log out: ends the session, clears the vault key from memory, and goes to the log in page. If it fails, a banner under the bar says "Something went wrong. Check your connection and try again." and the user stays.
 - Theme toggle: changes the theme right away and saves the choice for the account (same value as Settings, see 4.10).
@@ -250,6 +250,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 
 - **Purpose:** session length and theme.
 - **Parts:**
+  - Heading "Settings"
   - Section "Session": radio group with two options "1 hour" and "1 day". Help text: "You will be logged out after this much time without activity."
   - Section "Appearance": radio group "Dark" and "Light". Dark is the default.
   - Button "Save settings". Save is disabled until something changes.
