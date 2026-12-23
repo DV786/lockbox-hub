@@ -93,7 +93,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 ## Phase J: Testing
 
 - [x] J1. End-to-end test: sign up, verify, log in, add login, copy, log out
-- [ ] J2. End-to-end test: wrong password shows generic error
+- [x] J2. End-to-end test: wrong password shows generic error
 - [ ] J3. End-to-end test: reset wipes vault
 - [ ] J4. End-to-end test: session timeout logs the user out
 - [ ] J5. Confirm no plain-text passwords in database rows or server logs

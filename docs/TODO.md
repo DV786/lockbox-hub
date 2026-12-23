@@ -1,15 +1,14 @@
 # TODO: Current step
 
-## J1. End-to-end test: sign up, verify, log in, add login, copy, log out
+## J2. End-to-end test: wrong password shows generic error
 
 ### Goal
 
-One test walks the whole path against the real server and database, with nothing faked.
+A wrong password, and an email with no account, show the same message and get the same reply, with nothing faked.
 
 ### Inputs
 
-`TASKS.md` J1, `UI_DESIGN.md` 4.1 to 4.9. The test server sends no email, so the test adds its own verification
-token and opens that link.
+`TASKS.md` J2, `UI_DESIGN.md` 4.3, `DESIGN.md` 4.
 
 ### Skills used
 
@@ -17,20 +16,19 @@ None.
 
 ### Exact actions
 
-- [x] Add `tests/e2e/full-flow.spec.ts`.
+- [x] Add the test to `tests/e2e/full-flow.spec.ts`, sharing the sign up steps.
 - [x] Watch it in a visible browser.
 
 ### Acceptance criteria
 
-- The path passes with real API routes, and the user it creates is deleted afterwards.
+- "Email or master password is incorrect." and a 401 for both; no cookie, no session.
 
 ### Result report
 
-The test passes: sign up, verify, log in, save a login, copy its password and log out against the real routes and
-database. It was watched in a visible Edge window, as Playwright's own visible Chromium is blocked by a Windows
-policy on this machine. No app code changed.
+The test passes: a wrong password, on an unverified and then a verified account, and an unknown email all show the
+generic message and get the same 401, with no cookie or session. No app code changed.
 
-271 unit tests, lint, typecheck and 100 end-to-end tests pass. In visible Edge, two layout tests differ by the width
-of the scrollbar and pass with it hidden. Not covered: a real email being sent and its link opened.
+271 unit tests, lint, typecheck and 101 end-to-end tests pass. The full run was in visible Edge with the scrollbar
+hidden, not in the hidden Chromium that `npm run test:e2e` uses.
 
-**Next:** commit when asked, then J2.
+**Next:** commit when asked, then J3.
