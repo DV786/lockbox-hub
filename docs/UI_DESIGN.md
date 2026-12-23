@@ -199,7 +199,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Password row: label "Password", masked value "••••••••••••", button "Show" (toggles to "Hide"), button "Copy password"
   - Buttons: "Edit" (secondary), "Delete" (danger, text style)
 - **Behavior:**
-  - Password is hidden on load. Showing it is logged to the audit log.
+  - Password is hidden on load. Showing it is logged to the audit log, also when the edit form (4.8) shows it.
   - Copy: shows a toast "Password copied. It will be cleared from your clipboard in 30 seconds." Copying is logged.
   - Copy username: toast "Username copied."
   - Delete: opens the Confirm dialog (see 5.6).

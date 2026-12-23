@@ -24,6 +24,8 @@ export type TestSession = {
   addResetToken: (options?: { minutes?: number; used?: boolean }) => Promise<string>;
   killResetTokens: () => Promise<void>;
   itemCount: () => Promise<number>;
+  // Audit events as "type item-id", oldest first.
+  events: () => Promise<string[]>;
   sessionCount: () => Promise<number>;
   // Changes the password hash in a transaction left open, as a reset in progress would. Returns its commit.
   holdPasswordChange: () => Promise<() => Promise<void>>;
@@ -66,6 +68,10 @@ export const test = base.extend<{ session: TestSession }>({
             await pool.end();
           };
         },
+        events: async () =>
+          (await sql`select event_type, item_id from audit_logs where user_id = ${user.id} order by created_at`).map(
+            (row) => `${row.event_type} ${row.item_id}`,
+          ),
         itemCount: async () => (await sql`select 1 from vault_items where user_id = ${user.id}`).length,
         addResetToken: async ({ minutes = 30, used = false } = {}) => {
           const link = randomBytes(32).toString("base64url");

@@ -1,35 +1,35 @@
 # TODO: Current step
 
-## G2. Write login success and failure events
+## G3. Write password viewed and password copied events
 
 ### Goal
 
-Every log in that is checked leaves an audit event.
+Showing or copying a saved password leaves an audit event.
 
 ### Inputs
 
-`DESIGN.md` 4.3; `logEvent` from G1.
+`DESIGN.md` 4.4, `UI_DESIGN.md` 4.7 and 4.8; `logEvent` from G1.
 
 ### Skills used
 
-None: a change to one route, following the reset route's `after` pattern.
+- `senior-fullstack` was not needed: one route and three buttons, following the vault routes.
 
 ### Exact actions
 
-- [x] `authenticate` also returns the user id, for failed tries.
-- [x] The log in route records success and failure after the reply.
-- [x] Unit tests and `DESIGN.md`.
+- [x] `POST /api/audit` for the two password events, own items only.
+- [x] Item page: Show and Copy password report it. Edit form: showing the password reports a view (user's choice).
+- [x] Unit and end-to-end tests; `DESIGN.md`, `UI_DESIGN.md`.
 
 ### Acceptance criteria
 
-- Right password: `login_success`. Wrong password or unverified email: `login_failure` with the user.
-- Unknown email: `login_failure` with no user; same reply as a wrong password.
-- Blocked by the rate limit, or bad input: no event (user's choice for the limit).
+- Show and Copy password each save one event with the item id. Hide and Copy username save none.
+- Log in events, another user's item and a request without a session are refused.
+- A failed report does not stop the password being shown or copied.
 
 ### Result report
 
-192 unit tests, lint and typecheck pass. On port 5000, eleven tries with a test user gave the expected nine events
-(one with no user), none for bad input or the blocked try; the test rows were deleted. The end-to-end suite was not
-run: it fakes the log in API and no screen changed.
+199 unit tests, lint and typecheck pass. The item and copy end-to-end tests (16) pass against port 5000 and check the
+events in the database. Three copy tests first failed because the dev server took more than 5 seconds to load the
+vault; all six copy tests passed with a longer wait. The full suite (production build) was not run.
 
-**Next:** G3, record password viewed and copied.
+**Next:** G4, the Activity page.

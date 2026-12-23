@@ -8,8 +8,9 @@ import { TextField, type TextFieldProps } from "./text-field";
 export function PasswordField({
   onGenerate,
   generating,
+  onShow,
   ...props
-}: Omit<TextFieldProps, "type" | "trailing"> & { onGenerate?: () => void; generating?: boolean }) {
+}: Omit<TextFieldProps, "type" | "trailing"> & { onGenerate?: () => void; generating?: boolean; onShow?: () => void }) {
   const [shown, setShown] = useState(false);
 
   return (
@@ -27,7 +28,10 @@ export function PasswordField({
           // The name stays the same and aria-pressed carries the state.
           aria-label={`Show ${props.label.toLowerCase()}`}
           aria-pressed={shown}
-          onClick={() => setShown(!shown)}
+          onClick={() => {
+            if (!shown) onShow?.();
+            setShown(!shown);
+          }}
           className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-input"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">

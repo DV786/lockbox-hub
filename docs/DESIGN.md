@@ -187,7 +187,10 @@ deadline the browser asks, and on 401 it clears the vault key and opens `/login?
 - Save: browser encrypts the item JSON with the vault key and a new IV, then sends encrypted_payload and iv.
 - Read: browser gets encrypted items, decrypts in memory, and shows them.
 - Copy: browser copies the value to the clipboard, clears it after 30 seconds, and logs `password_copied` through the API. Copying a username is not logged.
-- View password: browser logs `password_viewed` through the API.
+- View password: browser logs `password_viewed` through the API, on the item page and when the edit form shows the
+  password.
+- `POST /api/audit` takes `{ eventType, itemId }`, only the two password events, and only for the session user's own
+  item (200, 400, 401 or 404). The browser does not wait for it.
 
 `GET /api/vault/items` replies `{ items: [{ id, encryptedPayload, iv, version }] }`, oldest first, with bytes as base64,
 or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listing does not extend the session.
