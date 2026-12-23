@@ -94,3 +94,26 @@ test("an unverified account can log in after its reset", async ({ page, session 
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { name: "No logins yet" })).toBeVisible(SLOW);
 });
+
+test("a log in that overlaps a password change gets no session", async ({ page, session }) => {
+  const bytes = (length: number) => Buffer.alloc(length, 1).toString("base64");
+  const post = (path: string, data: object) =>
+    page.request.post(path, { headers: { "x-forwarded-for": randomUUID() }, data });
+  const reset = await post("/api/auth/reset/confirm", {
+    token: await session.addResetToken(),
+    kdfSalt: bytes(16),
+    kdfParams: { memoryKiB: 65536, iterations: 3, parallelism: 1 },
+    authKey: bytes(32),
+    wrappedVaultKey: bytes(60),
+  });
+  expect(reset.status()).toBe(200);
+
+  // The log in reads the old hash, then has to create its session after the change.
+  const commit = await session.holdPasswordChange();
+  const login = post("/api/auth/login", { email: session.email, authKey: bytes(32) });
+  await new Promise((resolve) => setTimeout(resolve, 6000));
+  await commit();
+
+  expect((await login).status()).toBe(401);
+  expect(await session.sessionCount()).toBe(0);
+});

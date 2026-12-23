@@ -25,7 +25,8 @@ export async function POST(request: Request) {
     // Checked after the key, so only someone who knows the password learns this.
     if (!user.emailVerifiedAt) return fail("email_not_verified", 403);
 
-    const cookie = await createSession(user.id, user.sessionTimeout, request.headers);
+    const cookie = await createSession(user, request.headers);
+    if (!cookie) return fail("invalid_credentials", 401);
     const response = NextResponse.json({ wrappedVaultKey: user.wrappedVaultKey.toString("base64") });
     response.cookies.set(cookie);
     return response;

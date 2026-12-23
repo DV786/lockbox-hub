@@ -1,7 +1,7 @@
 // A real user and session in the database from .env.local, because pages check sessions on the server.
 // Each test gets its own and deletes it afterwards.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { neon } from "@neondatabase/serverless";
+import { neon, Pool } from "@neondatabase/serverless";
 import { loadEnvConfig } from "@next/env";
 import { expect, test as base, type BrowserContext, type Page } from "@playwright/test";
 import { fakeLogin, logIn } from "./fake-login";
@@ -24,6 +24,9 @@ export type TestSession = {
   addResetToken: (options?: { minutes?: number; used?: boolean }) => Promise<string>;
   killResetTokens: () => Promise<void>;
   itemCount: () => Promise<number>;
+  sessionCount: () => Promise<number>;
+  // Changes the password hash in a transaction left open, as a reset in progress would. Returns its commit.
+  holdPasswordChange: () => Promise<() => Promise<void>>;
   verifiedAt: () => Promise<number | null>;
 };
 
@@ -50,6 +53,18 @@ export const test = base.extend<{ session: TestSession }>({
         verifiedAt: async () => {
           const [row] = await sql`select email_verified_at from users where id = ${user.id}`;
           return row.email_verified_at && new Date(row.email_verified_at).getTime();
+        },
+        sessionCount: async () => (await sql`select 1 from sessions where user_id = ${user.id}`).length,
+        holdPasswordChange: async () => {
+          const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+          const client = await pool.connect();
+          await client.query("begin");
+          await client.query("update users set auth_hash = 'changed' where id = $1", [user.id]);
+          return async () => {
+            await client.query("commit");
+            client.release();
+            await pool.end();
+          };
         },
         itemCount: async () => (await sql`select 1 from vault_items where user_id = ${user.id}`).length,
         addResetToken: async ({ minutes = 30, used = false } = {}) => {
