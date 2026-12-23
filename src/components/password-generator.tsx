@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   DEFAULT_OPTIONS,
   generatePassword,
@@ -33,6 +33,7 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
   // The type the user tried to switch off last.
   const [kept, setKept] = useState<CharacterType | null>(null);
   const { options, password } = state;
+  const keptId = useId();
 
   const apply = (next: GeneratorOptions) => setState({ options: next, password: generatePassword(next) });
 
@@ -107,9 +108,14 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
         <legend className="sr-only">Character types</legend>
         {TYPES.map(([type, label]) => (
           <div key={type}>
-            <Checkbox label={label} checked={options[type]} onChange={(event) => toggle(type, event.target.checked)} />
+            <Checkbox
+              label={label}
+              checked={options[type]}
+              aria-describedby={kept === type ? keptId : undefined}
+              onChange={(event) => toggle(type, event.target.checked)}
+            />
             {kept === type && (
-              <p role="alert" className="text-sm text-danger">
+              <p id={keptId} role="alert" className="text-sm text-danger">
                 {NO_TYPE_MESSAGE}
               </p>
             )}

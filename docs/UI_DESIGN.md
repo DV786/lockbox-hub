@@ -280,6 +280,11 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Link "Go to home page" (goes to `/`)
 - **Layout:** centered on `--bg`, no top bar.
 
+### 4.13 Error screens
+
+- **Purpose:** shown when a page or a login cannot load.
+- **Parts:** the danger banner and "Retry". A heading "Something went wrong" that only screen readers get, so the page still has its `h1`.
+
 ## 5. Components
 
 Build these once and reuse them. Names are for code and must match the component names in the project.

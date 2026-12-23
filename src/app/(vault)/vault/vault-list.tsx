@@ -88,7 +88,11 @@ export function VaultList() {
 
   if (items.length === 0) {
     return (
-      <EmptyState heading="No logins yet" text="Add your first login to get started.">
+      <EmptyState
+        heading="No logins yet"
+        text="Add your first login to get started."
+        as={pathname === "/vault" ? "h2" : "p"}
+      >
         {addLogin}
       </EmptyState>
     );

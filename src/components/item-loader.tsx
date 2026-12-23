@@ -76,6 +76,7 @@ export function ItemLoader({
     return (
       <div className="flex flex-col gap-4">
         <BackToVault />
+        <h1 className="sr-only">Something went wrong</h1>
         <Banner variant="danger">Something went wrong. Check your connection and try again.</Banner>
         <Button
           onClick={() => {
