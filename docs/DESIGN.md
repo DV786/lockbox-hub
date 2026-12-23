@@ -261,6 +261,7 @@ Settings page -> session timeout (1 hour or 1 day) -> theme (dark or light) -> S
 
 ### 5.8 Activity
 Activity page -> list of login success, login failure, password viewed, and password copied events with time and device.
+It is a Server Component that reads the latest 100 of the session user's events; older ones stay stored.
 
 ## 6. Layout and accessibility
 

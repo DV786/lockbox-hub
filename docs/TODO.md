@@ -1,35 +1,36 @@
 # TODO: Current step
 
-## G3. Write password viewed and password copied events
+## G4. Activity page
 
 ### Goal
 
-Showing or copying a saved password leaves an audit event.
+A signed-in user can see their own security events.
 
 ### Inputs
 
-`DESIGN.md` 4.4, `UI_DESIGN.md` 4.7 and 4.8; `logEvent` from G1.
+`UI_DESIGN.md` 3.1 and 4.11; `audit_logs`.
 
 ### Skills used
 
-- `senior-fullstack` was not needed: one route and three buttons, following the vault routes.
+- `nextjs-best-practices`: Server Component for the page, with its own `loading.tsx` and `error.tsx`.
 
 ### Exact actions
 
-- [x] `POST /api/audit` for the two password events, own items only.
-- [x] Item page: Show and Copy password report it. Edit form: showing the password reports a view (user's choice).
-- [x] Unit and end-to-end tests; `DESIGN.md`, `UI_DESIGN.md`.
+- [x] `/activity`: latest 100 events (user's choice), table from 640px and cards on a phone.
+- [x] Activity link in the top bar.
+- [x] Unit and end-to-end tests; `DESIGN.md`.
 
 ### Acceptance criteria
 
-- Show and Copy password each save one event with the item id. Hide and Copy username save none.
-- Log in events, another user's item and a request without a session are refused.
-- A failed report does not stop the password being shown or copied.
+- Only the user's own events, newest first, with the event, local time, browser and IP.
+- Empty, loading and error states; no overflow at 320px.
+- Opening the page does not lock the vault.
 
 ### Result report
 
-199 unit tests, lint and typecheck pass. The item and copy end-to-end tests (16) pass against port 5000 and check the
-events in the database. Three copy tests first failed because the dev server took more than 5 seconds to load the
-vault; all six copy tests passed with a longer wait. The full suite (production build) was not run.
+207 unit tests, lint and typecheck pass; the four `activity` end-to-end tests pass against port 5000, and the page
+was looked at at 1280px and 320px. The loading and error states were not exercised. The full suite was not run.
 
-**Next:** G4, the Activity page.
+On a phone the Activity link sits in the top bar; the menu in `UI_DESIGN.md` 3.1 comes with I1.
+
+**Next:** commit when asked, then review Phase G and run the full suite before its pull request.
