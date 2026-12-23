@@ -13,6 +13,11 @@ export type TestSession = {
   logIn: (context: BrowserContext) => Promise<void>;
   expire: () => Promise<void>;
   revive: () => Promise<void>;
+  addSession: (minutes: number) => Promise<void>;
+  // Minutes left on each of the user's sessions, fewest first.
+  sessionMinutes: () => Promise<number[]>;
+  timeout: () => Promise<string>;
+  theme: () => Promise<string>;
   // The vault needs its key in memory, so this goes through the log in page. Returns the key, to make items.
   openVault: (page: Page) => Promise<CryptoKey>;
   addItem: (encryptedPayload: Uint8Array, iv: Uint8Array) => Promise<void>;
@@ -35,6 +40,8 @@ export type TestSession = {
   // Changes the password hash in a transaction left open, as a reset in progress would. Returns its commit.
   holdPasswordChange: () => Promise<() => Promise<void>>;
   verifiedAt: () => Promise<number | null>;
+  // Saves a 1 hour timeout in a transaction left open, as a settings save in progress would. Returns its commit.
+  holdTimeoutChange: () => Promise<() => Promise<void>>;
 };
 
 export const test = base.extend<{ session: TestSession }>({
@@ -52,6 +59,18 @@ export const test = base.extend<{ session: TestSession }>({
         { name: "session", value: token, domain: "localhost", path: "/", httpOnly: true, secure: true, sameSite: "Strict" },
       ]);
 
+    const holdOpen = async (...statements: string[]) => {
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+      const client = await pool.connect();
+      await client.query("begin");
+      for (const statement of statements) await client.query(statement, [user.id]);
+      return async () => {
+        await client.query("commit");
+        client.release();
+        await pool.end();
+      };
+    };
+
     try {
       await sql`insert into sessions (user_id, token_hash, expires_at) values (${user.id}, ${tokenHash}, now() + interval '1 hour')`;
       await provide({
@@ -62,17 +81,12 @@ export const test = base.extend<{ session: TestSession }>({
           return row.email_verified_at && new Date(row.email_verified_at).getTime();
         },
         sessionCount: async () => (await sql`select 1 from sessions where user_id = ${user.id}`).length,
-        holdPasswordChange: async () => {
-          const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-          const client = await pool.connect();
-          await client.query("begin");
-          await client.query("update users set auth_hash = 'changed' where id = $1", [user.id]);
-          return async () => {
-            await client.query("commit");
-            client.release();
-            await pool.end();
-          };
-        },
+        holdPasswordChange: () => holdOpen("update users set auth_hash = 'changed' where id = $1"),
+        holdTimeoutChange: () =>
+          holdOpen(
+            "update users set session_timeout = '1h' where id = $1",
+            "update sessions set expires_at = now() + interval '59 minutes' where user_id = $1",
+          ),
         events: async () =>
           (await sql`select event_type, item_id from audit_logs where user_id = ${user.id} order by created_at`).map(
             (row) => `${row.event_type} ${row.item_id}`,
@@ -115,6 +129,15 @@ export const test = base.extend<{ session: TestSession }>({
             values (${user.id}, decode(${hex(encryptedPayload)}, 'hex'), decode(${hex(iv)}, 'hex'))`;
         },
         exists: async () => (await sql`select 1 from sessions where token_hash = ${tokenHash}`).length > 0,
+        addSession: async (minutes) => {
+          await sql`insert into sessions (user_id, token_hash, expires_at)
+            values (${user.id}, ${randomUUID()}, now() + make_interval(mins => ${minutes}))`;
+        },
+        sessionMinutes: async () =>
+          (await sql`select extract(epoch from expires_at - now()) / 60 as minutes from sessions
+            where user_id = ${user.id} order by expires_at`).map((row) => Number(row.minutes)),
+        timeout: async () => (await sql`select session_timeout from users where id = ${user.id}`)[0].session_timeout,
+        theme: async () => (await sql`select theme from users where id = ${user.id}`)[0].theme,
         revive: async () => {
           await sql`update sessions set expires_at = now() + interval '1 hour' where token_hash = ${tokenHash}`;
         },

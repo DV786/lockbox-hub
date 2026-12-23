@@ -49,7 +49,7 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
+    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
       <div>
         <p className="rounded-lg border border-border-input bg-surface-2 p-3 font-mono break-all">
           <span className="sr-only">Generated password </span>

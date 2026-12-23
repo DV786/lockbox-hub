@@ -1,7 +1,7 @@
-# Test: Phase G review fix
+# Test: Phase H review fixes
 
-Run commands from the repo root. Test 2 needs `npm run dev` on port 5000.
+Run commands from the repo root.
 
 - [x] **1.** `npm test`, `npm run lint`, `npm run typecheck` Expected: no errors.
-- [x] **2.** `activity`, `login` and `vault-copy` end-to-end tests against port 5000, one worker. Expected: all pass.
-- [x] **3.** `npm run test:e2e` Expected: all pass.
+- [x] **2.** `npm run test:e2e` Expected: all pass (one test fixed afterwards, see the result report).
+- [x] **3.** Make the signed-in layout throw, open `/settings`. Expected: the app's message and Retry.

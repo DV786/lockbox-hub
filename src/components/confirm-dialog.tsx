@@ -40,7 +40,7 @@ export function ConfirmDialog({
         event.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[400px] rounded-lg border border-border bg-surface p-4 text-text backdrop:bg-bg/80"
+      className="m-auto w-[calc(100%-2rem)] max-w-[400px] rounded-lg border border-border bg-surface p-4 text-text shadow-lg backdrop:bg-bg/80"
     >
       <h2 id={`${id}-heading`} className="text-xl font-semibold">
         {heading}

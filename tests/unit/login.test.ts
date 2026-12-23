@@ -12,7 +12,7 @@ vi.mock("@/lib/db/client", () => ({
     // Creating a session: the locked read finds the user unless the password changed meanwhile.
     transaction: async (run: (tx: object) => unknown) =>
       run({
-        select: () => ({ from: () => ({ where: () => ({ for: async () => (fake.changed ? [] : fake.rows) }) }) }),
+        select: () => ({ from: () => ({ where: () => ({ for: async () => (fake.changed ? [] : [{ timeout: "1h" }]) }) }) }),
         insert: () => ({ values: async (row: Record<string, unknown>) => void fake.inserted.push(row) }),
       }),
   },

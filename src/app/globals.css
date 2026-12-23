@@ -19,9 +19,11 @@
   --warning: #fbbf24;
   --warning-bg: #3a2e12;
   --success: #34d399;
+  --card-shadow: 0 0 #0000;
 }
 
-[data-theme="light"] {
+/* The signed-in shell carries the attribute; :has lifts it to the whole document, body included. */
+:root:has([data-theme="light"]) {
   color-scheme: light;
   --bg: #f8fafc;
   --surface: #ffffff;
@@ -38,6 +40,7 @@
   --warning: #92400e;
   --warning-bg: #fef3c7;
   --success: #047857;
+  --card-shadow: 0 1px 3px rgb(15 23 42 / 0.1);
 }
 
 /* Tailwind v4 has no tailwind.config file: tokens are exposed to utilities here.
@@ -59,6 +62,9 @@
   --color-warning-bg: var(--warning-bg);
   --color-success: var(--success);
 
+  /* Cards have a soft shadow in the light theme only (docs/UI_DESIGN.md 2.3). */
+  --shadow-card: var(--card-shadow);
+
   --font-sans: var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
@@ -76,6 +82,11 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
+}
+
+/* The default, half-strength text colour is too faint in the light theme. */
+::placeholder {
+  color: var(--text-muted);
 }
 
 /* Focus ring: 2px solid --link with a 2px offset. Never removed. */

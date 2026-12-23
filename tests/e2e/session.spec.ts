@@ -43,3 +43,11 @@ test("tells the server about activity at most once a minute", async ({ page, ses
   await page.keyboard.press("Tab");
   await expect.poll(() => calls.POST).toBe(2);
 });
+
+test("notices a session cut short elsewhere, well before its own deadline", async ({ page, session }) => {
+  let ended = false;
+  await fakeSession(page, session, { POST: () => 86400, GET: () => (ended ? null : 86400) });
+  ended = true;
+  await page.clock.fastForward("06:00");
+  await expect(page).toHaveURL(/\/login\?expired=1$/);
+});

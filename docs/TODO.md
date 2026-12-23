@@ -1,30 +1,35 @@
 # TODO: Current step
 
-## Phase G review fix
+## Phase H review fixes
 
 ### Goal
 
-A session that ended elsewhere leaves no vault key or copied password behind.
+Fix the four findings from the Phase H review.
+
+### Inputs
+
+The review of `develop...phase-h-settings`.
 
 ### Skills used
 
-- `code-reviewer`: found it.
+- `code-reviewer`: the review that found them.
 
 ### Exact actions
 
-- [x] The log in page clears the vault key and the copied password when it opens.
-- [x] End-to-end test; `DESIGN.md`.
+- [x] `src/app/error.tsx`, for errors in the signed-in layout.
+- [x] Phone menu: give focus back on Escape, close on any page change.
+- [x] An activity ping or log in that overlaps a save uses the new timeout.
+- [x] Settings saves the theme and timeout together.
 
 ### Acceptance criteria
 
-- The test failed before the fix (Back opened the vault) and passes now (`/login?locked=1`).
+- The menu and overlap tests fail before the fix and pass after it.
 
 ### Result report
 
-207 unit tests, lint and typecheck pass; the 16 activity, log in and copy end-to-end tests pass against port 5000.
-The full suite then passed with one worker (79 tests).
+Both did. 271 unit tests, lint and typecheck pass. The full end-to-end run (one worker) passed 85 of 86; the failure
+was `a live session opens the vault until it expires`, which did not wait for the list to load before expiring the
+session. It now does, and `route-protection` passed 20 of 20 (5 repeats). The error screen was checked by making the
+layout throw once. An activity ping now takes a transaction, so a few more database round trips.
 
-Known limit, left for v1: the Activity page shows 100 events and view reports have no limit, so someone using the
-account can push older events, such as their own log in, off the page. The events stay in the database.
-
-**Next:** merge the Phase G pull request into `develop`.
+**Next:** commit when asked, then open the Phase H pull request.
