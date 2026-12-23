@@ -1,35 +1,34 @@
 # TODO: Current step
 
-## Phase H review fixes
+## I1. Phone layout for all pages
 
 ### Goal
 
-Fix the four findings from the Phase H review.
+Every page works on a phone, 320px wide and up.
 
 ### Inputs
 
-The review of `develop...phase-h-settings`.
+`UI_DESIGN.md` 3.2, 4.6, 4.7 and 8.
 
 ### Skills used
 
-- `code-reviewer`: the review that found them.
+None: layout classes on existing components.
 
 ### Exact actions
 
-- [x] `src/app/error.tsx`, for errors in the signed-in layout.
-- [x] Phone menu: give focus back on Escape, close on any page change.
-- [x] An activity ping or log in that overlaps a save uses the new timeout.
-- [x] Settings saves the theme and timeout together.
+- [x] Measure every page at 320px, with long values and 200% text.
+- [x] Floating Add login button on phones, with messages above it.
+- [x] Fix what the measuring finds; `phone.spec.ts`.
 
 ### Acceptance criteria
 
-- The menu and overlap tests fail before the fix and pass after it.
+- No sideways scrolling, also with double-size text; targets at least 44px.
 
 ### Result report
 
-Both did. 271 unit tests, lint and typecheck pass. The full end-to-end run (one worker) passed 85 of 86; the failure
-was `a live session opens the vault until it expires`, which did not wait for the list to load before expiring the
-session. It now does, and `route-protection` passed 20 of 20 (5 repeats). The error screen was checked by making the
-layout throw once. An activity ping now takes a transaction, so a few more database round trips.
+Measured signed-out and signed-in pages at 320px: no sideways scrolling or small targets at normal text size.
+Fixed: the floating Add login button was missing; a long username was squeezed beside its copy button; the add and
+edit forms scrolled sideways at 200% text. 271 unit tests, lint, typecheck and 88 end-to-end tests pass. The list
+and a login were looked at afterwards. Not checked on a real phone.
 
-**Next:** commit when asked, then open the Phase H pull request.
+**Next:** commit when asked, then I2, tablet and desktop.

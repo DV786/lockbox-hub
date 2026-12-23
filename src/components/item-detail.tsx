@@ -44,7 +44,8 @@ function Details({ id, login }: { id: string; login: Login }) {
         <div>
           <h2 className="text-sm font-medium text-text-muted">Username</h2>
           <div className="flex flex-wrap items-center gap-3">
-            <p className="min-w-0 flex-1 break-all">{username}</p>
+            {/* Below 10rem of room the button moves under it. */}
+            <p className="min-w-0 flex-[1_1_10rem] break-all">{username}</p>
             <div>
               <CopyButton label="Copy username" value={username} message="Username copied." />
             </div>

@@ -35,7 +35,11 @@ export function Toaster() {
 
   return (
     // Always present, so a new message is announced.
-    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end">
+    <div
+      role="status"
+      // Above the floating add button when a phone shows it (16px + 56px + 16px).
+      className="pointer-events-none fixed inset-x-4 bottom-4 z-10 flex justify-end max-sm:[body:has([data-fab])_&]:bottom-22"
+    >
       {text && (
         <div className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 py-1 pr-1 pl-4 sm:w-auto">
           <p>{text}</p>
