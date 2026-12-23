@@ -209,17 +209,23 @@ save wins. The edit form is at `/vault/[id]/edit`.
   opens `/login?locked=1`.
 
 ### 4.6 Password reset (vault is wiped)
-1. User requests reset with email. Server sends a link with a random token that expires in 30 minutes.
+1. User requests reset with email (`POST /api/auth/reset` `{ email }`, 200 for any email, sent after the reply). Server
+   sends a link with a random token that expires in 30 minutes. A new request cancels earlier unused links. Unverified
+   accounts can reset too.
 2. Server does not reveal whether the email exists.
-3. User opens the link and sees a warning: the vault will be deleted.
-4. User sets a new master password. Browser creates a new salt, new master key, new auth key, and new vault key.
+3. User opens the link and sees a warning: the vault will be deleted. `/reset/[token]` checks the link without using it.
+4. User sets a new master password. Browser creates a new salt, new master key, new auth key, and new vault key, and
+   sends `POST /api/auth/reset/confirm` `{ token, kdfSalt, kdfParams, authKey, wrappedVaultKey }`: 200, or 400
+   `invalid_token`.
 5. Server verifies the token, deletes all vault_items for the user, updates the user row with the new values, and marks the token used.
-6. All existing sessions for that user are deleted.
+6. All existing sessions for that user are deleted, and the email is marked verified if it was not. A log in that is
+   running at the same time gets no session: it is created only if the password hash is still the one that was checked.
 
 ### 4.7 Other controls
 - Rate limit login and reset endpoints per IP and per account. Fixed windows: log in 5 per email and 20 per IP in 15
   minutes (a successful log in clears the email count); sign up 5 per IP in 1 hour; resend 3 per email and 10 per IP in
-  1 hour. Over the limit: 429 `rate_limited` with `Retry-After`.
+  1 hour; reset request 5 per email and 20 per IP, and reset confirm 20 per IP, in 1 hour. A completed reset clears the
+  log in count for that email. Over the limit: 429 `rate_limited` with `Retry-After`.
 - Argon2id parameters are set in one config file and stored per user (kdf_params), so they can be raised later.
 - Security headers via the proxy file (`src/proxy.ts`): Content-Security-Policy, Strict-Transport-Security, X-Frame-Options (DENY), Referrer-Policy, X-Content-Type-Options.
 - Server logs never include request bodies for auth or vault routes.

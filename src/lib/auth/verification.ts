@@ -4,17 +4,11 @@ import "server-only";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { emailVerificationTokens as tokens, users } from "@/lib/db/schema";
+import { appUrl } from "@/lib/email/app-url";
 import { sendEmail } from "@/lib/email/send";
 import { createToken, hashToken } from "./tokens";
 
 const LIFETIME_MS = 24 * 60 * 60 * 1000;
-
-// Never built from the request's Host header: a forged header would put the token on another site.
-function appUrl() {
-  const url = process.env.APP_URL || (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "");
-  if (!url) throw new Error("APP_URL is not set.");
-  return url.replace(/\/+$/, "");
-}
 
 export async function sendVerification(userId: string, email: string) {
   const { token, tokenHash } = createToken();

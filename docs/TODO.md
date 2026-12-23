@@ -1,28 +1,30 @@
 # TODO: Current step
 
-## Phase E review fixes
+## Phase F review fix
 
 ### Goal
 
-Fix the three findings of the Phase E code review.
+A log in that overlaps a password reset gets no session.
 
 ### Skills used
 
-- `code-reviewer`: found them.
+- `code-reviewer`: found it.
 
 ### Exact actions
 
-- [x] One `leaveExpired` clears the clipboard before the timeout redirect, used by every place that redirects.
-- [x] A login opened without the vault key (after a failed log out) leads to the log in page.
-- [x] A website address must start with `http://` or `https://`.
+- [x] `createSession` checks, under a share lock, that the password hash is still the one that was verified.
+- [x] Unit and end-to-end tests; `DESIGN.md`.
 
 ### Acceptance criteria
 
-- Each finding has a test that failed before the fix and passes now.
+- The end-to-end test failed before the fix (200) and passes now (401, no session).
 
 ### Result report
 
-All of docs/test.md passed: 181 unit tests, 60 end-to-end tests (three runs), lint, typecheck, build, no test user
-left.
+189 unit tests, lint and typecheck pass; the five reset end-to-end tests pass with one worker. The full end-to-end
+suite passed afterwards with one worker (72 tests).
 
-**Next:** commit when asked, then the Phase E pull request into `develop`.
+Not fixed: if the connection drops just after a reset, the page shows a general error and a retry says the link is no
+longer valid, although the new password works.
+
+**Next:** merge pull request 9 into `develop`.

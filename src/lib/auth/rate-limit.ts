@@ -13,6 +13,9 @@ export const LIMITS = {
   signupIp: { max: 5, seconds: 60 * MINUTE },
   resendIp: { max: 10, seconds: 60 * MINUTE },
   resendEmail: { max: 3, seconds: 60 * MINUTE },
+  resetIp: { max: 20, seconds: 60 * MINUTE },
+  resetEmail: { max: 5, seconds: 60 * MINUTE },
+  resetConfirmIp: { max: 20, seconds: 60 * MINUTE },
 } as const;
 
 type Rule = keyof typeof LIMITS;

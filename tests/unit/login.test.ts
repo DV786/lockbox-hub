@@ -2,14 +2,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_KDF_PARAMS } from "@/lib/crypto/config";
 
 // The database is faked: one list of rows to return, and a record of what was inserted.
-const fake = vi.hoisted(() => ({ rows: [] as unknown[], inserted: [] as Record<string, unknown>[] }));
+const fake = vi.hoisted(() => ({ rows: [] as unknown[], inserted: [] as Record<string, unknown>[], changed: false }));
 vi.mock("server-only", () => ({}));
 const limit = vi.hoisted(() => ({ rateLimit: vi.fn(async (): Promise<Response | null> => null), clearLimit: vi.fn() }));
 vi.mock("@/lib/auth/rate-limit", async (original) => ({ ...(await original<object>()), ...limit }));
 vi.mock("@/lib/db/client", () => ({
   db: {
     select: () => ({ from: () => ({ where: async () => fake.rows }) }),
-    insert: () => ({ values: async (row: Record<string, unknown>) => void fake.inserted.push(row) }),
+    // Creating a session: the locked read finds the user unless the password changed meanwhile.
+    transaction: async (run: (tx: object) => unknown) =>
+      run({
+        select: () => ({ from: () => ({ where: () => ({ for: async () => (fake.changed ? [] : fake.rows) }) }) }),
+        insert: () => ({ values: async (row: Record<string, unknown>) => void fake.inserted.push(row) }),
+      }),
   },
 }));
 vi.stubEnv("SESSION_SECRET", "s".repeat(48));
@@ -43,6 +48,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   fake.rows = [user];
   fake.inserted.length = 0;
+  fake.changed = false;
 });
 
 describe("POST /api/auth/login/params", () => {
@@ -78,6 +84,14 @@ describe("POST /api/auth/login", () => {
     expect(fake.inserted[0]).toMatchObject({ userId: "user-id", ipAddress: "203.0.113.5", userAgent: "test" });
     expect(fake.inserted[0].tokenHash).toBe(hashToken(token));
     expect(JSON.stringify(fake.inserted[0])).not.toContain(token);
+  });
+
+  it("gives no session when the password changed after the check", async () => {
+    fake.changed = true;
+    const response = await loginRoute(post(credentials));
+    expect(response.status).toBe(401);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(fake.inserted).toHaveLength(0);
   });
 
   it("stops at the rate limit, and only the right key clears the email count", async () => {

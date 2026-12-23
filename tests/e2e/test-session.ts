@@ -1,7 +1,7 @@
 // A real user and session in the database from .env.local, because pages check sessions on the server.
 // Each test gets its own and deletes it afterwards.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { neon } from "@neondatabase/serverless";
+import { neon, Pool } from "@neondatabase/serverless";
 import { loadEnvConfig } from "@next/env";
 import { expect, test as base, type BrowserContext, type Page } from "@playwright/test";
 import { fakeLogin, logIn } from "./fake-login";
@@ -16,6 +16,18 @@ export type TestSession = {
   openVault: (page: Page) => Promise<CryptoKey>;
   addItem: (encryptedPayload: Uint8Array, iv: Uint8Array) => Promise<void>;
   exists: () => Promise<boolean>;
+  email: string;
+  unverify: () => Promise<void>;
+  // Password reset tokens, with the minutes each has left.
+  resetTokens: () => Promise<{ hash: string; minutes: number }[]>;
+  // Returns the token for the link.
+  addResetToken: (options?: { minutes?: number; used?: boolean }) => Promise<string>;
+  killResetTokens: () => Promise<void>;
+  itemCount: () => Promise<number>;
+  sessionCount: () => Promise<number>;
+  // Changes the password hash in a transaction left open, as a reset in progress would. Returns its commit.
+  holdPasswordChange: () => Promise<() => Promise<void>>;
+  verifiedAt: () => Promise<number | null>;
 };
 
 export const test = base.extend<{ session: TestSession }>({
@@ -24,8 +36,9 @@ export const test = base.extend<{ session: TestSession }>({
     const sql = neon(process.env.DATABASE_URL!);
     const token = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(token).digest("hex");
+    const email = `e2e-${randomUUID()}@example.com`;
     const [user] = await sql`insert into users (email, email_verified_at, auth_hash, kdf_salt, kdf_params, wrapped_vault_key)
-      values (${`e2e-${randomUUID()}@example.com`}, now(), 'x', '\\x00', '{}', '\\x00') returning id`;
+      values (${email}, now(), 'x', '\\x00', '{}', '\\x00') returning id`;
 
     const addCookie = (context: BrowserContext) =>
       context.addCookies([
@@ -36,6 +49,43 @@ export const test = base.extend<{ session: TestSession }>({
       await sql`insert into sessions (user_id, token_hash, expires_at) values (${user.id}, ${tokenHash}, now() + interval '1 hour')`;
       await provide({
         logIn: addCookie,
+        email,
+        verifiedAt: async () => {
+          const [row] = await sql`select email_verified_at from users where id = ${user.id}`;
+          return row.email_verified_at && new Date(row.email_verified_at).getTime();
+        },
+        sessionCount: async () => (await sql`select 1 from sessions where user_id = ${user.id}`).length,
+        holdPasswordChange: async () => {
+          const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+          const client = await pool.connect();
+          await client.query("begin");
+          await client.query("update users set auth_hash = 'changed' where id = $1", [user.id]);
+          return async () => {
+            await client.query("commit");
+            client.release();
+            await pool.end();
+          };
+        },
+        itemCount: async () => (await sql`select 1 from vault_items where user_id = ${user.id}`).length,
+        addResetToken: async ({ minutes = 30, used = false } = {}) => {
+          const link = randomBytes(32).toString("base64url");
+          await sql`insert into password_reset_tokens (user_id, token_hash, expires_at, used_at)
+            values (${user.id}, ${createHash("sha256").update(link).digest("hex")},
+              now() + make_interval(mins => ${minutes}), case when ${used} then now() end)`;
+          return link;
+        },
+        killResetTokens: async () => {
+          await sql`delete from password_reset_tokens where user_id = ${user.id}`;
+        },
+        unverify: async () => {
+          await sql`update users set email_verified_at = null where id = ${user.id}`;
+        },
+        resetTokens: async () =>
+          (await sql`select token_hash, extract(epoch from expires_at - now()) / 60 as minutes
+            from password_reset_tokens where user_id = ${user.id}`).map((row) => ({
+            hash: row.token_hash,
+            minutes: Number(row.minutes),
+          })),
         openVault: async (page) => {
           await addCookie(page.context());
           const { vaultKey } = await fakeLogin(page);
