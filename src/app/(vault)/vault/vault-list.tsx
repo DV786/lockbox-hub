@@ -110,7 +110,8 @@ export function VaultList() {
         </svg>
       </Link>
       {/* Room to scroll the last row clear of the floating button. */}
-      <ul className="flex flex-col gap-1 max-sm:pb-18">
+      {/* The padding keeps the focus ring of a row from being cut off where the list scrolls. */}
+      <ul className="flex flex-col gap-1 max-sm:pb-18 lg:-m-1 lg:min-h-0 lg:overflow-y-auto lg:p-1">
         {items.map((item) => (
           <VaultListItem
             key={item.id}

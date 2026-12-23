@@ -68,7 +68,7 @@ Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text), place
 | Name | Width | Layout |
 |---|---|---|
 | Phone | below 640px | One column. Item detail opens as a new full screen. |
-| Tablet | 640px to 1023px | One column wider, with bigger cards. |
+| Tablet | 640px to 1023px | Vault screens: one centred column, 600px max, with 64px list rows. |
 | Desktop | 1024px and up | Two panes: list on the left, detail on the right. |
 
 Max content width on desktop: 1200px, centered.
@@ -175,6 +175,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 - **Purpose:** see all saved logins and copy from them.
 - **Desktop layout (two panes):**
   - Left pane (360px wide): page heading "Vault", list of login items, "Add login" button at the top of the pane.
+  - The list scrolls on its own, so choosing a login keeps the heading, the button and your place in the list.
   - Right pane: item detail for the selected item, or an empty state if none is selected: "Select a login to see its details."
 - **Phone layout:** full-width list. Tapping an item opens the item detail screen. Floating Add login button.
 - **List item (VaultListItem):**
