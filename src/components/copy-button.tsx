@@ -6,7 +6,17 @@ import { buttonClass } from "./button";
 import { showToast } from "./toast";
 
 // docs/UI_DESIGN.md 5: says "Copied" for 2 seconds and shows a toast. Every copy is cleared again.
-export function CopyButton({ label, value, message }: { label: string; value: string; message: string }) {
+export function CopyButton({
+  label,
+  value,
+  message,
+  onCopied,
+}: {
+  label: string;
+  value: string;
+  message: string;
+  onCopied?: () => void;
+}) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -19,6 +29,7 @@ export function CopyButton({ label, value, message }: { label: string; value: st
     try {
       await copySecret(value);
       setCopied(true);
+      onCopied?.();
       // The message stays as long as the copy does.
       showToast(message, CLEAR_AFTER_MS);
     } catch {

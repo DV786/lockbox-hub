@@ -16,6 +16,12 @@ const TIMEOUT_SECONDS = { "1h": 60 * 60, "1d": 24 * 60 * 60 } as const;
 export const sessionCookie = (value: string, maxAge: number) =>
   ({ name: SESSION_COOKIE, value, maxAge, httpOnly: true, secure: true, sameSite: "strict", path: "/" }) as const;
 
+// Only shown to the user, never used to allow anything.
+export const requestDevice = (headers: Headers) => ({
+  ipAddress: clientIp(headers),
+  userAgent: headers.get("user-agent")?.slice(0, 512) || null,
+});
+
 // Null when the password changed after it was checked, so a log in cannot outlive a reset that overtook it.
 export async function createSession(
   user: { id: string; authHash: string; sessionTimeout: keyof typeof TIMEOUT_SECONDS },
@@ -36,9 +42,7 @@ export async function createSession(
     await tx.insert(sessions).values({
       userId: user.id,
       tokenHash,
-      // Only shown to the user, never used to allow anything.
-      ipAddress: clientIp(headers),
-      userAgent: headers.get("user-agent")?.slice(0, 512) || null,
+      ...requestDevice(headers),
       expiresAt: new Date(Date.now() + maxAge * 1000),
     });
     return sessionCookie(token, maxAge);

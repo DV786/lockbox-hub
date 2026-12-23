@@ -12,6 +12,7 @@ export type TestSession = {
   // Puts the session cookie in the browser.
   logIn: (context: BrowserContext) => Promise<void>;
   expire: () => Promise<void>;
+  revive: () => Promise<void>;
   // The vault needs its key in memory, so this goes through the log in page. Returns the key, to make items.
   openVault: (page: Page) => Promise<CryptoKey>;
   addItem: (encryptedPayload: Uint8Array, iv: Uint8Array) => Promise<void>;
@@ -24,6 +25,12 @@ export type TestSession = {
   addResetToken: (options?: { minutes?: number; used?: boolean }) => Promise<string>;
   killResetTokens: () => Promise<void>;
   itemCount: () => Promise<number>;
+  // Audit events as "type item-id", oldest first.
+  events: () => Promise<string[]>;
+  addEvent: (
+    type: string,
+    options?: { minutesAgo?: number; userAgent?: string; ip?: string; count?: number },
+  ) => Promise<void>;
   sessionCount: () => Promise<number>;
   // Changes the password hash in a transaction left open, as a reset in progress would. Returns its commit.
   holdPasswordChange: () => Promise<() => Promise<void>>;
@@ -66,6 +73,15 @@ export const test = base.extend<{ session: TestSession }>({
             await pool.end();
           };
         },
+        events: async () =>
+          (await sql`select event_type, item_id from audit_logs where user_id = ${user.id} order by created_at`).map(
+            (row) => `${row.event_type} ${row.item_id}`,
+          ),
+        addEvent: async (type, { minutesAgo = 0, userAgent = "test", ip = "unknown", count = 1 } = {}) => {
+          await sql`insert into audit_logs (user_id, event_type, user_agent, ip_address, created_at)
+            select ${user.id}, ${type}::audit_event_type, ${userAgent}, ${ip}, now() - make_interval(mins => ${minutesAgo})
+            from generate_series(1, ${count})`;
+        },
         itemCount: async () => (await sql`select 1 from vault_items where user_id = ${user.id}`).length,
         addResetToken: async ({ minutes = 30, used = false } = {}) => {
           const link = randomBytes(32).toString("base64url");
@@ -99,6 +115,9 @@ export const test = base.extend<{ session: TestSession }>({
             values (${user.id}, decode(${hex(encryptedPayload)}, 'hex'), decode(${hex(iv)}, 'hex'))`;
         },
         exists: async () => (await sql`select 1 from sessions where token_hash = ${tokenHash}`).length > 0,
+        revive: async () => {
+          await sql`update sessions set expires_at = now() + interval '1 hour' where token_hash = ${tokenHash}`;
+        },
         expire: async () => {
           await sql`update sessions set expires_at = now() - interval '1 second' where token_hash = ${tokenHash}`;
         },

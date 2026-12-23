@@ -17,6 +17,10 @@ vi.mock("@/lib/db/client", () => ({
       }),
   },
 }));
+// Events are recorded after the reply; here the task runs at once and the writer is a spy.
+const audit = vi.hoisted(() => ({ logEvent: vi.fn() }));
+vi.mock("@/lib/audit/log", () => audit);
+vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: (task: () => unknown) => task() }));
 vi.stubEnv("SESSION_SECRET", "s".repeat(48));
 
 const paramsRoute = (await import("@/app/api/auth/login/params/route")).POST;
@@ -43,6 +47,8 @@ const user = {
   kdfSalt: Buffer.alloc(16, 1),
   kdfParams: JSON.stringify(DEFAULT_KDF_PARAMS),
 };
+
+const recorded = () => audit.logEvent.mock.calls.map(([event]) => event);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -84,6 +90,7 @@ describe("POST /api/auth/login", () => {
     expect(fake.inserted[0]).toMatchObject({ userId: "user-id", ipAddress: "203.0.113.5", userAgent: "test" });
     expect(fake.inserted[0].tokenHash).toBe(hashToken(token));
     expect(JSON.stringify(fake.inserted[0])).not.toContain(token);
+    expect(recorded()).toEqual([{ userId: "user-id", eventType: "login_success" }]);
   });
 
   it("gives no session when the password changed after the check", async () => {
@@ -92,6 +99,7 @@ describe("POST /api/auth/login", () => {
     expect(response.status).toBe(401);
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(fake.inserted).toHaveLength(0);
+    expect(recorded()).toEqual([{ userId: "user-id", eventType: "login_failure" }]);
   });
 
   it("stops at the rate limit, and only the right key clears the email count", async () => {
@@ -99,6 +107,7 @@ describe("POST /api/auth/login", () => {
     expect((await loginRoute(post(credentials))).status).toBe(429);
     expect(limit.rateLimit).toHaveBeenCalledWith(["loginIp", "203.0.113.5"], ["loginEmail", email]);
     expect(fake.inserted).toHaveLength(0);
+    expect(recorded()).toEqual([]);
 
     await loginRoute(post({ ...credentials, authKey: Buffer.alloc(32, 1).toString("base64") }));
     expect(limit.clearLimit).not.toHaveBeenCalled();
@@ -107,15 +116,16 @@ describe("POST /api/auth/login", () => {
   });
 
   it.each([
-    ["a wrong key", [user], { ...credentials, authKey: Buffer.alloc(32, 1).toString("base64") }, 401],
-    ["an unknown email", [], credentials, 401],
-    ["an unverified email", [{ ...user, emailVerifiedAt: null }], credentials, 403],
-    ["bad input", [user], { email }, 400],
-  ])("refuses %s without a session", async (_name, rows, body, status) => {
+    ["a wrong key", [user], { ...credentials, authKey: Buffer.alloc(32, 1).toString("base64") }, 401, ["user-id"]],
+    ["an unknown email", [], credentials, 401, [null]],
+    ["an unverified email", [{ ...user, emailVerifiedAt: null }], credentials, 403, ["user-id"]],
+    ["bad input", [user], { email }, 400, []],
+  ])("refuses %s without a session", async (_name, rows, body, status, failures) => {
     fake.rows = rows;
     const response = await loginRoute(post(body));
     expect(response.status).toBe(status);
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(fake.inserted).toHaveLength(0);
+    expect(recorded()).toEqual(failures.map((userId) => ({ userId, eventType: "login_failure" })));
   });
 });

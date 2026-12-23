@@ -1,8 +1,7 @@
-# Test: Phase F review fix
+# Test: Phase G review fix
 
-Run commands from the repo root.
+Run commands from the repo root. Test 2 needs `npm run dev` on port 5000.
 
 - [x] **1.** `npm test`, `npm run lint`, `npm run typecheck` Expected: no errors.
-- [x] **2.** `npx playwright test reset-confirm --workers=1` (builds first) Expected: 5 pass.
-- [x] **3.** Live database after the run: no `e2e-` user left.
-- [x] **4.** `npm run test:e2e`, once the machine is stable. Expected: all pass.
+- [x] **2.** `activity`, `login` and `vault-copy` end-to-end tests against port 5000, one worker. Expected: all pass.
+- [x] **3.** `npm run test:e2e` Expected: all pass.

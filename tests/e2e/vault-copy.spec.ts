@@ -78,3 +78,11 @@ test("after a failed log out, opening a login leads to the log in page", async (
 
   await expect(page).toHaveURL(/\/login\?locked=1$/);
 });
+
+test("records a password copy, and no username copy", async ({ page, session }) => {
+  const id = page.url().split("/").pop();
+  await copyUsername(page).click();
+  await expect(page.getByText("Username copied.")).toBeVisible();
+  await copyPassword(page).click();
+  await expect.poll(session.events).toEqual([`password_copied ${id}`]);
+});

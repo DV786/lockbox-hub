@@ -71,10 +71,10 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 ## Phase G: Audit log
 
-- [ ] G1. Audit writer helper
-- [ ] G2. Write login success and failure events
-- [ ] G3. Write password viewed and password copied events from the API
-- [ ] G4. Activity page listing the user's own events
+- [x] G1. Audit writer helper
+- [x] G2. Write login success and failure events
+- [x] G3. Write password viewed and password copied events from the API
+- [x] G4. Activity page listing the user's own events
 
 ## Phase H: Settings and theme
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { isWebAddress, type Login } from "@/lib/vault/login";
+import { recordPasswordEvent } from "@/lib/vault/record";
 import { buttonClass } from "./button";
 import { CopyButton } from "./copy-button";
 import { DeleteLogin } from "./delete-login";
@@ -60,8 +61,14 @@ function Details({ id, login }: { id: string; login: Login }) {
           >
             {shown ? password : "••••••••••••"}
           </p>
-          {/* "password viewed" and "password copied" are logged from here in G3. */}
-          <button type="button" onClick={() => setShown(!shown)} className={buttonClass("secondary", false)}>
+          <button
+            type="button"
+            onClick={() => {
+              if (!shown) recordPasswordEvent("password_viewed", id);
+              setShown(!shown);
+            }}
+            className={buttonClass("secondary", false)}
+          >
             {shown ? "Hide" : "Show"}
           </button>
           <div>
@@ -69,6 +76,7 @@ function Details({ id, login }: { id: string; login: Login }) {
               label="Copy password"
               value={password}
               message="Password copied. It will be cleared from your clipboard in 30 seconds."
+              onCopied={() => recordPasswordEvent("password_copied", id)}
             />
           </div>
         </div>

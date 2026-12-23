@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/button";
 import { PasswordField } from "@/components/password-field";
 import { ResendVerification } from "@/components/resend-verification";
 import { TextField } from "@/components/text-field";
+import { clearClipboard } from "@/lib/clipboard";
+import { clearVaultKey } from "@/lib/crypto/key-store";
 import { logIn, type LoginResult } from "./log-in";
 
 // Copy: docs/UI_DESIGN.md 4.3.
@@ -39,6 +41,12 @@ export function LoginForm({ notice }: { notice?: keyof typeof NOTICES }) {
   const passwordRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ result: Exclude<LoginResult, "ok">; email: string }>();
+
+  // A server redirect arrives here without a page load, so anything left from the last session is dropped now.
+  useEffect(() => {
+    clearVaultKey();
+    void clearClipboard();
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();

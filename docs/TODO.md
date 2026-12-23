@@ -1,10 +1,10 @@
 # TODO: Current step
 
-## Phase F review fix
+## Phase G review fix
 
 ### Goal
 
-A log in that overlaps a password reset gets no session.
+A session that ended elsewhere leaves no vault key or copied password behind.
 
 ### Skills used
 
@@ -12,19 +12,19 @@ A log in that overlaps a password reset gets no session.
 
 ### Exact actions
 
-- [x] `createSession` checks, under a share lock, that the password hash is still the one that was verified.
-- [x] Unit and end-to-end tests; `DESIGN.md`.
+- [x] The log in page clears the vault key and the copied password when it opens.
+- [x] End-to-end test; `DESIGN.md`.
 
 ### Acceptance criteria
 
-- The end-to-end test failed before the fix (200) and passes now (401, no session).
+- The test failed before the fix (Back opened the vault) and passes now (`/login?locked=1`).
 
 ### Result report
 
-189 unit tests, lint and typecheck pass; the five reset end-to-end tests pass with one worker. The full end-to-end
-suite passed afterwards with one worker (72 tests).
+207 unit tests, lint and typecheck pass; the 16 activity, log in and copy end-to-end tests pass against port 5000.
+The full suite then passed with one worker (79 tests).
 
-Not fixed: if the connection drops just after a reset, the page shows a general error and a retry says the link is no
-longer valid, although the new password works.
+Known limit, left for v1: the Activity page shows 100 events and view reports have no limit, so someone using the
+account can push older events, such as their own log in, off the page. The events stay in the database.
 
-**Next:** merge pull request 9 into `develop`.
+**Next:** merge the Phase G pull request into `develop`.

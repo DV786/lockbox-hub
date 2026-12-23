@@ -14,6 +14,7 @@ import { showToast } from "@/components/toast";
 import { vaultChanged } from "@/components/vault-changed";
 import { getVaultKey } from "@/lib/crypto/key-store";
 import { isWebAddress, sealLogin, type Login } from "@/lib/vault/login";
+import { recordPasswordEvent } from "@/lib/vault/record";
 
 function read(form: HTMLFormElement): Login {
   const data = new FormData(form);
@@ -166,6 +167,8 @@ export function ItemForm({ saved }: { saved?: Login & { id: string } }) {
         <PasswordField
           ref={passwordRef}
           onGenerate={() => setGenerating((open) => !open)}
+          // The saved password is in this field, so showing it here counts as viewing it.
+          onShow={saved && (() => recordPasswordEvent("password_viewed", saved.id))}
           generating={generating}
           name="password"
           defaultValue={before.password}

@@ -178,3 +178,22 @@ test("a damaged item can be deleted", async ({ page }) => {
   await expect(page.getByRole("listitem")).toHaveCount(2);
   await expect(row(page, "Could not open this item")).toHaveCount(0);
 });
+
+test("records each time a password is shown, also in the edit form", async ({ page, session }) => {
+  await row(page, "Bank").click();
+  await expect(heading(page, "Bank")).toBeVisible();
+  const id = page.url().split("/").pop();
+  const viewed = (times: number) => Array(times).fill(`password_viewed ${id}`);
+  expect(await session.events()).toEqual([]);
+
+  // Hiding is not a view.
+  await page.getByRole("button", { name: "Show" }).click();
+  await page.getByRole("button", { name: "Hide" }).click();
+  await expect.poll(session.events).toEqual(viewed(1));
+
+  await page.getByRole("link", { name: "Edit" }).click();
+  const toggle = page.getByRole("button", { name: "Show password" });
+  await toggle.click();
+  await toggle.click();
+  await expect.poll(session.events).toEqual(viewed(2));
+});

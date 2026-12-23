@@ -179,13 +179,18 @@ deadline the browser asks, and on 401 it clears the vault key and opens `/login?
 3. Browser derives the auth key and sends it.
 4. Server checks it against auth_hash, creates a session, and sets the cookie.
 5. Server returns wrapped_vault_key. Browser unwraps the vault key with the wrap key and keeps it in memory only.
-6. Login success or failure is written to audit_logs.
+6. Login success or failure is written to audit_logs, after the reply. A refusal for an unverified email counts as a
+   failure; a try blocked by the rate limit is not recorded. An audit event that cannot be saved never fails the action it
+   records: the server logs a fixed message and carries on.
 
 ### 4.4 Vault item flow
 - Save: browser encrypts the item JSON with the vault key and a new IV, then sends encrypted_payload and iv.
 - Read: browser gets encrypted items, decrypts in memory, and shows them.
 - Copy: browser copies the value to the clipboard, clears it after 30 seconds, and logs `password_copied` through the API. Copying a username is not logged.
-- View password: browser logs `password_viewed` through the API.
+- View password: browser logs `password_viewed` through the API, on the item page and when the edit form shows the
+  password.
+- `POST /api/audit` takes `{ eventType, itemId }`, only the two password events, and only for the session user's own
+  item (200, 400, 401 or 404). The browser does not wait for it.
 
 `GET /api/vault/items` replies `{ items: [{ id, encryptedPayload, iv, version }] }`, oldest first, with bytes as base64,
 or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listing does not extend the session.
@@ -204,7 +209,8 @@ save wins. The edit form is at `/vault/[id]/edit`.
 - Session expires after the user setting (1 hour or 1 day). Idle timeout is refreshed on activity.
 - Signed-in pages (`/vault`, `/settings`, `/activity`): `src/proxy.ts` redirects when there is no cookie, and each page
   calls `requireSession()` to check it against the database. API routes check the session themselves.
-- On timeout or logout, the browser clears the vault key from memory.
+- On timeout or logout, the browser clears the vault key from memory. The log in page also clears the key and any
+  copied password when it opens, because a server redirect reaches it without a page load.
 - After a reload or in a new tab the session cookie exists but the key does not. The vault page then logs out and
   opens `/login?locked=1`.
 
@@ -256,6 +262,7 @@ Settings page -> session timeout (1 hour or 1 day) -> theme (dark or light) -> S
 
 ### 5.8 Activity
 Activity page -> list of login success, login failure, password viewed, and password copied events with time and device.
+It is a Server Component that reads the latest 100 of the session user's events; older ones stay stored.
 
 ## 6. Layout and accessibility
 
