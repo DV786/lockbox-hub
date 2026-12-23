@@ -1,14 +1,14 @@
 # TODO: Current step
 
-## I4. Focus styles, labels and error announcements
+## I5. Run an accessibility check tool and fix critical issues
 
 ### Goal
 
-Every control has a name, every error is tied to its field and announced, and the focus ring shows.
+An automated checker finds no critical or serious problem on any screen, in both themes.
 
 ### Inputs
 
-`UI_DESIGN.md` 2.4 and 8. Decision: error screens get a heading only screen readers hear.
+`UI_DESIGN.md` 4 and 8. Decision: add `@axe-core/playwright` (dev dependency, MPL-2.0).
 
 ### Skills used
 
@@ -16,21 +16,20 @@ None.
 
 ### Exact actions
 
-- [x] Check focus styles, labels, headings, titles and errors.
-- [x] Fix the gaps; `labels.spec.ts`; `UI_DESIGN.md` 4.13.
+- [x] Add `tests/e2e/a11y.spec.ts`: every screen, WCAG 2.2 AA and best-practice rules.
+- [x] Fix critical and serious findings; record the rest.
 
 ### Acceptance criteria
 
-- One `h1` per page, headings in order, field errors linked and announced.
+- No axe violations of critical or serious impact.
 
 ### Result report
 
-Focus styles, field labels and page titles were in order. Fixed: the generator's "keep one option" message was not
-tied to its checkbox; error screens had no `h1`; with an empty vault on desktop an `h2` came before the add form's
-`h1`.
+axe-core 4.14 found no violations of any impact on any screen it scanned, so no app code changed. Signed-out pages
+were checked in the dark theme; signed-in screens, dialogs, the toast and the phone menu in both. Loading screens
+were not scanned.
 
-271 unit tests, lint and typecheck pass. The full end-to-end run passed 93 of 94; the failure was wrong wording in
-the new test, and that file then passed (2 tests). Not tried with a real screen reader. Loading spinners are not
-reliably announced, as they appear together with their text.
+271 unit tests, lint, typecheck and 99 end-to-end tests pass. An automated check finds only part of what matters:
+it does not replace a try with a real screen reader, which has not been done.
 
-**Next:** commit when asked, then I5.
+**Next:** commit when asked, then the Phase I review.

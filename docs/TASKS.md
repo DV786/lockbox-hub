@@ -88,7 +88,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 - [x] I2. Tablet and desktop layout (list and detail side by side)
 - [x] I3. Keyboard-only walk through every page
 - [x] I4. Focus styles, labels, and screen reader error announcements
-- [ ] I5. Run an accessibility check tool and fix critical issues
+- [x] I5. Run an accessibility check tool and fix critical issues
 
 ## Phase J: Testing
 
