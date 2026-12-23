@@ -21,7 +21,8 @@
   --success: #34d399;
 }
 
-[data-theme="light"] {
+/* The signed-in shell carries the attribute; :has lifts it to the whole document, body included. */
+:root:has([data-theme="light"]) {
   color-scheme: light;
   --bg: #f8fafc;
   --surface: #ffffff;

@@ -14,7 +14,7 @@ Related docs: `PRD.md` (what we build), `REQUIREMENTS.md` (checklist), `DESIGN.m
 
 ## 2. Design tokens
 
-Use CSS variables named like the token. Dark is the default theme. Light is set with `data-theme="light"` on the root element.
+Use CSS variables named like the token. Dark is the default theme. Light is set with `data-theme="light"` on the signed-in shell, and the CSS applies it to the whole document.
 
 ### 2.1 Colors
 

@@ -204,7 +204,7 @@ save wins. The edit form is at `/vault/[id]/edit`.
 `DELETE /api/vault/items/[id]` removes the item and replies 200, or 404 `not_found`.
 
 ### 4.5 Session and timeout
-- `PUT /api/settings` takes `{ sessionTimeout }` (200, 400 or 401). Saving cuts every session of the user to the new
+- `PUT /api/settings` takes `{ sessionTimeout, theme }`, either or both (200, 400 or 401). Saving a timeout cuts every session of the user to the new
   timeout at once and never makes one longer; the current session and its cookie are renewed. Because of this an open
   tab also asks the server every 5 minutes how long is left.
 - Session token is random (at least 256 bits). Only its hash is stored in the database.

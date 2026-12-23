@@ -8,18 +8,20 @@ export function RadioGroup<T extends string>({
   onChange,
 }: {
   legend: string;
-  help: string;
+  help?: string;
   name: string;
   options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset aria-describedby={`${name}-help`}>
+    <fieldset aria-describedby={help ? `${name}-help` : undefined}>
       <legend className="text-xl font-semibold">{legend}</legend>
-      <p id={`${name}-help`} className="text-sm text-text-muted">
-        {help}
-      </p>
+      {help && (
+        <p id={`${name}-help`} className="text-sm text-text-muted">
+          {help}
+        </p>
+      )}
       {options.map((option) => (
         // The whole label is the 44px target.
         <label key={option.value} className="flex min-h-11 cursor-pointer items-center gap-3">

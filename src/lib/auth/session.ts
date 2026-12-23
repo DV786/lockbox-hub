@@ -52,7 +52,7 @@ export async function createSession(
 // Null when there is no such session or it has expired. Does not count as activity.
 export async function findSession(token: string) {
   const [session] = await db
-    .select({ id: sessions.id, userId: sessions.userId, expiresAt: sessions.expiresAt, timeout: users.sessionTimeout })
+    .select({ id: sessions.id, userId: sessions.userId, expiresAt: sessions.expiresAt, timeout: users.sessionTimeout, theme: users.theme })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.tokenHash, hashToken(token)), gt(sessions.expiresAt, new Date())));

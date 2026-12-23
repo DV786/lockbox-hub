@@ -17,6 +17,7 @@ export type TestSession = {
   // Minutes left on each of the user's sessions, fewest first.
   sessionMinutes: () => Promise<number[]>;
   timeout: () => Promise<string>;
+  theme: () => Promise<string>;
   // The vault needs its key in memory, so this goes through the log in page. Returns the key, to make items.
   openVault: (page: Page) => Promise<CryptoKey>;
   addItem: (encryptedPayload: Uint8Array, iv: Uint8Array) => Promise<void>;
@@ -127,6 +128,7 @@ export const test = base.extend<{ session: TestSession }>({
           (await sql`select extract(epoch from expires_at - now()) / 60 as minutes from sessions
             where user_id = ${user.id} order by expires_at`).map((row) => Number(row.minutes)),
         timeout: async () => (await sql`select session_timeout from users where id = ${user.id}`)[0].session_timeout,
+        theme: async () => (await sql`select theme from users where id = ${user.id}`)[0].theme,
         revive: async () => {
           await sql`update sessions set expires_at = now() + interval '1 hour' where token_hash = ${tokenHash}`;
         },
