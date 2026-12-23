@@ -50,6 +50,15 @@ test("Settings previews a theme and only saving keeps it", async ({ page, sessio
   await page.getByRole("link", { name: "Activity" }).click();
   await expect(body(page)).toHaveCSS("background-color", LIGHT);
   await shot(page, "activity-light");
+
+  // Cards are lifted in the light theme only.
+  await session.addEvent("login_success");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  const card = page.getByRole("listitem").first();
+  await expect(card).toHaveCSS("box-shadow", /15, 23, 42/);
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(card).not.toHaveCSS("box-shadow", /15, 23, 42/);
 });
 
 test("a failed switch goes back and says so", async ({ page }) => {

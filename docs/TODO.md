@@ -1,38 +1,35 @@
 # TODO: Current step
 
-## H2. Theme toggle
+## H3. Check both themes for contrast
 
 ### Goal
 
-Dark by default, with a light theme saved per user.
+Text and controls meet WCAG 2.2 AA in dark and light.
 
 ### Inputs
 
-`UI_DESIGN.md` 2, 3.1, 3.3 and 4.10.
+`UI_DESIGN.md` 2 and 8; `globals.css`.
 
 ### Skills used
 
-- `nextjs-best-practices`: the theme is rendered on the server, and the session is read once per request.
+None: a measurement of the existing colours.
 
 ### Exact actions
 
-- [x] Toggle in the top bar, and the Appearance section in Settings with a preview.
-- [x] `PUT /api/settings` also takes the theme.
-- [x] Unit and end-to-end tests; `DESIGN.md`, `UI_DESIGN.md`.
+- [x] A test measures every pairing the app uses, from the stylesheet.
+- [x] Fix what fails; add the light theme's card shadow left from H2.
 
 ### Acceptance criteria
 
-- The toggle changes the theme at once and it survives a reload, with no dark flash.
-- Settings previews; leaving without saving goes back.
-- Log in and reset pages stay dark. A failed save goes back and says so.
+- Text pairs at least 4.5:1, control edges and focus ring at least 3:1, in both themes.
 
 ### Result report
 
-214 unit tests, lint and typecheck pass. The full end-to-end run (one worker) passed 84 of 85; the failure was a test
-that expected the old behaviour: with the check in the signed-in layout, an expired session now gets a real 307
-before anything is sent. The test now requires that, and its file passes (4 tests). The light theme was looked at
-on desktop and at 320px. The machine restarted once during a run; the leftover test user was deleted.
+The light theme's placeholder text was 3.3:1; it now uses `--text-muted`. All other measured pairs pass. In dark,
+`--primary` on `--surface` is 2.8:1: it is the fill of a checked box, whose white tick (over 6:1) is what shows the
+state, so the colour is unchanged. Cards have the light theme's soft shadow and dialogs a shadow.
 
-Not done: the soft card shadow for the light theme (`UI_DESIGN.md` 2). Contrast is checked in H3.
+271 unit tests, lint, typecheck and the three `theme` end-to-end tests (port 5000) pass. The full end-to-end suite
+was not run.
 
-**Next:** commit when asked, then H3.
+**Next:** commit when asked, then review Phase H, run the full suite and open its pull request.

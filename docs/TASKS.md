@@ -80,7 +80,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 
 - [x] H1. Settings API and page: session timeout (1 hour or 1 day)
 - [x] H2. Theme toggle: dark default, light option, saved per user
-- [ ] H3. Check both themes for contrast
+- [x] H3. Check both themes for contrast
 
 ## Phase I: Responsive layout and accessibility
 

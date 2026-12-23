@@ -54,7 +54,7 @@ export default async function ActivityPage() {
           {/* Cards on a phone, a table from 640px. Only one of the two is ever displayed. */}
           <ul className="flex flex-col gap-3 sm:hidden">
             {events.map((event) => (
-              <li key={event.id} className="rounded-lg border border-border bg-surface p-3">
+              <li key={event.id} className="rounded-lg border border-border bg-surface p-3 shadow-card">
                 <p className="font-medium">{event.label}</p>
                 <p className="text-sm text-text-muted">
                   <LocalTime iso={event.time} />

@@ -36,7 +36,7 @@ Use CSS variables named like the token. Dark is the default theme. Light is set 
 | `--warning-bg` | #3A2E12 | #FEF3C7 | Warning banner background |
 | `--success` | #34D399 | #047857 | Success toast text, copied state |
 
-Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text). Do not use color alone to show an error. Always add an icon or a text label.
+Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text), placeholders included, which use `--text-muted`. Do not use color alone to show an error. Always add an icon or a text label.
 
 ### 2.2 Typography
 
