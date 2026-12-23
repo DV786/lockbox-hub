@@ -1,7 +1,8 @@
-# Test: G1. Audit writer helper
+# Test: G2. Write login success and failure events
 
-Run commands from the repo root.
+Run commands from the repo root. Test 3 needs `npm run dev` on port 5000.
 
-- [x] **1.** `npm test -- audit-log` Expected: all pass.
+- [x] **1.** `npm test -- login` Expected: all pass.
 - [x] **2.** `npm test`, `npm run lint`, `npm run typecheck` Expected: no errors.
-- [x] **3.** One event written to the live database and deleted again. Expected: it is stored as sent.
+- [x] **3.** On port 5000, with a test user: wrong password, unverified email, unknown email, right password, then
+  tries until blocked. Expected: the events in the acceptance criteria, with the IP and browser; test rows deleted.

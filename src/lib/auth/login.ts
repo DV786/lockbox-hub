@@ -29,7 +29,8 @@ export async function loginParams(email: string): Promise<{ kdfSalt: string; kdf
   };
 }
 
-// Null for an unknown email and for a wrong key: the caller cannot tell them apart.
+// No user for an unknown email and for a wrong key: the caller cannot tell them apart. The id is only for the
+// audit log, and is null for an unknown email.
 export async function authenticate(email: string, authKey: Uint8Array) {
   const [user] = await db
     .select({
@@ -43,5 +44,5 @@ export async function authenticate(email: string, authKey: Uint8Array) {
     .where(eq(users.email, email));
 
   const matches = await verifyAuthKey(authKey, user?.authHash ?? (await getUnknownUserHash()));
-  return user && matches ? user : null;
+  return { userId: user?.id ?? null, user: user && matches ? user : null };
 }
