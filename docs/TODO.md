@@ -1,26 +1,33 @@
 # TODO: Current step
 
-## F4. Reset tests
+## F5. A reset verifies the email
 
 ### Goal
 
-Tests show that an expired link fails, a used link fails and the vault is empty after a reset.
+The owner of an address can take it back from someone else who signed up with it.
+
+### Inputs
+
+- `TASKS.md` F5; `DESIGN.md` 4.6.
 
 ### Skills used
 
-None: the tests were written with F3; this step checks that they catch a broken reset.
+None: one field in the reset transaction.
 
 ### Exact actions
 
-- [x] Disable the expiry check, the used check and the vault deletion in turn, and run the reset tests.
+- [x] `confirmReset` marks the email verified; `DESIGN.md` says so.
+- [x] End-to-end test with an unverified account.
 
 ### Acceptance criteria
 
-- Each disabled safeguard makes at least one test fail.
+- After a reset an unverified account can log in.
+- An already verified account keeps its original verification time.
 
 ### Result report
 
-Expiry ignored: 3 tests failed. Used links accepted: 4 failed. Vault not deleted: 1 failed. The code was restored; 188
-unit and 70 end-to-end tests, lint, typecheck and build pass, no test user left. No code or test changed.
+Done. 188 unit tests, lint, typecheck and build pass. The full end-to-end suite passed once with this change (exit code
+0); later runs were cut short by the machine crashing (Windows memory errors), so it was not repeated. Test users that
+the crashes left behind were deleted. Reset tests that wait on key derivation and the database now allow 25 seconds.
 
-**Next:** commit when asked, then F5.
+**Next:** commit when asked, then the Phase F review and pull request.

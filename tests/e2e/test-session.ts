@@ -24,6 +24,7 @@ export type TestSession = {
   addResetToken: (options?: { minutes?: number; used?: boolean }) => Promise<string>;
   killResetTokens: () => Promise<void>;
   itemCount: () => Promise<number>;
+  verifiedAt: () => Promise<number | null>;
 };
 
 export const test = base.extend<{ session: TestSession }>({
@@ -46,6 +47,10 @@ export const test = base.extend<{ session: TestSession }>({
       await provide({
         logIn: addCookie,
         email,
+        verifiedAt: async () => {
+          const [row] = await sql`select email_verified_at from users where id = ${user.id}`;
+          return row.email_verified_at && new Date(row.email_verified_at).getTime();
+        },
         itemCount: async () => (await sql`select 1 from vault_items where user_id = ${user.id}`).length,
         addResetToken: async ({ minutes = 30, used = false } = {}) => {
           const link = randomBytes(32).toString("base64url");

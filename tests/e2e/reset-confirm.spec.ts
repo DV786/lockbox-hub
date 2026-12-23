@@ -3,6 +3,8 @@ import { expect, test } from "./test-session";
 
 // Nothing is faked: real key derivation, real API, real database.
 const PASSWORD = "a new master password for the test";
+// Key derivation plus several round trips to the database: often more than the default 5 seconds.
+const SLOW = { timeout: 25_000 };
 
 test.beforeEach(async ({ page }) => {
   // Each test counts as its own visitor, so runs do not use up each other's limit.
@@ -10,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("resets the password, empties the vault and ends sessions", async ({ page, context, session }) => {
+  const verified = await session.verifiedAt();
   await session.addItem(new Uint8Array(32), new Uint8Array(12));
   const token = await session.addResetToken();
 
@@ -19,9 +22,11 @@ test("resets the password, empties the vault and ends sessions", async ({ page, 
   await page.getByLabel("Confirm new master password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Reset and delete my logins" }).click();
 
-  await expect(page).toHaveURL(/\/login\?reset=1$/);
+  await expect(page).toHaveURL(/\/login\?reset=1$/, SLOW);
   expect(await session.exists()).toBe(false);
   expect(await session.itemCount()).toBe(0);
+  // Already verified: the date stays.
+  expect(await session.verifiedAt()).toBe(verified);
 
   // The link is used up.
   await page.goto(`/reset/${token}`);
@@ -33,7 +38,7 @@ test("resets the password, empties the vault and ends sessions", async ({ page, 
   await page.getByLabel("Email").fill(session.email);
   await page.getByLabel("Master password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByRole("heading", { name: "No logins yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No logins yet" })).toBeVisible(SLOW);
 });
 
 test("a used or expired link changes nothing", async ({ page, session }) => {
@@ -71,4 +76,21 @@ test("one link used twice at once resets only once", async ({ page, session }) =
     page.request.post("/api/auth/reset/confirm", { headers: { "x-forwarded-for": randomUUID() }, data });
   const statuses = (await Promise.all([post(), post()])).map((response) => response.status());
   expect(statuses.sort()).toEqual([200, 400]);
+});
+
+// Someone else may have signed up with the address: the reset proves who owns it.
+test("an unverified account can log in after its reset", async ({ page, session }) => {
+  await session.unverify();
+  await page.goto(`/reset/${await session.addResetToken()}`);
+  await page.getByRole("checkbox").check();
+  await page.getByLabel("New master password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm new master password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Reset and delete my logins" }).click();
+  await expect(page).toHaveURL(/\/login\?reset=1$/, SLOW);
+  expect(await session.verifiedAt()).not.toBeNull();
+
+  await page.getByLabel("Email").fill(session.email);
+  await page.getByLabel("Master password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByRole("heading", { name: "No logins yet" })).toBeVisible(SLOW);
 });

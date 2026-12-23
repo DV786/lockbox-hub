@@ -1,7 +1,7 @@
 // Server only: password reset links (docs/DESIGN.md 4.6: 30 minutes, single use, only the newest works).
 import "server-only";
 
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { passwordResetTokens as tokens, sessions, users, vaultItems } from "@/lib/db/schema";
 import { appUrl } from "@/lib/email/app-url";
@@ -68,6 +68,8 @@ export async function confirmReset(token: string, keys: NewKeys) {
         kdfSalt: keys.kdfSalt,
         kdfParams: JSON.stringify(keys.kdfParams),
         wrappedVaultKey: keys.wrappedVaultKey,
+        // The emailed link proves who owns the address. An earlier verification keeps its date.
+        emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`,
       })
       .where(eq(users.id, used.userId))
       .returning({ email: users.email });

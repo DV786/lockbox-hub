@@ -218,7 +218,7 @@ save wins. The edit form is at `/vault/[id]/edit`.
    sends `POST /api/auth/reset/confirm` `{ token, kdfSalt, kdfParams, authKey, wrappedVaultKey }`: 200, or 400
    `invalid_token`.
 5. Server verifies the token, deletes all vault_items for the user, updates the user row with the new values, and marks the token used.
-6. All existing sessions for that user are deleted.
+6. All existing sessions for that user are deleted, and the email is marked verified if it was not.
 
 ### 4.7 Other controls
 - Rate limit login and reset endpoints per IP and per account. Fixed windows: log in 5 per email and 20 per IP in 15
