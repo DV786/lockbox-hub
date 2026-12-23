@@ -179,7 +179,8 @@ deadline the browser asks, and on 401 it clears the vault key and opens `/login?
 3. Browser derives the auth key and sends it.
 4. Server checks it against auth_hash, creates a session, and sets the cookie.
 5. Server returns wrapped_vault_key. Browser unwraps the vault key with the wrap key and keeps it in memory only.
-6. Login success or failure is written to audit_logs.
+6. Login success or failure is written to audit_logs. An audit event that cannot be saved never fails the action it
+   records: the server logs a fixed message and carries on.
 
 ### 4.4 Vault item flow
 - Save: browser encrypts the item JSON with the vault key and a new IV, then sends encrypted_payload and iv.

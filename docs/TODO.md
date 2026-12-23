@@ -1,30 +1,32 @@
 # TODO: Current step
 
-## Phase F review fix
+## G1. Audit writer helper
 
 ### Goal
 
-A log in that overlaps a password reset gets no session.
+One server function that saves an audit event, for G2 and G3 to call.
+
+### Inputs
+
+`DESIGN.md` `audit_logs` table (already migrated) and login flow; `PRD.md` 4.4.
 
 ### Skills used
 
-- `code-reviewer`: found it.
+None: a small helper that follows the existing database code.
 
 ### Exact actions
 
-- [x] `createSession` checks, under a share lock, that the password hash is still the one that was verified.
-- [x] Unit and end-to-end tests; `DESIGN.md`.
+- [x] `src/lib/audit/log.ts`: `logEvent` stores the event with the IP and browser.
+- [x] Unit tests; note the failure behaviour in `DESIGN.md`.
 
 ### Acceptance criteria
 
-- The end-to-end test failed before the fix (200) and passes now (401, no session).
+- A saved event has the user, type, item, IP and browser, and nothing else from the request.
+- A failed save does not fail the action, and the server logs a fixed message only (user's choice).
 
 ### Result report
 
-189 unit tests, lint and typecheck pass; the five reset end-to-end tests pass with one worker. The full end-to-end
-suite passed afterwards with one worker (72 tests).
+`logEvent` is written; nothing calls it yet. 192 unit tests, lint and typecheck pass, and one real event was stored and
+deleted again. `requestDevice` in `session.ts` now gives both sessions and events the IP and browser.
 
-Not fixed: if the connection drops just after a reset, the page shows a general error and a retry says the link is no
-longer valid, although the new password works.
-
-**Next:** merge pull request 9 into `develop`.
+**Next:** G2, record log in success and failure.
