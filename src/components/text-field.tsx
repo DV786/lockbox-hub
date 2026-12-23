@@ -16,13 +16,14 @@ export function TextField({ label, error, trailing, className = "", ...props }: 
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <div className="flex gap-2">
+      {/* With large text the trailing buttons move below the input. */}
+      <div className="flex flex-wrap gap-2">
         <input
           {...props}
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`min-h-11 min-w-0 flex-1 rounded-lg border border-border-input bg-surface-2 px-3 aria-invalid:border-danger ${className}`}
+          className={`min-h-11 min-w-0 flex-[1_1_7rem] rounded-lg border border-border-input bg-surface-2 px-3 aria-invalid:border-danger ${className}`}
         />
         {trailing}
       </div>

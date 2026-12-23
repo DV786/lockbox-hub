@@ -88,7 +88,11 @@ export function VaultList() {
 
   if (items.length === 0) {
     return (
-      <EmptyState heading="No logins yet" text="Add your first login to get started.">
+      <EmptyState
+        heading="No logins yet"
+        text="Add your first login to get started."
+        as={pathname === "/vault" ? "h2" : "p"}
+      >
         {addLogin}
       </EmptyState>
     );
@@ -96,8 +100,22 @@ export function VaultList() {
 
   return (
     <>
-      {addLogin}
-      <ul className="flex flex-col gap-1">
+      {/* From 640px a button above the list, on a phone a floating one (docs/UI_DESIGN.md 3.2). */}
+      <div className="max-sm:hidden">{addLogin}</div>
+      <Link
+        href="/vault/new"
+        onClick={guardedClick(router, "/vault/new")}
+        aria-label="Add login"
+        data-fab
+        className="fixed right-4 bottom-4 flex size-14 items-center justify-center rounded-pill bg-primary text-primary-text shadow-lg sm:hidden"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </Link>
+      {/* Room to scroll the last row clear of the floating button. */}
+      {/* The padding keeps the focus ring of a row from being cut off where the list scrolls. */}
+      <ul className="flex flex-col gap-1 max-sm:pb-18 lg:-m-1 lg:min-h-0 lg:overflow-y-auto lg:p-1">
         {items.map((item) => (
           <VaultListItem
             key={item.id}

@@ -19,7 +19,7 @@ export function VaultListItem({
         prefetch={false}
         onClick={onClick}
         aria-current={selected ? "page" : undefined}
-        className="flex min-h-14 items-center gap-3 rounded-lg p-2 hover:bg-surface-2 focus-visible:bg-surface-2 aria-[current=page]:bg-surface-2"
+        className="flex min-h-14 items-center sm:max-lg:min-h-16 gap-3 rounded-lg p-2 hover:bg-surface-2 focus-visible:bg-surface-2 aria-[current=page]:bg-surface-2"
       >
         <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-2 font-medium">
           {name === null ? "!" : [...name][0]?.toUpperCase()}

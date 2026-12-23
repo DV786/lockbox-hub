@@ -9,17 +9,27 @@ const variants = {
 } as const;
 
 export const buttonClass = (variant: keyof typeof variants = "primary", fullWidth = true) =>
-  `inline-flex min-h-11 ${fullWidth ? "w-full" : ""} cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-medium disabled:cursor-default disabled:opacity-70 ${variants[variant]}`;
+  `inline-flex min-h-11 ${fullWidth ? "w-full" : ""} cursor-pointer items-center justify-center gap-2 rounded-lg px-4 font-medium disabled:cursor-default disabled:opacity-70 aria-disabled:cursor-default aria-disabled:opacity-70 ${variants[variant]}`;
 
 export function Button({
   variant,
   loading = false,
-  disabled,
   children,
+  onClick,
+  "aria-disabled": ariaDisabled,
   ...props
 }: ComponentProps<"button"> & { variant?: keyof typeof variants; loading?: boolean }) {
+  // Not the disabled attribute, which would drop the keyboard focus. The click is cancelled instead, and with it
+  // the submit, including one made with Enter in a field.
+  const off = loading || Boolean(ariaDisabled);
+
   return (
-    <button {...props} disabled={disabled || loading} className={buttonClass(variant)}>
+    <button
+      {...props}
+      aria-disabled={off || undefined}
+      onClick={off ? (event) => event.preventDefault() : onClick}
+      className={buttonClass(variant)}
+    >
       {loading && (
         <span
           aria-hidden="true"

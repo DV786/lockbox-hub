@@ -68,7 +68,7 @@ Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text), place
 | Name | Width | Layout |
 |---|---|---|
 | Phone | below 640px | One column. Item detail opens as a new full screen. |
-| Tablet | 640px to 1023px | One column wider, with bigger cards. |
+| Tablet | 640px to 1023px | Vault screens: one centred column, 600px max, with 64px list rows. |
 | Desktop | 1024px and up | Two panes: list on the left, detail on the right. |
 
 Max content width on desktop: 1200px, centered.
@@ -175,6 +175,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 - **Purpose:** see all saved logins and copy from them.
 - **Desktop layout (two panes):**
   - Left pane (360px wide): page heading "Vault", list of login items, "Add login" button at the top of the pane.
+  - The list scrolls on its own, so choosing a login keeps the heading, the button and your place in the list.
   - Right pane: item detail for the selected item, or an empty state if none is selected: "Select a login to see its details."
 - **Phone layout:** full-width list. Tapping an item opens the item detail screen. Floating Add login button.
 - **List item (VaultListItem):**
@@ -279,6 +280,11 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Link "Go to home page" (goes to `/`)
 - **Layout:** centered on `--bg`, no top bar.
 
+### 4.13 Error screens
+
+- **Purpose:** shown when a page or a login cannot load.
+- **Parts:** the danger banner and "Retry". A heading "Something went wrong" that only screen readers get, so the page still has its `h1`.
+
 ## 5. Components
 
 Build these once and reuse them. Names are for code and must match the component names in the project.
@@ -327,6 +333,7 @@ Build these once and reuse them. Names are for code and must match the component
 - **Clipboard:** after copy, the app clears the clipboard after 30 seconds if it still holds the copied value. Show the toast text from 4.7.
 - **Destructive actions:** always use a confirm dialog (the reset page confirms with its checkbox instead, 4.5). Reset and delete use the danger color.
 - **Keyboard shortcuts:** none in v1. Do not add them without a design review.
+- **Focus:** when a page change removes the focused control, focus moves to the new page's heading. A button that is busy or has nothing to do stays focusable. Closing a message returns focus to where it was.
 - **Animations:** short fades only (150 to 200ms). Respect `prefers-reduced-motion` and remove motion when it is set.
 
 ## 8. Accessibility checklist for every screen

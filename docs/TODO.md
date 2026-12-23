@@ -1,35 +1,35 @@
 # TODO: Current step
 
-## Phase H review fixes
+## I5. Run an accessibility check tool and fix critical issues
 
 ### Goal
 
-Fix the four findings from the Phase H review.
+An automated checker finds no critical or serious problem on any screen, in both themes.
 
 ### Inputs
 
-The review of `develop...phase-h-settings`.
+`UI_DESIGN.md` 4 and 8. Decision: add `@axe-core/playwright` (dev dependency, MPL-2.0).
 
 ### Skills used
 
-- `code-reviewer`: the review that found them.
+None.
 
 ### Exact actions
 
-- [x] `src/app/error.tsx`, for errors in the signed-in layout.
-- [x] Phone menu: give focus back on Escape, close on any page change.
-- [x] An activity ping or log in that overlaps a save uses the new timeout.
-- [x] Settings saves the theme and timeout together.
+- [x] Add `tests/e2e/a11y.spec.ts`: every screen, WCAG 2.2 AA and best-practice rules.
+- [x] Fix critical and serious findings; record the rest.
 
 ### Acceptance criteria
 
-- The menu and overlap tests fail before the fix and pass after it.
+- No axe violations of critical or serious impact.
 
 ### Result report
 
-Both did. 271 unit tests, lint and typecheck pass. The full end-to-end run (one worker) passed 85 of 86; the failure
-was `a live session opens the vault until it expires`, which did not wait for the list to load before expiring the
-session. It now does, and `route-protection` passed 20 of 20 (5 repeats). The error screen was checked by making the
-layout throw once. An activity ping now takes a transaction, so a few more database round trips.
+axe-core 4.14 found no violations of any impact on any screen it scanned, so no app code changed. Signed-out pages
+were checked in the dark theme; signed-in screens, dialogs, the toast and the phone menu in both. Loading screens
+were not scanned.
 
-**Next:** commit when asked, then open the Phase H pull request.
+271 unit tests, lint, typecheck and 99 end-to-end tests pass. An automated check finds only part of what matters:
+it does not replace a try with a real screen reader, which has not been done.
+
+**Next:** commit when asked, then the Phase I review.

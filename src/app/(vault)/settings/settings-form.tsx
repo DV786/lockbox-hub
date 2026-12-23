@@ -87,7 +87,7 @@ export function SettingsForm({ timeout }: { timeout: Timeout }) {
         onChange={setChosen}
       />
       <RadioGroup legend="Appearance" name="theme" options={THEMES} value={theme.shown} onChange={setPreview} />
-      <Button type="submit" disabled={!ready || !(changed.timeout || changed.theme)} loading={saving}>
+      <Button type="submit" disabled={!ready} aria-disabled={!(changed.timeout || changed.theme)} loading={saving}>
         Save settings
       </Button>
     </form>

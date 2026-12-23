@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RouteFocus } from "./route-focus";
 import { SessionWatcher } from "./session-watcher";
 import { ThemeRoot, type Theme } from "./theme";
 import { Toaster } from "./toast";
@@ -8,6 +9,7 @@ export function AppShell({ theme, children }: { theme: Theme; children: ReactNod
   return (
     <ThemeRoot initial={theme}>
       <SessionWatcher />
+      <RouteFocus />
       <TopBar />
       {children}
       <Toaster />
