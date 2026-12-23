@@ -209,7 +209,8 @@ save wins. The edit form is at `/vault/[id]/edit`.
 - Session expires after the user setting (1 hour or 1 day). Idle timeout is refreshed on activity.
 - Signed-in pages (`/vault`, `/settings`, `/activity`): `src/proxy.ts` redirects when there is no cookie, and each page
   calls `requireSession()` to check it against the database. API routes check the session themselves.
-- On timeout or logout, the browser clears the vault key from memory.
+- On timeout or logout, the browser clears the vault key from memory. The log in page also clears the key and any
+  copied password when it opens, because a server redirect reaches it without a page load.
 - After a reload or in a new tab the session cookie exists but the key does not. The vault page then logs out and
   opens `/login?locked=1`.
 

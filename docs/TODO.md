@@ -1,36 +1,30 @@
 # TODO: Current step
 
-## G4. Activity page
+## Phase G review fix
 
 ### Goal
 
-A signed-in user can see their own security events.
-
-### Inputs
-
-`UI_DESIGN.md` 3.1 and 4.11; `audit_logs`.
+A session that ended elsewhere leaves no vault key or copied password behind.
 
 ### Skills used
 
-- `nextjs-best-practices`: Server Component for the page, with its own `loading.tsx` and `error.tsx`.
+- `code-reviewer`: found it.
 
 ### Exact actions
 
-- [x] `/activity`: latest 100 events (user's choice), table from 640px and cards on a phone.
-- [x] Activity link in the top bar.
-- [x] Unit and end-to-end tests; `DESIGN.md`.
+- [x] The log in page clears the vault key and the copied password when it opens.
+- [x] End-to-end test; `DESIGN.md`.
 
 ### Acceptance criteria
 
-- Only the user's own events, newest first, with the event, local time, browser and IP.
-- Empty, loading and error states; no overflow at 320px.
-- Opening the page does not lock the vault.
+- The test failed before the fix (Back opened the vault) and passes now (`/login?locked=1`).
 
 ### Result report
 
-207 unit tests, lint and typecheck pass; the four `activity` end-to-end tests pass against port 5000, and the page
-was looked at at 1280px and 320px. The loading and error states were not exercised. The full suite was not run.
+207 unit tests, lint and typecheck pass; the 16 activity, log in and copy end-to-end tests pass against port 5000.
+The full suite passed (78 tests) on `66208d0`, before this fix, and was not run again.
 
-On a phone the Activity link sits in the top bar; the menu in `UI_DESIGN.md` 3.1 comes with I1.
+Known limit, left for v1: the Activity page shows 100 events and view reports have no limit, so someone using the
+account can push older events, such as their own log in, off the page. The events stay in the database.
 
-**Next:** commit when asked, then review Phase G and run the full suite before its pull request.
+**Next:** commit when asked, then the Phase G pull request into `develop`.

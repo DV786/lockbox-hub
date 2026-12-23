@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test-session";
+import { addLogin, expect, test } from "./test-session";
 
 const CHROME = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
 const rows = (page: Page) => page.getByRole("table").getByRole("row");
@@ -58,4 +58,28 @@ test("the top bar link keeps the vault open", async ({ page, session }) => {
 
   await page.getByRole("link", { name: "Lockbox Hub" }).click();
   await expect(page).toHaveURL(/\/vault$/);
+});
+
+// The server's redirect changes the page without reloading it, so the log in page has to forget the key itself.
+test("a session that ended elsewhere leaves no key or copied password", async ({ page, context, session }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.route("**/api/vault/items", (route) => route.fulfill({ status: 500, json: {} }));
+  const key = await session.openVault(page);
+  await addLogin(session, key, { name: "Bank", url: "", username: "", password: "bank-secret" });
+  await page.unroute("**/api/vault/items");
+  await page.getByRole("button", { name: "Retry" }).click();
+  await page.getByRole("listitem").getByRole("link", { name: "Bank" }).click();
+  await page.getByRole("button", { name: "Copy password" }).click();
+  await expect(page.getByText("Password copied.")).toBeVisible();
+
+  await session.expire();
+  await page.getByRole("link", { name: "Activity" }).click();
+  await expect(page).toHaveURL(/\/login\?expired=1$/);
+  // Well before the copy's own 30 seconds are up.
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()), { timeout: 10_000 }).toBe("");
+
+  // With the session back, only a forgotten key stands between Back and the vault.
+  await session.revive();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/login\?locked=1$/);
 });
