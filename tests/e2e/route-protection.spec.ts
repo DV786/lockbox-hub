@@ -20,11 +20,12 @@ test("a made up cookie does not open the vault", async ({ page, context }) => {
 });
 
 test("a live session opens the vault until it expires", async ({ page, session }) => {
-  // The page reports activity when it opens. Wait for that reply: if it were still on its way when the
-  // session expires, the page would log itself out and drop the cookie before the next visit.
+  // The page reports activity and loads the list when it opens. Wait for both replies: if either were still on its
+  // way when the session expires, the page would log itself out and drop the cookie before the next visit.
   const reported = page.waitForResponse("**/api/auth/session");
+  const listed = page.waitForResponse("**/api/vault/items");
   await session.openVault(page);
-  await reported;
+  await Promise.all([reported, listed]);
 
   await session.expire();
   await page.goto("/vault");

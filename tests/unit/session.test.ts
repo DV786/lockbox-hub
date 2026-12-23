@@ -4,17 +4,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // The database is faked. The real expiry rules are checked against the database by hand.
 const fake = vi.hoisted(() => ({ found: [] as unknown[], updated: [] as unknown[], set: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/db/client", () => ({
-  db: {
-    select: () => ({ from: () => ({ innerJoin: () => ({ where: async () => fake.found }) }) }),
-    update: () => ({
-      set: (values: unknown) => {
-        fake.set(values);
-        return { where: () => ({ returning: async () => fake.updated }) };
-      },
-    }),
-  },
-}));
+vi.mock("@/lib/db/client", () => {
+  const update = () => ({
+    set: (values: unknown) => {
+      fake.set(values);
+      return { where: () => ({ returning: async () => fake.updated }) };
+    },
+  });
+  // The locked read of the user's timeout, inside the transaction that extends a session.
+  const locked = () => ({ from: () => ({ where: () => ({ for: async () => fake.found }) }) });
+  return {
+    db: {
+      select: () => ({ from: () => ({ innerJoin: () => ({ where: async () => fake.found }) }) }),
+      transaction: async (run: (tx: object) => unknown) => run({ select: locked, update }),
+    },
+  };
+});
 
 const { GET, POST } = await import("@/app/api/auth/session/route");
 

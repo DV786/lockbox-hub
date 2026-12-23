@@ -40,6 +40,8 @@ export type TestSession = {
   // Changes the password hash in a transaction left open, as a reset in progress would. Returns its commit.
   holdPasswordChange: () => Promise<() => Promise<void>>;
   verifiedAt: () => Promise<number | null>;
+  // Saves a 1 hour timeout in a transaction left open, as a settings save in progress would. Returns its commit.
+  holdTimeoutChange: () => Promise<() => Promise<void>>;
 };
 
 export const test = base.extend<{ session: TestSession }>({
@@ -57,6 +59,18 @@ export const test = base.extend<{ session: TestSession }>({
         { name: "session", value: token, domain: "localhost", path: "/", httpOnly: true, secure: true, sameSite: "Strict" },
       ]);
 
+    const holdOpen = async (...statements: string[]) => {
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+      const client = await pool.connect();
+      await client.query("begin");
+      for (const statement of statements) await client.query(statement, [user.id]);
+      return async () => {
+        await client.query("commit");
+        client.release();
+        await pool.end();
+      };
+    };
+
     try {
       await sql`insert into sessions (user_id, token_hash, expires_at) values (${user.id}, ${tokenHash}, now() + interval '1 hour')`;
       await provide({
@@ -67,17 +81,12 @@ export const test = base.extend<{ session: TestSession }>({
           return row.email_verified_at && new Date(row.email_verified_at).getTime();
         },
         sessionCount: async () => (await sql`select 1 from sessions where user_id = ${user.id}`).length,
-        holdPasswordChange: async () => {
-          const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-          const client = await pool.connect();
-          await client.query("begin");
-          await client.query("update users set auth_hash = 'changed' where id = $1", [user.id]);
-          return async () => {
-            await client.query("commit");
-            client.release();
-            await pool.end();
-          };
-        },
+        holdPasswordChange: () => holdOpen("update users set auth_hash = 'changed' where id = $1"),
+        holdTimeoutChange: () =>
+          holdOpen(
+            "update users set session_timeout = '1h' where id = $1",
+            "update sessions set expires_at = now() + interval '59 minutes' where user_id = $1",
+          ),
         events: async () =>
           (await sql`select event_type, item_id from audit_logs where user_id = ${user.id} order by created_at`).map(
             (row) => `${row.event_type} ${row.item_id}`,

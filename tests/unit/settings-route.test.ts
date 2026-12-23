@@ -1,14 +1,11 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => ({ find: vi.fn(), change: vi.fn(), refresh: vi.fn(), set: vi.fn() }));
+const fake = vi.hoisted(() => ({ find: vi.fn(), save: vi.fn(), refresh: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/db/client", () => ({
-  db: { update: () => ({ set: (values: unknown) => ({ where: async () => fake.set(values) }) }) },
-}));
 vi.mock("@/lib/auth/session", () => ({
   findSession: fake.find,
-  changeTimeout: fake.change,
+  saveSettings: fake.save,
   refreshSession: fake.refresh,
   SESSION_COOKIE: "session",
 }));
@@ -34,14 +31,13 @@ describe("PUT /api/settings", () => {
   it("saves the timeout for the session's user and renews the cookie", async () => {
     const response = await put({ sessionTimeout: "1h" });
     expect(response.status).toBe(200);
-    expect(fake.change).toHaveBeenCalledWith("user-id", "1h");
+    expect(fake.save).toHaveBeenCalledWith("user-id", { sessionTimeout: "1h" });
     expect(response.headers.get("set-cookie")).toContain("Max-Age=3600");
   });
 
-  it("saves the theme without touching the sessions", async () => {
-    expect((await put({ theme: "light" })).status).toBe(200);
-    expect(fake.set).toHaveBeenCalledWith({ theme: "light" });
-    expect(fake.change).not.toHaveBeenCalled();
+  it("saves both settings in one call, so neither is saved alone", async () => {
+    expect((await put({ theme: "light", sessionTimeout: "1h" })).status).toBe(200);
+    expect(fake.save).toHaveBeenCalledExactlyOnceWith("user-id", { theme: "light", sessionTimeout: "1h" });
   });
 
   it.each([
@@ -52,6 +48,6 @@ describe("PUT /api/settings", () => {
     ["a user id from the browser", { sessionTimeout: "1h", userId: "other" }, "session=abc", 400],
   ])("changes nothing with %s", async (_name, body, cookie, status) => {
     expect((await put(body, cookie)).status).toBe(status);
-    expect(fake.change).not.toHaveBeenCalled();
+    expect(fake.save).not.toHaveBeenCalled();
   });
 });

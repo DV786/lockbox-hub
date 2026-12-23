@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { Banner } from "./banner";
 import { buttonClass } from "./button";
 import { askToLeave, guardedClick } from "./leave-guard";
@@ -21,6 +21,20 @@ export function TopBar() {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  // The menu closes on any page change, back and forward included.
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
+
+  // Focus may be on an item that is about to be hidden.
+  function closeOnEscape(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !open) return;
+    setOpen(false);
+    menuButton.current?.focus();
+  }
 
   async function click() {
     setFailed(false);
@@ -32,11 +46,14 @@ export function TopBar() {
   }
 
   return (
-    <header className="border-b border-border bg-surface" onKeyDown={(event) => event.key === "Escape" && setOpen(false)}>
+    <header className="border-b border-border bg-surface" onKeyDown={closeOnEscape}>
       <div className="relative mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between px-4">
         <Link
           href="/vault"
-          onClick={guardedClick(router, "/vault")}
+          onClick={(event) => {
+            setOpen(false);
+            guardedClick(router, "/vault")(event);
+          }}
           className="inline-flex min-h-11 items-center font-semibold"
         >
           Lockbox Hub
@@ -45,6 +62,7 @@ export function TopBar() {
           <ThemeToggle />
           {/* Phones get a menu button. From 640px the same items sit in the bar. */}
           <button
+            ref={menuButton}
             type="button"
             aria-expanded={open}
             aria-controls="top-menu"

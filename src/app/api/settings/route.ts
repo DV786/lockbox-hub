@@ -1,8 +1,5 @@
-import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-import { changeTimeout, findSession, refreshSession, SESSION_COOKIE } from "@/lib/auth/session";
-import { db } from "@/lib/db/client";
-import { users } from "@/lib/db/schema";
+import { findSession, refreshSession, saveSettings, SESSION_COOKIE } from "@/lib/auth/session";
 import { readJson } from "@/lib/validation/request";
 import { settingsSchema } from "@/lib/validation/settings";
 
@@ -20,9 +17,7 @@ export async function PUT(request: NextRequest) {
     const input = await readJson(request, settingsSchema);
     if (!input) return NextResponse.json({ error: "invalid_input" }, { status: 400 });
 
-    const { theme, sessionTimeout } = input;
-    if (theme) await db.update(users).set({ theme }).where(eq(users.id, session.userId));
-    if (sessionTimeout) await changeTimeout(session.userId, sessionTimeout);
+    await saveSettings(session.userId, input);
     // Saving is activity: this session now ends one new timeout from now, and its cookie follows.
     const cookie = await refreshSession(token);
     if (!cookie) return noSession();
