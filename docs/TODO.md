@@ -1,14 +1,14 @@
 # TODO: Current step
 
-## J5. Confirm no plain-text passwords in database rows or server logs
+## K5. Write a short launch checklist and usage limit check
 
 ### Goal
 
-No master password, saved password or login detail appears in any table, in the server's output or in any request.
+A short record of what is checked, what is not, and how close the app is to the free plan limits.
 
 ### Inputs
 
-`TASKS.md` J5, `DESIGN.md` 4, `CLAUDE.md` (never log passwords, keys or request bodies).
+`TASKS.md` K5, `REQUIREMENTS.md` (free Vercel and Neon plans for about 100 users), current plan pages.
 
 ### Skills used
 
@@ -16,24 +16,14 @@ None.
 
 ### Exact actions
 
-- [x] Check every log call in `src`.
-- [x] Add `tests/e2e/no-plaintext.spec.ts`.
-- [x] Watch it in a visible browser.
+- [x] Read the current Vercel Hobby and Neon Free limits.
+- [x] Measure database size and Vercel usage.
+- [x] Write `docs/LAUNCH.md`.
 
 ### Acceptance criteria
 
-- Unique marker secrets are not found as text, hex or base64 in the database, the log or the requests.
+- Every limit that applies is listed with its source figure; unmeasured values are marked as such.
 
 ### Result report
 
-No plain-text secret was found. The check used unique master passwords (right, wrong and new), a saved password
-before and after editing, and the login's name and username, through sign up, log in, save, view, edit, log out and
-reset. Every table, the server's output and every browser request were searched. Every log call in `src` prints a
-fixed message, except the development-only one that prints an email's link when Gmail is not set up.
-
-271 unit tests, lint, typecheck and 104 end-to-end tests pass, the full run in visible Edge. After that run, the new
-test's cleanup was moved so it also runs after a timeout; its file then passed again.
-
-Not covered: Vercel's and Neon's own logs, which only exist after deployment.
-
-**Next:** commit when asked, then the Phase J review.
+2026-12-24. `docs/LAUNCH.md` written. Neon compute hours were not measured (console not checked). Capacity for 100 users is an estimate, so the `REQUIREMENTS.md` line stays unticked.
