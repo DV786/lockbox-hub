@@ -1,7 +1,7 @@
-# Test: J5. No plain-text passwords
+# Test: K1. Vercel project
 
-Run commands from the repo root.
+Check in the Vercel dashboard.
 
-- [x] **1.** `npx playwright test no-plaintext` Expected: passes.
-- [x] **2.** `npm test`, `npm run lint`, `npm run typecheck` Expected: no errors.
-- [x] **3.** `npm run test:e2e` Expected: all pass. Run in visible Edge this time.
+- [x] **1.** Project settings, Git. Expected: connected to `DV786/lockbox-hub`, production branch `main`.
+- [x] **2.** Team or account plan. Expected: Hobby.
+- [x] **3.** Project settings, Build. Expected: framework preset Next.js, default commands.

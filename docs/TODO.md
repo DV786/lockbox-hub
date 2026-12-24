@@ -1,14 +1,14 @@
 # TODO: Current step
 
-## J5. Confirm no plain-text passwords in database rows or server logs
+## K1. Create Vercel project linked to the repo (Hobby plan)
 
 ### Goal
 
-No master password, saved password or login detail appears in any table, in the server's output or in any request.
+A Vercel project on the free Hobby plan builds from `DV786/lockbox-hub`, with `main` as production.
 
 ### Inputs
 
-`TASKS.md` J5, `DESIGN.md` 4, `CLAUDE.md` (never log passwords, keys or request bodies).
+`TASKS.md` K1, `DESIGN.md` (hosting: Vercel Hobby, personal use only). The release into `main` is merged (PR 14).
 
 ### Skills used
 
@@ -16,24 +16,21 @@ None.
 
 ### Exact actions
 
-- [x] Check every log call in `src`.
-- [x] Add `tests/e2e/no-plaintext.spec.ts`.
-- [x] Watch it in a visible browser.
+- [x] Sign in to Vercel with GitHub (the user does this).
+- [x] Import the repository; let Vercel reach this repository only.
+- [x] Check: Hobby plan, framework Next.js, production branch `main`.
 
 ### Acceptance criteria
 
-- Unique marker secrets are not found as text, hex or base64 in the database, the log or the requests.
+- The project exists and is linked to the repository. A working build needs the variables set in K2.
 
 ### Result report
 
-No plain-text secret was found. The check used unique master passwords (right, wrong and new), a saved password
-before and after editing, and the login's name and username, through sign up, log in, save, view, edit, log out and
-reset. Every table, the server's output and every browser request were searched. Every log call in `src` prints a
-fixed message, except the development-only one that prints an email's link when Gmail is not set up.
+Done on 2026-12-24.
 
-271 unit tests, lint, typecheck and 104 end-to-end tests pass, the full run in visible Edge. After that run, the new
-test's cleanup was moved so it also runs after a timeout; its file then passed again.
-
-Not covered: Vercel's and Neon's own logs, which only exist after deployment.
-
-**Next:** commit when asked, then the Phase J review.
+- Released `develop` into `main` first (PR 14), because `main` held only the README.
+- Project `lockbox-hub` on team "dv786's projects" (Hobby), connected to `DV786/lockbox-hub`.
+- Production branch `main` (domain `lockbox-hub.vercel.app`), Next.js, root directory `./`.
+- The Vercel GitHub app is installed for this repository only. It has read and write access to the code and settings; remove it under GitHub > Settings > Applications.
+- Nothing is deployed yet and no environment variables are set (K2). The Neon integration was not added: the database already exists.
+- Every push to `main` now deploys to production, and other branches get preview deployments (K2 decides which variables they receive).
