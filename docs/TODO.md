@@ -1,14 +1,14 @@
 # TODO: Current step
 
-## K3. Run migrations on Neon production database
+## K4. Smoke test on the live URL
 
 ### Goal
 
-The production database has the schema in `drizzle/`.
+The deployed app works end to end: sign up, add a login, copy it, log out.
 
 ### Inputs
 
-`TASKS.md` K3, `drizzle/`, the database in `.env.local` (production shares it, see K2).
+`TASKS.md` K4, `main` at b0bc91e, `https://lockbox-hub.vercel.app`.
 
 ### Skills used
 
@@ -16,19 +16,21 @@ None.
 
 ### Exact actions
 
-- [x] Compare the migration files with the ones the database has applied.
-- [x] Compare tables, columns and indexes with the latest snapshot.
-- [x] Run `npm run db:migrate`.
+- [x] Deploy `main` to production.
+- [x] Check the live pages, security headers and that protected routes refuse visitors.
+- [x] The user signs up, verifies by email, logs in, adds a login, copies it and logs out.
+- [x] Check the database holds only ciphertext for that login, and the Vercel runtime logs hold no passwords.
 
 ### Acceptance criteria
 
-- Every migration is applied and no column or index is missing.
+- Every case in `test.md` passes.
 
 ### Result report
 
 2026-12-24.
 
-- Both migrations were already applied; `npm run db:migrate` succeeded and had nothing to add.
-- 46 columns expected and found, none missing or extra. All 6 indexes present.
-- The database has no user accounts.
-- This checks the database in `.env.local`. That the Vercel `DATABASE_URL` points to the same one is confirmed by the K4 smoke test.
+- On the live site: sign up, verification email and link, log in (one wrong password first, refused), add a login, view its password and log out all worked.
+- Copying the password was confirmed in a second log in (copy event recorded at 11:36).
+- The stored item is encrypted bytes with a 12-byte IV; the password hash is Argon2id.
+- Vercel logs show paths and status codes, with no request bodies or passwords.
+- Note: the verification link's token appears in the request log path. It is single-use and already used; only the Vercel account can read the logs.

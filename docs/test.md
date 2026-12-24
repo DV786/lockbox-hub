@@ -1,5 +1,8 @@
-# Test: K3. Production migrations
+# Test: K4. Smoke test on the live URL
 
-- [x] **1.** Hashes of the files in `drizzle/` against `drizzle.__drizzle_migrations`. Expected: 2 files, 2 applied, all matched.
-- [x] **2.** Columns and indexes against `drizzle/meta/0001_snapshot.json`. Expected: none missing.
-- [x] **3.** `npm run db:migrate`. Expected: succeeds.
+- [x] **1.** Open `/`, `/login`, `/signup`. Expected: 200. `/vault` without a session: redirect to `/login`. `/api/vault/items`: 401.
+- [x] **2.** Response headers of `/login`. Expected: nonce CSP without `unsafe-inline` or `unsafe-eval`, HSTS, `X-Frame-Options: DENY`, `nosniff`, `no-referrer`.
+- [x] **3.** Sign up with a real email address. Expected: the verification email arrives and its link opens the live site.
+- [x] **4.** Log in, add a login, copy its password, log out. Expected: each works; `/vault` asks to log in again.
+- [x] **5.** The stored item. Expected: ciphertext only.
+- [x] **6.** Vercel runtime logs. Expected: no passwords or request bodies.
