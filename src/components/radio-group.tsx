@@ -1,4 +1,4 @@
-// docs/UI_DESIGN.md 5: a fieldset with a legend, and clickable labels.
+// docs/V1/UI_DESIGN.md 5: a fieldset with a legend, and clickable labels.
 export function RadioGroup<T extends string>({
   legend,
   help,

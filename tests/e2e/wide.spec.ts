@@ -1,4 +1,4 @@
-// The tablet and desktop layouts (docs/UI_DESIGN.md 2.4 and 4.6).
+// The tablet and desktop layouts (docs/V1/UI_DESIGN.md 2.4 and 4.6).
 import type { BrowserContext, Page } from "@playwright/test";
 import { fakeLogin, logIn } from "./fake-login";
 import { addLogin, expect, test, type TestSession } from "./test-session";

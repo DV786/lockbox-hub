@@ -27,7 +27,7 @@ describe("proxy route protection", () => {
   });
 });
 
-describe("proxy security headers (docs/DESIGN.md section 4.7)", () => {
+describe("proxy security headers (docs/V1/DESIGN.md section 4.7)", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("sets the five required headers", () => {

@@ -1,4 +1,4 @@
-// Keyboard only: the focus is never dropped to the top of the page (docs/UI_DESIGN.md 7 and 8).
+// Keyboard only: the focus is never dropped to the top of the page (docs/V1/UI_DESIGN.md 7 and 8).
 import type { Locator, Page } from "@playwright/test";
 import { fakeLogin, logIn } from "./fake-login";
 import { addLogin, expect, test } from "./test-session";

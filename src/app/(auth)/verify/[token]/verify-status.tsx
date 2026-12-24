@@ -7,7 +7,7 @@ import { Button, buttonClass } from "@/components/button";
 import { ResendVerification } from "@/components/resend-verification";
 import { Spinner } from "@/components/spinner";
 
-// Copy: docs/UI_DESIGN.md 4.2.
+// Copy: docs/V1/UI_DESIGN.md 4.2.
 export function VerifyStatus({ token }: { token: string }) {
   const [status, setStatus] = useState<"verifying" | "verified" | "invalid" | "failed">("verifying");
   const started = useRef(false);

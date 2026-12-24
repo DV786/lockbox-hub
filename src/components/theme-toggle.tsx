@@ -7,7 +7,7 @@ import { showToast } from "./toast";
 
 const noSubscribe = () => () => {};
 
-// docs/UI_DESIGN.md 3.1: changes right away and saves the choice for the account.
+// docs/V1/UI_DESIGN.md 3.1: changes right away and saves the choice for the account.
 export function ThemeToggle() {
   const { saved, shown, setSaved, setPreview } = useTheme();
   const [saving, setSaving] = useState(false);

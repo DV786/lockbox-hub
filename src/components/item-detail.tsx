@@ -9,7 +9,7 @@ import { CopyButton } from "./copy-button";
 import { DeleteLogin } from "./delete-login";
 import { BackToVault, ItemLoader } from "./item-loader";
 
-// docs/UI_DESIGN.md 4.7. Give it a key per item, so nothing shown carries over to the next one.
+// docs/V1/UI_DESIGN.md 4.7. Give it a key per item, so nothing shown carries over to the next one.
 export function ItemDetail({ id }: { id: string }) {
   return (
     <ItemLoader id={id} damagedActions={<DeleteLogin id={id} />}>

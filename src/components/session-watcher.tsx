@@ -12,7 +12,7 @@ const RECHECK_MS = 5 * 60_000;
 const SHORTEST_TIMEOUT_MS = 60 * 60 * 1000;
 
 // Keeps the session alive while the app is used and leaves when the server says it is over
-// (docs/DESIGN.md 4.5). The server decides, so an idle tab cannot end a session used in another.
+// (docs/V1/DESIGN.md 4.5). The server decides, so an idle tab cannot end a session used in another.
 export function SessionWatcher() {
   useEffect(() => {
     let deadline = Date.now() + SHORTEST_TIMEOUT_MS;

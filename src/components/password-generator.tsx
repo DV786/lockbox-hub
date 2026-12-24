@@ -15,7 +15,7 @@ import { Button, buttonClass } from "./button";
 import { Checkbox } from "./checkbox";
 import { CopyButton } from "./copy-button";
 
-// Copy: docs/UI_DESIGN.md 4.9.
+// Copy: docs/V1/UI_DESIGN.md 4.9.
 const TYPES: [CharacterType, string][] = [
   ["uppercase", "Uppercase letters (A-Z)"],
   ["lowercase", "Lowercase letters (a-z)"],

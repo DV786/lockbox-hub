@@ -1,4 +1,4 @@
-// An automated accessibility check of every screen (docs/UI_DESIGN.md 8). Signed-in screens in both themes;
+// An automated accessibility check of every screen (docs/V1/UI_DESIGN.md 8). Signed-in screens in both themes;
 // signed-out pages are always dark.
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";

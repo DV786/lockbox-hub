@@ -1,4 +1,4 @@
-// A log in with a faked server and real cryptography. The wrapped key is built the way docs/DESIGN.md 4.1
+// A log in with a faked server and real cryptography. The wrapped key is built the way docs/V1/DESIGN.md 4.1
 // describes, so the page has to derive the same wrap key to open it. Weakest allowed settings, for speed.
 import type { Page } from "@playwright/test";
 import { argon2id } from "hash-wasm";

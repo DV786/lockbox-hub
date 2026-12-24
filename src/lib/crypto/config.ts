@@ -1,4 +1,4 @@
-// Argon2id cost settings (docs/DESIGN.md section 4.7: one config file, stored per user as kdf_params).
+// Argon2id cost settings (docs/V1/DESIGN.md section 4.7: one config file, stored per user as kdf_params).
 // No "client-only" here: the server also needs these to store and return kdf_params.
 
 export type KdfParams = {

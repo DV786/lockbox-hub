@@ -1,4 +1,4 @@
-// Server only: sessions (docs/DESIGN.md 4.5). The cookie holds the token, the database its hash.
+// Server only: sessions (docs/V1/DESIGN.md 4.5). The cookie holds the token, the database its hash.
 import "server-only";
 
 import { and, eq, gt } from "drizzle-orm";

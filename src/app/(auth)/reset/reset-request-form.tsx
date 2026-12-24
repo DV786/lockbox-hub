@@ -9,7 +9,7 @@ import { EMAIL_PATTERN } from "@/lib/validation/email";
 
 const noSubscribe = () => () => {};
 
-// Copy: docs/UI_DESIGN.md 4.4.
+// Copy: docs/V1/UI_DESIGN.md 4.4.
 export function ResetRequestForm() {
   // False in the server HTML. Submitting before React is ready would post the form natively.
   const ready = useSyncExternalStore(

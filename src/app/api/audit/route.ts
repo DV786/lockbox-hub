@@ -9,7 +9,7 @@ import { readJson } from "@/lib/validation/request";
 
 export const runtime = "nodejs";
 
-// The browser decrypts, so only it knows when a password was shown or copied (docs/DESIGN.md 4.4).
+// The browser decrypts, so only it knows when a password was shown or copied (docs/V1/DESIGN.md 4.4).
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
 

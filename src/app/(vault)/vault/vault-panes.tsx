@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { VaultList } from "./vault-list";
 
-// docs/UI_DESIGN.md 2.4 and 4.6: two panes on desktop. Below that, the list or the page it opened, in one column
+// docs/V1/UI_DESIGN.md 2.4 and 4.6: two panes on desktop. Below that, the list or the page it opened, in one column
 // that is at most 600px wide from 640px up.
 export function VaultPanes({ children }: { children: ReactNode }) {
   const onList = usePathname() === "/vault";

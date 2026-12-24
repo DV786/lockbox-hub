@@ -3,7 +3,7 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { buttonClass } from "./button";
 
-// docs/UI_DESIGN.md 5 and 6. A native modal dialog traps focus, closes on Escape and gives focus back.
+// docs/V1/UI_DESIGN.md 5 and 6. A native modal dialog traps focus, closes on Escape and gives focus back.
 // The cancel button comes first, so it gets the focus.
 export function ConfirmDialog({
   heading,

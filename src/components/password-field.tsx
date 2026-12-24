@@ -4,7 +4,7 @@ import { useState } from "react";
 import { buttonClass } from "./button";
 import { TextField, type TextFieldProps } from "./text-field";
 
-// With onGenerate, a Generate button opens the generator under the field (docs/UI_DESIGN.md 4.8).
+// With onGenerate, a Generate button opens the generator under the field (docs/V1/UI_DESIGN.md 4.8).
 export function PasswordField({
   onGenerate,
   generating,

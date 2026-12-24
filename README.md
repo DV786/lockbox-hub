@@ -4,7 +4,7 @@ Lockbox Hub is a personal password manager web app. Users sign up with email and
 
 ## Status
 
-Phase A (project setup) is done. Features are not built yet. Read `docs/PRD.md` for scope and `docs/DESIGN.md` for the technical plan.
+Phase A (project setup) is done. Features are not built yet. Read `docs/V1/PRD.md` for scope and `docs/V1/DESIGN.md` for the technical plan.
 
 ## Tech stack
 

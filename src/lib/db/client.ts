@@ -11,7 +11,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 // WebSocket pool (not neon-http) so that transactions work, which the
-// password reset flow needs (docs/DESIGN.md).
+// password reset flow needs (docs/V1/DESIGN.md).
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 // Without a listener, an error on an idle connection is thrown and can crash the server.

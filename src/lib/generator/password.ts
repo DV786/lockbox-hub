@@ -1,4 +1,4 @@
-// Browser only: generated passwords are never made or seen by the server (docs/UI_DESIGN.md 4.9).
+// Browser only: generated passwords are never made or seen by the server (docs/V1/UI_DESIGN.md 4.9).
 import "client-only";
 
 export const CHARACTER_SETS = {
@@ -21,7 +21,7 @@ export const DEFAULT_OPTIONS: Readonly<GeneratorOptions> = {
   symbols: true,
 };
 
-// Text from docs/UI_DESIGN.md 4.9.
+// Text from docs/V1/UI_DESIGN.md 4.9.
 export const NO_TYPE_MESSAGE = "Keep at least one option on.";
 
 // A uniform number from 0 to max - 1. Taking "value % max" alone would favour small numbers,

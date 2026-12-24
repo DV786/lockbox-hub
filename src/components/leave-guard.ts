@@ -1,4 +1,4 @@
-// Lets a form with unsaved changes ask before the page is left (docs/UI_DESIGN.md 4.8).
+// Lets a form with unsaved changes ask before the page is left (docs/V1/UI_DESIGN.md 4.8).
 import type { MouseEvent } from "react";
 
 type Guard = (proceed: () => void) => void;

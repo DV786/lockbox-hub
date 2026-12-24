@@ -1,4 +1,4 @@
-// What a screen reader is told: headings, field errors and messages (docs/UI_DESIGN.md 8).
+// What a screen reader is told: headings, field errors and messages (docs/V1/UI_DESIGN.md 8).
 import { fakeLogin, logIn } from "./fake-login";
 import { addLogin, expect, test } from "./test-session";
 

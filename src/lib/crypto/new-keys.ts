@@ -1,4 +1,4 @@
-// Browser only: fresh key material for a new master password (docs/DESIGN.md 4.2 and 4.6). Returns only what the
+// Browser only: fresh key material for a new master password (docs/V1/DESIGN.md 4.2 and 4.6). Returns only what the
 // server is allowed to see, as base64.
 import "client-only";
 

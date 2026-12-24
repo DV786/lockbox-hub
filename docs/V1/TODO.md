@@ -4,7 +4,7 @@
 Prove the two open requirements: every screen is usable with the keyboard only, and focus is always visible.
 
 ## Inputs
-`docs/UI_DESIGN.md` 8, `docs/REQUIREMENTS.md` 6, `tests/e2e/a11y.spec.ts` (screen list).
+`docs/V1/UI_DESIGN.md` 8, `docs/V1/REQUIREMENTS.md` 6, `tests/e2e/a11y.spec.ts` (screen list).
 
 ## Skills used
 None: a test only, no app, API or design change.
