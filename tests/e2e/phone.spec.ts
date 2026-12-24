@@ -39,6 +39,8 @@ test("adds a login with a floating button that covers nothing", async ({ page, c
   const low = (await message.boundingBox())!;
   expect(low.y + low.height).toBe(640 - 16);
   await page.getByRole("link", { name: "Back to vault" }).click();
+  // Measured once the list is on screen.
+  await expect(page.getByRole("link", { name: "Add login" })).toBeVisible();
   const toast = (await message.boundingBox())!;
   expect(toast.y + toast.height).toBeLessThanOrEqual((await box(page, "Add login", "link")).y);
 
