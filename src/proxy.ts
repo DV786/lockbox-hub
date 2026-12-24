@@ -1,5 +1,5 @@
 // Next.js 16 name for middleware. Runs before every matched request (Node.js runtime).
-// Sets the security headers from docs/DESIGN.md section 4.7, with a per-request CSP nonce.
+// Sets the security headers from docs/V1/DESIGN.md section 4.7, with a per-request CSP nonce.
 // Also sends visitors without a session cookie away from signed-in pages. That is only a first check: each page
 // verifies the session itself (src/lib/auth/require-session.ts).
 import { NextRequest, NextResponse } from "next/server";

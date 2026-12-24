@@ -2,7 +2,7 @@
 import "client-only";
 
 const IV_BYTES = 12;
-// IV, then the 32-byte key encrypted, then the 16-byte tag (docs/DESIGN.md section 3).
+// IV, then the 32-byte key encrypted, then the 16-byte tag (docs/V1/DESIGN.md section 3).
 const WRAPPED_BYTES = IV_BYTES + 32 + 16;
 
 export type NewVaultKey = {

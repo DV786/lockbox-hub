@@ -1,4 +1,4 @@
-// How hard a generated password is to guess (docs/UI_DESIGN.md 4.9).
+// How hard a generated password is to guess (docs/V1/UI_DESIGN.md 4.9).
 import "client-only";
 
 import { CHARACTER_SETS, type CharacterType, type GeneratorOptions } from "./password";

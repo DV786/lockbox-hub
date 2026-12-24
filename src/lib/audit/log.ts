@@ -1,4 +1,4 @@
-// Server only: the audit log writer (docs/DESIGN.md, audit_logs). Events never carry a password or item value.
+// Server only: the audit log writer (docs/V1/DESIGN.md, audit_logs). Events never carry a password or item value.
 import "server-only";
 
 import { requestDevice } from "@/lib/auth/session";

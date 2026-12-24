@@ -11,7 +11,7 @@ import { TextField } from "@/components/text-field";
 import { EMAIL_PATTERN } from "@/lib/validation/email";
 import { buildSignupRequest } from "./build-request";
 
-// Copy: docs/UI_DESIGN.md 4.1.
+// Copy: docs/V1/UI_DESIGN.md 4.1.
 const TAKEN = "We could not create this account. Try a different email or log in.";
 const LIMITED = "Too many attempts. Try again in a few minutes.";
 const FAILED = "Something went wrong. Check your connection and try again.";

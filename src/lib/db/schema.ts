@@ -1,4 +1,4 @@
-// Drizzle table definitions. Source: docs/DESIGN.md section 3.
+// Drizzle table definitions. Source: docs/V1/DESIGN.md section 3.
 // All sensitive vault data is stored encrypted: the server only holds ciphertext and hashes.
 import { sql } from "drizzle-orm";
 import {
@@ -146,7 +146,7 @@ export const auditLogs = pgTable(
   ],
 );
 
-// Request counters for the rate limit (docs/DESIGN.md section 4.7).
+// Request counters for the rate limit (docs/V1/DESIGN.md section 4.7).
 export const rateLimits = pgTable("rate_limits", {
   // Rule name and a hash of the email or IP address, never the value itself.
   key: text("key").primaryKey(),

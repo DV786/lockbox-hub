@@ -21,7 +21,7 @@ Alternative database if Neon limits are hit: Aiven PostgreSQL (free tier, 1 GB).
 lockbox-hub/
   README.md
   CLAUDE.md
-  docs/                     # PRD, REQUIREMENTS, DESIGN, UI_DESIGN, TASKS, TODO, test, wireframes/
+  docs/V1/                  # PRD, REQUIREMENTS, DESIGN, UI_DESIGN, TASKS, TODO, test, wireframes/
   .env.example
   package.json
   tsconfig.json

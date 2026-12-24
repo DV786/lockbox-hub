@@ -1,4 +1,4 @@
-// Browser only: turns the master password into what the server is allowed to see (docs/DESIGN.md 4.2).
+// Browser only: turns the master password into what the server is allowed to see (docs/V1/DESIGN.md 4.2).
 import "client-only";
 
 import { createKeys } from "@/lib/crypto/new-keys";

@@ -1,4 +1,4 @@
-// Server only: password reset links (docs/DESIGN.md 4.6: 30 minutes, single use, only the newest works).
+// Server only: password reset links (docs/V1/DESIGN.md 4.6: 30 minutes, single use, only the newest works).
 import "server-only";
 
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
@@ -27,7 +27,7 @@ export async function requestReset(email: string) {
   });
   if (!found) return;
 
-  // Copy: docs/UI_DESIGN.md 4.4.
+  // Copy: docs/V1/UI_DESIGN.md 4.4.
   await sendEmail({
     to: email,
     subject: "Reset your Lockbox Hub master password",

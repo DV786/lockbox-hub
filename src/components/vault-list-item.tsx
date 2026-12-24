@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { MouseEventHandler } from "react";
 import type { ListedItem } from "@/lib/vault/open-items";
 
-// docs/UI_DESIGN.md 4.6: the whole row is one link.
+// docs/V1/UI_DESIGN.md 4.6: the whole row is one link.
 export function VaultListItem({
   item: { id, name, url },
   selected,

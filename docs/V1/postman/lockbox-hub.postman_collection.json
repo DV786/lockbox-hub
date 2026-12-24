@@ -1,0 +1,656 @@
+{
+  "info": {
+    "name": "Lockbox Hub API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Every API route of Lockbox Hub. See README.md next to this file."
+  },
+  "item": [
+    {
+      "name": "1. Account",
+      "item": [
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/signup",
+            "description": "Creates an unverified account and emails a verification link. Makes new random keys and, if `email` is empty, a new address.\n\nErrors: 400 invalid_input, 409 account_unavailable, 429 rate_limited (5 an hour per IP).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"kdfSalt\": \"{{kdfSalt}}\",\n  \"kdfParams\": { \"memoryKiB\": 65536, \"iterations\": 3, \"parallelism\": 1 },\n  \"authKey\": \"{{authKey}}\",\n  \"wrappedVaultKey\": \"{{wrappedVaultKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const CryptoJS = require(\"crypto-js\");",
+                  "if (!pm.collectionVariables.get(\"email\")) pm.collectionVariables.set(\"email\", \"postman-\" + Date.now() + \"@example.com\");",
+                  "pm.collectionVariables.set(\"kdfSalt\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(16)));",
+                  "pm.collectionVariables.set(\"authKey\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(32)));",
+                  "pm.collectionVariables.set(\"wrappedVaultKey\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(60)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resend verification email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/resend",
+            "description": "Always 200, whether or not the account exists.\n\nErrors: 400 invalid_input, 429 rate_limited (3 an hour per email).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/verify",
+            "description": "Set `verifyToken` to the last part of the link in the email (/verify/<token>). Skipped while it is empty.\n\nErrors: 400 invalid_token (wrong, used or older than 24 hours).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"verifyToken\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in parameters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login/params",
+            "description": "Salt and Argon2id settings for an email. Unknown emails get the same shape, so accounts cannot be discovered.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has salt and settings\", () => { const b = pm.response.json(); pm.expect(b.kdfSalt).to.be.a(\"string\"); pm.expect(b.kdfParams).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Needs a verified account. Sets the `session` cookie and returns the wrapped vault key.\n\nErrors: 401 invalid_credentials, 403 email_not_verified, 429 rate_limited (5 per email, 20 per IP, in 15 minutes).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"authKey\": \"{{authKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"returns the wrapped vault key\", () => pm.expect(pm.response.json().wrappedVaultKey).to.be.a(\"string\"));",
+                  "const found = (pm.response.headers.get(\"Set-Cookie\") || \"\").match(/session=([^;]*)/);",
+                  "if (found) pm.collectionVariables.set(\"session\", found[1]);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Session",
+      "item": [
+        {
+          "name": "Check session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/session",
+            "description": "Seconds left. Does not extend the session.\n\nErrors: 401 no_session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"has time left\", () => pm.expect(pm.response.json().expiresIn).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Extend session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/session",
+            "description": "Counts as activity: the session now ends one full timeout from now.\n\nErrors: 401 no_session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const found = (pm.response.headers.get(\"Set-Cookie\") || \"\").match(/session=([^;]*)/);",
+                  "if (found) pm.collectionVariables.set(\"session\", found[1]);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Vault",
+      "item": [
+        {
+          "name": "Create item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vault/items",
+            "description": "The server stores ciphertext only. These are random bytes, so the app shows such an item as 'Could not open this item'.\n\nPayload 17 bytes to 32 KiB, IV exactly 12 bytes, both base64.\n\nErrors: 400 invalid_input, 401 no_session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"encryptedPayload\": \"{{encryptedPayload}}\",\n  \"iv\": \"{{iv}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const CryptoJS = require(\"crypto-js\");",
+                  "pm.collectionVariables.set(\"encryptedPayload\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(64)));",
+                  "pm.collectionVariables.set(\"iv\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(12)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"itemId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vault/items",
+            "description": "All items of the signed in user, oldest first.\n\nErrors: 401 no_session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"lists the new item\", () => pm.expect(pm.response.json().items.map((i) => i.id)).to.include(pm.collectionVariables.get(\"itemId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/vault/items/{{itemId}}",
+            "description": "Errors: 401 no_session, 404 not_found (also for another user's item)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/vault/items/{{itemId}}",
+            "description": "Replaces the ciphertext. Send a fresh IV every time.\n\nErrors: 400 invalid_input, 401 no_session, 404 not_found.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"encryptedPayload\": \"{{encryptedPayload}}\",\n  \"iv\": \"{{iv}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const CryptoJS = require(\"crypto-js\");",
+                  "pm.collectionVariables.set(\"encryptedPayload\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(64)));",
+                  "pm.collectionVariables.set(\"iv\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(12)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log audit event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/audit",
+            "description": "eventType is password_viewed or password_copied. Log in events are written by the server.\n\nErrors: 400 invalid_input, 401 no_session, 404 not_found.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventType\": \"password_viewed\",\n  \"itemId\": \"{{itemId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/vault/items/{{itemId}}",
+            "description": "Errors: 401 no_session, 404 not_found."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Settings and log out",
+      "item": [
+        {
+          "name": "Save settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/settings",
+            "description": "sessionTimeout 1h or 1d, theme dark or light. Send one or both.\n\nErrors: 400 invalid_input, 401 no_session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionTimeout\": \"1d\",\n  \"theme\": \"dark\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const found = (pm.response.headers.get(\"Set-Cookie\") || \"\").match(/session=([^;]*)/);",
+                  "if (found) pm.collectionVariables.set(\"session\", found[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "description": "Deletes the session and clears the cookie. 200 even without a session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.unset(\"session\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Password reset",
+      "item": [
+        {
+          "name": "Request reset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/reset",
+            "description": "Emails a reset link. Always 200.\n\nErrors: 400 invalid_input, 429 rate_limited (5 an hour per email).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm reset (deletes the vault)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/reset/confirm",
+            "description": "DELETES ALL VAULT ITEMS of the account and ends every session. Set `resetToken` to the last part of the emailed link (/reset/<token>). Skipped while it is empty.\n\nErrors: 400 invalid_input or invalid_token (wrong, used or older than 30 minutes), 429 rate_limited.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"kdfSalt\": \"{{kdfSalt}}\",\n  \"kdfParams\": { \"memoryKiB\": 65536, \"iterations\": 3, \"parallelism\": 1 },\n  \"authKey\": \"{{authKey}}\",\n  \"wrappedVaultKey\": \"{{wrappedVaultKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"resetToken\")) pm.execution.skipRequest();",
+                  "const CryptoJS = require(\"crypto-js\");",
+                  "pm.collectionVariables.set(\"kdfSalt\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(16)));",
+                  "pm.collectionVariables.set(\"authKey\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(32)));",
+                  "pm.collectionVariables.set(\"wrappedVaultKey\", CryptoJS.enc.Base64.stringify(CryptoJS.lib.WordArray.random(60)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// The session cookie is Secure, so send it ourselves: this also works on http://localhost.",
+          "const session = pm.collectionVariables.get(\"session\");",
+          "if (session) pm.request.headers.upsert({ key: \"Cookie\", value: \"session=\" + session });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "verifyToken",
+      "value": ""
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    },
+    {
+      "key": "kdfSalt",
+      "value": ""
+    },
+    {
+      "key": "authKey",
+      "value": ""
+    },
+    {
+      "key": "wrappedVaultKey",
+      "value": ""
+    },
+    {
+      "key": "session",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "encryptedPayload",
+      "value": ""
+    },
+    {
+      "key": "iv",
+      "value": ""
+    }
+  ]
+}

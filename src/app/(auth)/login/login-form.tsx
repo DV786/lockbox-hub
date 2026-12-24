@@ -12,7 +12,7 @@ import { clearClipboard } from "@/lib/clipboard";
 import { clearVaultKey } from "@/lib/crypto/key-store";
 import { logIn, type LoginResult } from "./log-in";
 
-// Copy: docs/UI_DESIGN.md 4.3.
+// Copy: docs/V1/UI_DESIGN.md 4.3.
 const MESSAGES = {
   wrong: "Email or master password is incorrect.",
   unverified: "Verify your email before you log in.",

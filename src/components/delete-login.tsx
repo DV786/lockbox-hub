@@ -9,7 +9,7 @@ import { leaveExpired } from "./log-out";
 import { showToast } from "./toast";
 import { vaultChanged } from "./vault-changed";
 
-// Copy: docs/UI_DESIGN.md 4.7 and 6.1. No name when the item cannot be opened.
+// Copy: docs/V1/UI_DESIGN.md 4.7 and 6.1. No name when the item cannot be opened.
 export function DeleteLogin({ id, name }: { id: string; name?: string }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);

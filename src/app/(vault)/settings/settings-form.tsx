@@ -12,7 +12,7 @@ import { showToast } from "@/components/toast";
 
 type Timeout = "1h" | "1d";
 
-// Copy: docs/UI_DESIGN.md 4.10.
+// Copy: docs/V1/UI_DESIGN.md 4.10.
 const TIMEOUTS = [
   { value: "1h", label: "1 hour" },
   { value: "1d", label: "1 day" },

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
-// docs/UI_DESIGN.md 5 and 7. One message at a time, kept here so it survives a change of page.
+// docs/V1/UI_DESIGN.md 5 and 7. One message at a time, kept here so it survives a change of page.
 // A new object for every call, so showing the same text again restarts its time.
 let current = { text: "", duration: 5000 };
 const listeners = new Set<() => void>();

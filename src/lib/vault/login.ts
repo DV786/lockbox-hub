@@ -1,4 +1,4 @@
-// Browser only: a saved login, and its encryption before it is sent (docs/DESIGN.md 4.4).
+// Browser only: a saved login, and its encryption before it is sent (docs/V1/DESIGN.md 4.4).
 import "client-only";
 
 import { encrypt } from "@/lib/crypto/aes";

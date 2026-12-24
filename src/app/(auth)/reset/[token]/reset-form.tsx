@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/checkbox";
 import { PasswordField } from "@/components/password-field";
 import { createKeys } from "@/lib/crypto/new-keys";
 
-// Copy: docs/UI_DESIGN.md 4.5.
+// Copy: docs/V1/UI_DESIGN.md 4.5.
 const LIMITED = "Too many attempts. Try again in a few minutes.";
 const FAILED = "Something went wrong. Check your connection and try again.";
 

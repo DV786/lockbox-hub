@@ -39,7 +39,7 @@ export const signupSchema = z.strictObject({
     parallelism: setting("parallelism"),
   }),
   authKey: bytes(32),
-  // 12-byte IV, 32-byte key, 16-byte tag (docs/DESIGN.md section 3).
+  // 12-byte IV, 32-byte key, 16-byte tag (docs/V1/DESIGN.md section 3).
   wrappedVaultKey: bytes(60),
 });
 

@@ -1,5 +1,5 @@
 // Every screen: Tab alone reaches each control, and the focused control has a visible ring
-// (docs/UI_DESIGN.md 8). keyboard.spec.ts covers where the focus goes after an action.
+// (docs/V1/UI_DESIGN.md 8). keyboard.spec.ts covers where the focus goes after an action.
 import type { Page } from "@playwright/test";
 import { fakeLogin, logIn } from "./fake-login";
 import { addLogin, expect, test } from "./test-session";

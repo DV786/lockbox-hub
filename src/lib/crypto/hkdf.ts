@@ -10,7 +10,7 @@ export type SplitKeys = {
   wrapKey: CryptoKey;
 };
 
-// HKDF-SHA-256 (docs/DESIGN.md section 4.1). The salt is empty because Argon2id already salted
+// HKDF-SHA-256 (docs/V1/DESIGN.md section 4.1). The salt is empty because Argon2id already salted
 // the master key. The purpose strings must never change: existing accounts depend on them.
 const hkdf = (purpose: "auth" | "wrap"): HkdfParams => ({
   name: "HKDF",
