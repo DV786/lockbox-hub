@@ -1,18 +1,14 @@
 # TODO: Current step
 
-## K2. Set environment variables on Vercel
+## K3. Run migrations on Neon production database
 
 ### Goal
 
-The five variables the app reads are set on the Vercel project, for Production only.
+The production database has the schema in `drizzle/`.
 
 ### Inputs
 
-`TASKS.md` K2, `.env.example`, the project from K1.
-
-### Decision
-
-Production shares the Neon database with local development and the end-to-end tests (user's choice, 2026-12-24). Test runs create and delete rows next to real accounts.
+`TASKS.md` K3, `drizzle/`, the database in `.env.local` (production shares it, see K2).
 
 ### Skills used
 
@@ -20,20 +16,19 @@ None.
 
 ### Exact actions
 
-- [x] Add in Vercel, Production only, marked Sensitive where Vercel offers it (the user types the values):
-  - [x] `DATABASE_URL`: the same Neon database as local development.
-  - [x] `SESSION_SECRET`: a new random value, not the local one.
-  - [x] `GMAIL_USER`
-  - [x] `GMAIL_APP_PASSWORD`
-  - [x] `APP_URL`: `https://lockbox-hub.vercel.app`
+- [x] Compare the migration files with the ones the database has applied.
+- [x] Compare tables, columns and indexes with the latest snapshot.
+- [x] Run `npm run db:migrate`.
 
 ### Acceptance criteria
 
-- All five names are listed for Production. No value is in the repository, the chat or a log.
+- Every migration is applied and no column or index is missing.
 
 ### Result report
 
 2026-12-24.
 
-- All five variables are saved on `lockbox-hub` as Secret, Production only. The user typed the four secret or account values.
-- Nothing has been deployed yet.
+- Both migrations were already applied; `npm run db:migrate` succeeded and had nothing to add.
+- 46 columns expected and found, none missing or extra. All 6 indexes present.
+- The database has no user accounts.
+- This checks the database in `.env.local`. That the Vercel `DATABASE_URL` points to the same one is confirmed by the K4 smoke test.
