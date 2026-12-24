@@ -1,14 +1,14 @@
 # TODO: Current step
 
-## K4. Smoke test on the live URL
+## K5. Write a short launch checklist and usage limit check
 
 ### Goal
 
-The deployed app works end to end: sign up, add a login, copy it, log out.
+A short record of what is checked, what is not, and how close the app is to the free plan limits.
 
 ### Inputs
 
-`TASKS.md` K4, `main` at b0bc91e, `https://lockbox-hub.vercel.app`.
+`TASKS.md` K5, `REQUIREMENTS.md` (free Vercel and Neon plans for about 100 users), current plan pages.
 
 ### Skills used
 
@@ -16,21 +16,14 @@ None.
 
 ### Exact actions
 
-- [x] Deploy `main` to production.
-- [x] Check the live pages, security headers and that protected routes refuse visitors.
-- [x] The user signs up, verifies by email, logs in, adds a login, copies it and logs out.
-- [x] Check the database holds only ciphertext for that login, and the Vercel runtime logs hold no passwords.
+- [x] Read the current Vercel Hobby and Neon Free limits.
+- [x] Measure database size and Vercel usage.
+- [x] Write `docs/LAUNCH.md`.
 
 ### Acceptance criteria
 
-- Every case in `test.md` passes.
+- Every limit that applies is listed with its source figure; unmeasured values are marked as such.
 
 ### Result report
 
-2026-12-24.
-
-- On the live site: sign up, verification email and link, log in (one wrong password first, refused), add a login, view its password and log out all worked.
-- Copying the password was confirmed in a second log in (copy event recorded at 11:36).
-- The stored item is encrypted bytes with a 12-byte IV; the password hash is Argon2id.
-- Vercel logs show paths and status codes, with no request bodies or passwords.
-- Note: the verification link's token appears in the request log path. It is single-use and already used; only the Vercel account can read the logs.
+2026-12-24. `docs/LAUNCH.md` written. Neon compute hours were not measured (console not checked). Capacity for 100 users is an estimate, so the `REQUIREMENTS.md` line stays unticked.
