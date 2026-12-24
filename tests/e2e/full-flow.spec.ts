@@ -114,3 +114,76 @@ test("a wrong password and an unknown email get the same answer", async ({ page,
     await sql`delete from users where email = ${email}`;
   }
 });
+
+test("a reset wipes the vault and ends every session", async ({ page, context, browser }) => {
+  test.slow();
+  const sql = neon(process.env.DATABASE_URL!);
+  const email = `e2e-${randomUUID()}@example.com`;
+  const newPassword = `new ${PASSWORD}`;
+  await context.setExtraHTTPHeaders(ownAddress());
+
+  const logIn = async (password: string) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Master password", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Log in" }).click();
+  };
+  const count = async (table: "vault_items" | "sessions" | "password_reset_tokens") => {
+    const [row] = await sql.query(
+      `select count(*)::int as n from ${table} t join users u on u.id = t.user_id where u.email = $1`,
+      [email],
+    );
+    return row.n;
+  };
+  // Where the reset happens: another browser, as after forgetting the password.
+  const other = await browser.newContext({ extraHTTPHeaders: ownAddress() });
+
+  try {
+    await signUp(page, email);
+    await sql`update users set email_verified_at = now() where email = ${email}`;
+    await logIn(PASSWORD);
+    await page.getByRole("link", { name: "Add login" }).click();
+    await page.getByLabel("Name", { exact: true }).fill("Bank");
+    await page.getByLabel("Password", { exact: true }).fill(SECRET);
+    await page.getByRole("button", { name: "Save login" }).click();
+    await expect(page.getByRole("link", { name: /Bank/ })).toBeVisible();
+    expect(await count("vault_items")).toBe(1);
+
+    const reset = await other.newPage();
+    await reset.goto("/reset");
+    await reset.getByLabel("Email").fill(email);
+    await reset.getByRole("button", { name: "Send reset link" }).click();
+    await expect(reset.getByText("If this email has an account, we sent a reset link.")).toBeVisible();
+    // The app saves its own link after replying. Wait for it, as saving it removes other unused ones.
+    await expect.poll(() => count("password_reset_tokens")).toBe(1);
+    const token = randomBytes(32).toString("base64url");
+    await sql`insert into password_reset_tokens (user_id, token_hash, expires_at)
+      select id, ${createHash("sha256").update(token).digest("hex")}, now() + interval '30 minutes'
+      from users where email = ${email}`;
+
+    await reset.goto(`/reset/${token}`);
+    await expect(reset.getByText("Resetting your master password will delete all your saved logins.")).toBeVisible();
+    await reset.getByRole("checkbox").check();
+    await reset.getByLabel("New master password", { exact: true }).fill(newPassword);
+    await reset.getByLabel("Confirm new master password", { exact: true }).fill(newPassword);
+    await reset.getByRole("button", { name: "Reset and delete my logins" }).click();
+    await expect(reset.getByText("Your master password was reset. Log in with your new one.")).toBeVisible();
+    expect(await count("vault_items")).toBe(0);
+    expect(await count("sessions")).toBe(0);
+    // The link works once.
+    await reset.goto(`/reset/${token}`);
+    await expect(reset.getByText("This reset link is no longer valid. Request a new one.")).toBeVisible();
+
+    // The browser that was logged in finds out at its next request.
+    await page.getByRole("link", { name: /Bank/ }).click();
+    await expect(page.getByText("You were logged out for your safety. Log in again.")).toBeVisible();
+
+    await logIn(PASSWORD);
+    await expect(page.getByText("Email or master password is incorrect.")).toBeVisible();
+    await logIn(newPassword);
+    await expect(page.getByText("No logins yet")).toBeVisible();
+  } finally {
+    await other.close();
+    await sql`delete from users where email = ${email}`;
+  }
+});

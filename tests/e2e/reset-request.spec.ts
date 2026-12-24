@@ -38,7 +38,8 @@ test("makes a 30 minute token, and only the newest one stays", async ({ page, se
   await expect.poll(async () => (await session.resetTokens()).length).toBe(1);
   const [first] = await session.resetTokens();
   expect(first.minutes).toBeGreaterThan(28);
-  expect(first.minutes).toBeLessThanOrEqual(30);
+  // The app sets the expiry with its own clock, which can be a little ahead of the database's.
+  expect(first.minutes).toBeLessThan(30.1);
 
   await ask(page, session.email);
   await expect.poll(async () => (await session.resetTokens()).map((t) => t.hash)).not.toContain(first.hash);

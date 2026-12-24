@@ -1,14 +1,15 @@
 # TODO: Current step
 
-## J2. End-to-end test: wrong password shows generic error
+## J3. End-to-end test: reset wipes vault
 
 ### Goal
 
-A wrong password, and an email with no account, show the same message and get the same reply, with nothing faked.
+A password reset removes every saved login and session, with nothing faked.
 
 ### Inputs
 
-`TASKS.md` J2, `UI_DESIGN.md` 4.3, `DESIGN.md` 4.
+`TASKS.md` J3, `UI_DESIGN.md` 4.4 and 4.5, `DESIGN.md` 4.6. The test server sends no email, so the test adds its
+own reset token.
 
 ### Skills used
 
@@ -16,19 +17,23 @@ None.
 
 ### Exact actions
 
-- [x] Add the test to `tests/e2e/full-flow.spec.ts`, sharing the sign up steps.
+- [x] Add the test to `tests/e2e/full-flow.spec.ts`.
 - [x] Watch it in a visible browser.
 
 ### Acceptance criteria
 
-- "Email or master password is incorrect." and a 401 for both; no cookie, no session.
+- No vault items or sessions left; the link works once; the old password fails and the new one opens an empty vault.
 
 ### Result report
 
-The test passes: a wrong password, on an unverified and then a verified account, and an unknown email all show the
-generic message and get the same 401, with no cookie or session. No app code changed.
+The test passes: after a reset done in a second browser, no vault items or sessions are left, the link no longer
+works, the first browser is logged out at its next request, the old password fails and the new one opens an empty
+vault. No app code changed.
 
-271 unit tests, lint, typecheck and 101 end-to-end tests pass. The full run was in visible Edge with the scrollbar
-hidden, not in the hidden Chromium that `npm run test:e2e` uses.
+One older test, `reset-request.spec.ts`, failed because this machine's clock is a few milliseconds ahead of the
+database's; its upper limit now allows for that.
 
-**Next:** commit when asked, then J3.
+271 unit tests, lint, typecheck and 102 end-to-end tests pass, the full run in visible Edge. A real email being sent
+and opened is not covered.
+
+**Next:** commit when asked, then J4.
