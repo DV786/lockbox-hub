@@ -101,7 +101,7 @@ Read `UI_DESIGN.md` before any frontend work. It holds the design tokens, screen
 ## Phase K: Deploy
 
 - [x] K1. Create Vercel project linked to the repo (Hobby plan)
-- [ ] K2. Set environment variables on Vercel
+- [x] K2. Set environment variables on Vercel
 - [ ] K3. Run migrations on Neon production database
 - [ ] K4. Smoke test on the live URL (sign up, add login, copy, log out)
 - [ ] K5. Write a short launch checklist and usage limit check

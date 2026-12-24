@@ -1,14 +1,18 @@
 # TODO: Current step
 
-## K1. Create Vercel project linked to the repo (Hobby plan)
+## K2. Set environment variables on Vercel
 
 ### Goal
 
-A Vercel project on the free Hobby plan builds from `DV786/lockbox-hub`, with `main` as production.
+The five variables the app reads are set on the Vercel project, for Production only.
 
 ### Inputs
 
-`TASKS.md` K1, `DESIGN.md` (hosting: Vercel Hobby, personal use only). The release into `main` is merged (PR 14).
+`TASKS.md` K2, `.env.example`, the project from K1.
+
+### Decision
+
+Production shares the Neon database with local development and the end-to-end tests (user's choice, 2026-12-24). Test runs create and delete rows next to real accounts.
 
 ### Skills used
 
@@ -16,21 +20,20 @@ None.
 
 ### Exact actions
 
-- [x] Sign in to Vercel with GitHub (the user does this).
-- [x] Import the repository; let Vercel reach this repository only.
-- [x] Check: Hobby plan, framework Next.js, production branch `main`.
+- [x] Add in Vercel, Production only, marked Sensitive where Vercel offers it (the user types the values):
+  - [x] `DATABASE_URL`: the same Neon database as local development.
+  - [x] `SESSION_SECRET`: a new random value, not the local one.
+  - [x] `GMAIL_USER`
+  - [x] `GMAIL_APP_PASSWORD`
+  - [x] `APP_URL`: `https://lockbox-hub.vercel.app`
 
 ### Acceptance criteria
 
-- The project exists and is linked to the repository. A working build needs the variables set in K2.
+- All five names are listed for Production. No value is in the repository, the chat or a log.
 
 ### Result report
 
-Done on 2026-12-24.
+2026-12-24.
 
-- Released `develop` into `main` first (PR 14), because `main` held only the README.
-- Project `lockbox-hub` on team "dv786's projects" (Hobby), connected to `DV786/lockbox-hub`.
-- Production branch `main` (domain `lockbox-hub.vercel.app`), Next.js, root directory `./`.
-- The Vercel GitHub app is installed for this repository only. It has read and write access to the code and settings; remove it under GitHub > Settings > Applications.
-- Nothing is deployed yet and no environment variables are set (K2). The Neon integration was not added: the database already exists.
-- Every push to `main` now deploys to production, and other branches get preview deployments (K2 decides which variables they receive).
+- All five variables are saved on `lockbox-hub` as Secret, Production only. The user typed the four secret or account values.
+- Nothing has been deployed yet.

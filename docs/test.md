@@ -1,7 +1,4 @@
-# Test: K1. Vercel project
+# Test: K2. Environment variables
 
-Check in the Vercel dashboard.
-
-- [x] **1.** Project settings, Git. Expected: connected to `DV786/lockbox-hub`, production branch `main`.
-- [x] **2.** Team or account plan. Expected: Hobby.
-- [x] **3.** Project settings, Build. Expected: framework preset Next.js, default commands.
+- [x] **1.** Vercel, project settings, Environment Variables. Expected: the five names, each for Production only.
+- [x] **2.** Secrets (`DATABASE_URL`, `SESSION_SECRET`, `GMAIL_APP_PASSWORD`). Expected: values cannot be revealed (Sensitive).
