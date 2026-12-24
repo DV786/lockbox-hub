@@ -1,15 +1,15 @@
 # TODO: Current step
 
-## J3. End-to-end test: reset wipes vault
+## J4. End-to-end test: session timeout logs the user out
 
 ### Goal
 
-A password reset removes every saved login and session, with nothing faked.
+An open, untouched tab leaves for the log in page once its session is over, against the real server.
 
 ### Inputs
 
-`TASKS.md` J3, `UI_DESIGN.md` 4.4 and 4.5, `DESIGN.md` 4.6. The test server sends no email, so the test adds its
-own reset token.
+`TASKS.md` J4, `UI_DESIGN.md` 4.3 and 6.3, `DESIGN.md` 4.5. An hour cannot be waited out, so the test ends the
+session in the database and moves the browser's clock.
 
 ### Skills used
 
@@ -22,18 +22,14 @@ None.
 
 ### Acceptance criteria
 
-- No vault items or sessions left; the link works once; the old password fails and the new one opens an empty vault.
+- The 1 hour setting is applied; after it, the expired banner shows, no cookie is left and the API answers 401.
 
 ### Result report
 
-The test passes: after a reset done in a second browser, no vault items or sessions are left, the link no longer
-works, the first browser is logged out at its next request, the old password fails and the new one opens an empty
-vault. No app code changed.
+The test passes: after choosing 1 hour and letting it pass, an untouched tab opens the log in page with the expired
+banner, no cookie is left, the API answers 401 and the vault page leads to log in. No app code changed.
 
-One older test, `reset-request.spec.ts`, failed because this machine's clock is a few milliseconds ahead of the
-database's; its upper limit now allows for that.
+271 unit tests, lint, typecheck and 103 end-to-end tests pass, the full run in visible Edge. The hour itself is
+simulated, not waited out.
 
-271 unit tests, lint, typecheck and 102 end-to-end tests pass, the full run in visible Edge. A real email being sent
-and opened is not covered.
-
-**Next:** commit when asked, then J4.
+**Next:** commit when asked, then J5.

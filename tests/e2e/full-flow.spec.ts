@@ -187,3 +187,58 @@ test("a reset wipes the vault and ends every session", async ({ page, context, b
     await sql`delete from users where email = ${email}`;
   }
 });
+
+test("a session that times out logs the user out", async ({ page, context }) => {
+  test.slow();
+  const sql = neon(process.env.DATABASE_URL!);
+  const email = `e2e-${randomUUID()}@example.com`;
+  await context.setExtraHTTPHeaders(ownAddress());
+  // The browser's clock can be moved by hand. Server and database keep real time.
+  await page.clock.install();
+  const minutesLeft = async () => {
+    const [row] = await sql`select extract(epoch from s.expires_at - now()) / 60 as minutes
+      from sessions s join users u on u.id = s.user_id where u.email = ${email}`;
+    return Number(row.minutes);
+  };
+
+  try {
+    await signUp(page, email);
+    await sql`update users set email_verified_at = now() where email = ${email}`;
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Master password", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Log in" }).click();
+    await expect(page.getByText("No logins yet")).toBeVisible();
+
+    await page.getByRole("link", { name: "Settings" }).click();
+    await page.getByRole("radio", { name: "1 hour" }).check();
+    await page.getByRole("button", { name: "Save settings" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Settings saved." })).toBeVisible();
+    expect(await minutesLeft()).toBeGreaterThan(55);
+    expect(await minutesLeft()).toBeLessThan(60.1);
+
+    await page.getByRole("link", { name: "Lockbox Hub" }).click();
+    await page.getByRole("link", { name: "Add login" }).click();
+    await page.getByLabel("Name", { exact: true }).fill("Bank");
+    await page.getByLabel("Password", { exact: true }).fill(SECRET);
+    await page.getByRole("button", { name: "Save login" }).click();
+    await page.getByRole("link", { name: /Bank/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Bank" })).toBeVisible();
+
+    // The hour passes: on the server by moving the session's end, in the browser by moving its clock. Nothing
+    // is clicked, so the open page has to find out by itself.
+    await sql`update sessions s set expires_at = now() - interval '1 second' from users u
+      where u.id = s.user_id and u.email = ${email}`;
+    await page.clock.fastForward("01:01:00");
+
+    await expect(page).toHaveURL(/\/login\?expired=1$/);
+    await expect(page.getByText("You were logged out for your safety. Log in again.")).toBeVisible();
+    await expect(page.getByText("Bank")).toHaveCount(0);
+    expect(await context.cookies()).toEqual([]);
+    expect((await context.request.get("/api/vault/items")).status()).toBe(401);
+    await page.goto("/vault");
+    await expect(page).toHaveURL(/\/login/);
+  } finally {
+    await sql`delete from users where email = ${email}`;
+  }
+});
