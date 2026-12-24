@@ -1,7 +1,11 @@
-# Test: J5. No plain-text passwords
+# Test cases: keyboard and focus
 
-Run commands from the repo root.
+| # | Screens | Expected |
+|---|---|---|
+| 1 | Sign up, log in, reset request, 404, dead reset link, dead verify link | Tab reaches every control; each shows a ring |
+| 2 | Reset form | Same |
+| 3 | Vault list, login detail, delete dialog, edit form with generator, discard dialog | Same; an open dialog holds the focus |
+| 4 | Activity, settings, settings with a message, phone menu | Same |
+| 5 | Case 1 with the focus ring removed | Fails |
 
-- [x] **1.** `npx playwright test no-plaintext` Expected: passes.
-- [x] **2.** `npm test`, `npm run lint`, `npm run typecheck` Expected: no errors.
-- [x] **3.** `npm run test:e2e` Expected: all pass. Run in visible Edge this time.
+Run: `npx playwright test keyboard-all`
