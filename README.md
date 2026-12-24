@@ -1,48 +1,138 @@
 # Lockbox Hub
 
-Lockbox Hub is a personal password manager web app. Users sign up with email and a master password, then save their logins in an encrypted vault. The server never sees the master password or the saved passwords in plain text (zero-knowledge, end-to-end encryption).
+A personal password manager that runs in the browser. You sign up with an email and a master password, then save your logins in an encrypted vault. The server never sees your master password or your saved logins.
 
-## Status
+**Live app:** https://lockbox-hub.vercel.app
 
-Phase A (project setup) is done. Features are not built yet. Read `docs/V1/PRD.md` for scope and `docs/V1/DESIGN.md` for the technical plan.
+<p>
+  <img src="docs/V1/screens/light/vault-phone.png" width="180" alt="Vault on a phone, light theme">
+  <img src="docs/V1/screens/light/add-login-phone.png" width="180" alt="Add login with the password generator, on a phone">
+  <img src="docs/V1/screens/dark/login-detail-desktop.png" width="520" alt="Vault and login detail on a desktop, dark theme">
+</p>
+
+All screens: [docs/V1/SCREENS.md](docs/V1/SCREENS.md)
+
+## What it does
+
+- Sign up with email verification, log in and log out
+- Add, view, edit and delete logins (name, website, username, password)
+- Copy a username or password; a copied password is cleared from the clipboard after 30 seconds
+- Generate strong passwords
+- Reset a forgotten master password by email (this wipes the vault)
+- See recent activity: logins, failed logins, passwords viewed and copied
+- Dark and light themes, and a session timeout of 1 hour or 1 day
+- Works on phone, tablet and desktop
+
+Not in version 1: mobile app, browser extension, import or export, two-factor login, sharing, secure notes or cards. See [the PRD](docs/V1/PRD.md) for the full list.
+
+## How your data stays private
+
+This design is called **zero-knowledge**: encryption happens in your browser, so the server only stores data it cannot read.
+
+```
+master password
+   │  Argon2id, with a salt for your account
+   ▼
+master key ──► auth key   sent to the server to log in (the server stores only a hash of it)
+          └──► wrap key   never leaves the browser; it locks the vault key
+
+vault key ──► encrypts every login (AES-256-GCM) before it is sent
+```
+
+| The server stores | The server never gets |
+|---|---|
+| Your email | Your master password |
+| A hash of the auth key | The master key, wrap key or unlocked vault key |
+| The vault key, encrypted | Names, websites, usernames or passwords of your logins |
+| Your logins, encrypted | |
+| Sessions and activity, with IP address and browser | |
+
+It can also see how many logins you have and when they changed.
+
+**If you forget your master password, your saved logins are lost.** A reset gives you a new, empty vault, because nobody can decrypt the old one.
+
+Details: [docs/V1/DESIGN.md](docs/V1/DESIGN.md), section 4.
 
 ## Tech stack
 
-- Next.js (App Router) with TypeScript
-- Tailwind CSS for styling
-- PostgreSQL, hosted on Neon (free tier)
-- Hosting on Vercel (Hobby plan, personal use only)
+| Part | Choice |
+|---|---|
+| App | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4 |
+| Database | PostgreSQL on Neon, with Drizzle ORM |
+| Encryption | Web Crypto (AES-256-GCM, HKDF), Argon2id through `hash-wasm` |
+| Email | Gmail through Nodemailer |
+| Tests | Vitest and Playwright |
+| Hosting | Vercel |
 
-## Prerequisites
+## Run it on your computer
 
-- Node.js 22.12 or newer (the database driver needs the built-in WebSocket)
-- npm
-- A Neon PostgreSQL database (free) and its connection string
-- A Gmail account with 2-Step Verification and an app password, for verification and reset emails
+You need Node.js 22.12 or newer, npm, and a free [Neon](https://neon.com) database.
 
-## Installation
+1. Clone the repository and install: `npm install`
+2. Copy `.env.example` to `.env.local` and fill it in:
 
-1. Clone the repo and open the folder.
-2. Install dependencies: `npm install`
-3. Copy `.env.example` to `.env.local` and fill in:
-   - `DATABASE_URL` (Neon connection string)
-   - `SESSION_SECRET` (long random string)
-   - `GMAIL_USER` and `GMAIL_APP_PASSWORD` (the account that sends email, and its app password)
-   - `APP_URL` (for example `http://localhost:5000`)
-4. Run database migrations: `npm run db:migrate`
+   | Variable | What it is |
+   |---|---|
+   | `DATABASE_URL` | Neon connection string |
+   | `SESSION_SECRET` | Long random text; `.env.example` shows how to make one |
+   | `GMAIL_USER` | Gmail account that sends the emails |
+   | `GMAIL_APP_PASSWORD` | [App password](https://myaccount.google.com/apppasswords) for that account (needs 2-Step Verification) |
+   | `APP_URL` | `http://localhost:5000` |
 
-## How to run
+   In development you can leave both Gmail values empty. Emails, with their links, are then printed in the terminal.
+3. Create the tables: `npm run db:migrate`
+4. Start: `npm run dev`, then open http://localhost:5000
 
-- Development: `npm run dev`, then open http://localhost:5000
-- Production build: `npm run build`, then `npm start`
+For a production build, run `npm run build` and then `npm start`. A production build needs the Gmail values.
 
-## How to test
+## Test it
 
-- Unit tests (crypto helpers, password generator, validation): `npm test`
-- End-to-end tests: `npm run test:e2e` (builds the app and serves it on port 5100). First time only: `npx playwright install chromium`
-- Lint and type check: `npm run lint` and `npm run typecheck`
+| Command | What it checks |
+|---|---|
+| `npm test` | Unit tests |
+| `npm run test:e2e` | The whole app in a real browser, on port 5100. First time: `npx playwright install chromium` |
+| `npm run lint` | Code style |
+| `npm run typecheck` | Types |
 
-## Important notes
+The end-to-end tests use the database in `.env.local`. They create test users and delete them afterwards, so use a database you are happy to test against.
 
-- If a user resets their master password by email, the vault is wiped. The data cannot be recovered because the server cannot decrypt it. The app must show this warning before the reset.
-- Free hosting plans have usage limits. Check the Vercel and Neon usage pages.
+To try the API by hand, use the [Postman collection](docs/V1/postman/README.md).
+
+## Deploy to Vercel
+
+1. Import the repository into a Vercel project.
+2. Add the five variables from the table above for **Production**. Set `APP_URL` to the public address of the site.
+3. Run `npm run db:migrate` with `DATABASE_URL` pointing at the production database. Deploying does not run migrations.
+4. Push to `main`. Vercel builds and deploys it.
+
+The Vercel Hobby plan is for personal, non-commercial use. Usage limits and known risks are in [docs/V1/LAUNCH.md](docs/V1/LAUNCH.md).
+
+## Find your way around
+
+```
+src/
+  app/(auth)/    sign up, log in, verify, reset
+  app/(vault)/   vault, activity, settings
+  app/api/       API routes
+  components/    shared UI
+  lib/crypto/    encryption, runs only in the browser
+  lib/auth/      sessions, rate limits, email links
+  lib/db/        database schema and client
+  proxy.ts       security headers
+drizzle/         database migrations
+tests/           unit and end-to-end tests
+docs/V1/         documents
+```
+
+| To learn | Read |
+|---|---|
+| What the app should do | [PRD](docs/V1/PRD.md) and [requirements](docs/V1/REQUIREMENTS.md) |
+| Architecture, database and security | [Design](docs/V1/DESIGN.md) |
+| Colors, components and screen text | [UI design](docs/V1/UI_DESIGN.md) |
+| How it was built, step by step | [Tasks](docs/V1/TASKS.md) |
+| Launch checks and limits | [Launch](docs/V1/LAUNCH.md) |
+
+## Branches
+
+`main` is production and `develop` is development. Make a branch from `develop` for each piece of work and merge it back into `develop`.
