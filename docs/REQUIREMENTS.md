@@ -65,8 +65,8 @@ Check a box when the feature is built and tested.
 - [x] User can switch to light theme
 - [x] Theme choice is saved for the user
 - [x] Layout works on phone, tablet, and desktop screen sizes
-- [ ] All screens are usable with the keyboard only
-- [ ] Focus is always visible
+- [x] All screens are usable with the keyboard only
+- [x] Focus is always visible
 - [x] Text and controls meet WCAG 2.2 AA contrast
 - [x] Buttons and inputs have clear labels for screen readers
 - [ ] Error messages are announced to screen readers
@@ -90,9 +90,9 @@ Check a box when the feature is built and tested.
 
 271 unit tests and 104 end-to-end tests (Edge) passed. Also checked directly: verification links expire and work once, the sixth wrong log in is rate limited, HTTP redirects to HTTPS, and the live log in page and its files download in under 1 second (public pages only).
 
+`keyboard-all.spec.ts` (4 tests, added the same day) covers keyboard reach and the focus ring on every screen.
+
 Left unticked:
 
-- **Keyboard only:** tests cover focus on some flows, not every screen.
-- **Focus always visible:** a global focus outline is set in `globals.css`, but no test checks it.
 - **Screen reader announcements:** alert and status roles are in place, but no screen reader has been tried.
 - **100 users:** an estimate only (see `LAUNCH.md`).
