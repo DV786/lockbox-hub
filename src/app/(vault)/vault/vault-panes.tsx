@@ -1,0 +1,26 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { VaultList } from "./vault-list";
+
+// docs/UI_DESIGN.md 2.4 and 4.6: two panes on desktop. Below that, the list or the page it opened, in one column
+// that is at most 600px wide from 640px up.
+export function VaultPanes({ children }: { children: ReactNode }) {
+  const onList = usePathname() === "/vault";
+  // The page's own heading is the h1 everywhere but on the list itself.
+  const Heading = onList ? "h1" : "p";
+
+  return (
+    <main className="mx-auto grid w-full max-w-[1200px] flex-1 content-start gap-6 p-4 sm:max-lg:max-w-[632px] lg:grid-cols-[360px_minmax(0,1fr)]">
+      {/* On desktop as tall as the window at most (less the top bar and padding), so the list scrolls inside it. */}
+      <div
+        className={`${onList ? "flex" : "hidden lg:flex"} min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-89px)] lg:self-start`}
+      >
+        <Heading className="text-2xl font-semibold">Vault</Heading>
+        <VaultList />
+      </div>
+      <div className={`${onList ? "hidden lg:block" : ""} min-w-0 lg:max-w-[600px]`}>{children}</div>
+    </main>
+  );
+}
