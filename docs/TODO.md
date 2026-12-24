@@ -1,29 +1,22 @@
-# TODO: Current step
+# TODO: keyboard and focus test (follow-up to K)
 
-## K5. Write a short launch checklist and usage limit check
+## Goal
+Prove the two open requirements: every screen is usable with the keyboard only, and focus is always visible.
 
-### Goal
+## Inputs
+`docs/UI_DESIGN.md` 8, `docs/REQUIREMENTS.md` 6, `tests/e2e/a11y.spec.ts` (screen list).
 
-A short record of what is checked, what is not, and how close the app is to the free plan limits.
+## Skills used
+None: a test only, no app, API or design change.
 
-### Inputs
+## Actions
+1. Add `tests/e2e/keyboard-all.spec.ts`: Tab through each screen and dialog, check every control is reached and ringed.
+2. Break the focus ring on purpose to see the test fail, then restore it.
+3. Tick the two requirements.
 
-`TASKS.md` K5, `REQUIREMENTS.md` (free Vercel and Neon plans for about 100 users), current plan pages.
+## Acceptance criteria
+- Every screen passes in Edge.
+- The test fails when the focus ring is removed.
 
-### Skills used
-
-None.
-
-### Exact actions
-
-- [x] Read the current Vercel Hobby and Neon Free limits.
-- [x] Measure database size and Vercel usage.
-- [x] Write `docs/LAUNCH.md`.
-
-### Acceptance criteria
-
-- Every limit that applies is listed with its source figure; unmeasured values are marked as such.
-
-### Result report
-
-2026-12-24. `docs/LAUNCH.md` written. Neon compute hours were not measured (console not checked). Capacity for 100 users is an estimate, so the `REQUIREMENTS.md` line stays unticked.
+## Result
+Both met: 4 new tests passed; with `outline: none` the signed-out screens failed as expected. No app change. Not covered: whether a ring is clipped or hidden by another element.
