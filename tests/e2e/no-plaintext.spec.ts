@@ -1,4 +1,4 @@
-// No plain-text secret may reach the database, the server's log or even the server (docs/PRD.md: zero knowledge).
+// No plain-text secret may reach the database, the server's log or even the server (docs/V1/PRD.md: zero knowledge).
 // This test starts its own production server, so that it can read everything the server prints.
 import { spawn } from "node:child_process";
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";

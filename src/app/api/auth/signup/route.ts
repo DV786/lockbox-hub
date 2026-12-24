@@ -10,7 +10,7 @@ import { readJson } from "@/lib/validation/request";
 // Argon2 and the database driver need Node, not the Edge runtime.
 export const runtime = "nodejs";
 
-// Replies carry a code, not text: the page owns the copy (docs/UI_DESIGN.md 4.1).
+// Replies carry a code, not text: the page owns the copy (docs/V1/UI_DESIGN.md 4.1).
 const fail = (error: "invalid_input" | "account_unavailable" | "server_error", status: number) =>
   Response.json({ error }, { status });
 

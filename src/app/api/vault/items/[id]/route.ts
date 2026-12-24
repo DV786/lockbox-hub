@@ -64,7 +64,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext<"/api/v
   }
 }
 
-// A hard delete (docs/DESIGN.md section 3). SameSite=Strict keeps other sites from asking for it.
+// A hard delete (docs/V1/DESIGN.md section 3). SameSite=Strict keeps other sites from asking for it.
 export async function DELETE(request: NextRequest, { params }: RouteContext<"/api/vault/items/[id]">) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
 

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens: docs/UI_DESIGN.md section 2. Dark is the default theme. */
+/* Design tokens: docs/V1/UI_DESIGN.md section 2. Dark is the default theme. */
 :root {
   /* Native controls (checkbox, scrollbars) follow the theme. */
   color-scheme: dark;
@@ -62,7 +62,7 @@
   --color-warning-bg: var(--warning-bg);
   --color-success: var(--success);
 
-  /* Cards have a soft shadow in the light theme only (docs/UI_DESIGN.md 2.3). */
+  /* Cards have a soft shadow in the light theme only (docs/V1/UI_DESIGN.md 2.3). */
   --shadow-card: var(--card-shadow);
 
   --font-sans: var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;

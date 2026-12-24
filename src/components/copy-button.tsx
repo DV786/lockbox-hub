@@ -5,7 +5,7 @@ import { CLEAR_AFTER_MS, copySecret } from "@/lib/clipboard";
 import { buttonClass } from "./button";
 import { showToast } from "./toast";
 
-// docs/UI_DESIGN.md 5: says "Copied" for 2 seconds and shows a toast. Every copy is cleared again.
+// docs/V1/UI_DESIGN.md 5: says "Copied" for 2 seconds and shows a toast. Every copy is cleared again.
 export function CopyButton({
   label,
   value,

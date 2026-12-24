@@ -1,4 +1,4 @@
-// Browser only: the master password stays here; the server gets the auth key (docs/DESIGN.md 4.3).
+// Browser only: the master password stays here; the server gets the auth key (docs/V1/DESIGN.md 4.3).
 import "client-only";
 
 import { splitMasterKey } from "@/lib/crypto/hkdf";

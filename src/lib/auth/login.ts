@@ -1,4 +1,4 @@
-// Server only: the two halves of log in (docs/DESIGN.md 4.3).
+// Server only: the two halves of log in (docs/V1/DESIGN.md 4.3).
 import "server-only";
 
 import { createHmac } from "node:crypto";

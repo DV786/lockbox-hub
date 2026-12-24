@@ -1,4 +1,4 @@
-// The phone layout at 320px (docs/UI_DESIGN.md 3.2, 4.6 and 8).
+// The phone layout at 320px (docs/V1/UI_DESIGN.md 3.2, 4.6 and 8).
 import type { BrowserContext, Page } from "@playwright/test";
 import { fakeLogin, logIn } from "./fake-login";
 import { addLogin, expect, test, type TestSession } from "./test-session";

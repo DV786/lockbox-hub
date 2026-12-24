@@ -6,7 +6,7 @@ import { Banner } from "./banner";
 import { Button } from "./button";
 import { TextField } from "./text-field";
 
-// Copy: docs/UI_DESIGN.md 4.1 and 4.2. Without an email prop the user types one.
+// Copy: docs/V1/UI_DESIGN.md 4.1 and 4.2. Without an email prop the user types one.
 export function ResendVerification({ email }: { email?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);

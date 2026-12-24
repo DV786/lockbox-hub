@@ -1,4 +1,4 @@
-// Sign up, log in and reset pages (docs/UI_DESIGN.md 3.3). Always the default dark theme.
+// Sign up, log in and reset pages (docs/V1/UI_DESIGN.md 3.3). Always the default dark theme.
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="flex flex-1 items-center justify-center p-4">

@@ -9,7 +9,7 @@ import { askToLeave, guardedClick } from "./leave-guard";
 import { logOut } from "./log-out";
 import { ThemeToggle } from "./theme-toggle";
 
-// docs/UI_DESIGN.md 3.1.
+// docs/V1/UI_DESIGN.md 3.1.
 const LINKS = [
   { href: "/activity", label: "Activity" },
   { href: "/settings", label: "Settings" },

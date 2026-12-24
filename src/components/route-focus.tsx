@@ -7,7 +7,7 @@ import { useEffect } from "react";
 let previous: string | null = null;
 
 // A page change often removes what had the focus, which sends a keyboard or screen reader user back to the top of
-// the document. Then the new page's heading gets it (docs/UI_DESIGN.md 7). Focus that survived is left alone.
+// the document. Then the new page's heading gets it (docs/V1/UI_DESIGN.md 7). Focus that survived is left alone.
 export function RouteFocus() {
   const pathname = usePathname();
 

@@ -1,4 +1,4 @@
-// Browser only: ends the session and forgets the vault key (docs/UI_DESIGN.md 3.1).
+// Browser only: ends the session and forgets the vault key (docs/V1/UI_DESIGN.md 3.1).
 import "client-only";
 
 import { clearClipboard } from "@/lib/clipboard";
@@ -33,7 +33,7 @@ export async function leaveExpired() {
 }
 
 // The key is gone but the page is still there: after a reload, in a new tab or after a failed log out
-// (docs/DESIGN.md 4.5).
+// (docs/V1/DESIGN.md 4.5).
 export async function leaveLocked() {
   await logOut();
   window.location.replace("/login?locked=1");

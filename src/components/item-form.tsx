@@ -31,7 +31,7 @@ const status = (login: Login, saved: Login) => ({
   url: !login.url || isWebAddress(login.url),
 });
 
-// Adds a login, or changes the saved one when given. Copy: docs/UI_DESIGN.md 4.8 and 6.2.
+// Adds a login, or changes the saved one when given. Copy: docs/V1/UI_DESIGN.md 4.8 and 6.2.
 export function ItemForm({ saved }: { saved?: Login & { id: string } }) {
   const router = useRouter();
   const before: Login = saved

@@ -1,4 +1,4 @@
-// Browser only: a copied secret is removed from the clipboard again (docs/UI_DESIGN.md 7).
+// Browser only: a copied secret is removed from the clipboard again (docs/V1/UI_DESIGN.md 7).
 import "client-only";
 
 export const CLEAR_AFTER_MS = 30_000;

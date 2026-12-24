@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-// docs/UI_DESIGN.md 5. Other variants are added by the screens that need them.
+// docs/V1/UI_DESIGN.md 5. Other variants are added by the screens that need them.
 const variants = {
   primary: "bg-primary text-primary-text",
   secondary: "border border-border-input",

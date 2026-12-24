@@ -14,7 +14,7 @@ import { VaultListItem } from "@/components/vault-list-item";
 import { getVaultKey } from "@/lib/crypto/key-store";
 import { openItems, type ListedItem } from "@/lib/vault/open-items";
 
-// Copy: docs/UI_DESIGN.md 4.6.
+// Copy: docs/V1/UI_DESIGN.md 4.6.
 export function VaultList() {
   const [items, setItems] = useState<ListedItem[] | "loading" | "failed">("loading");
 
@@ -100,7 +100,7 @@ export function VaultList() {
 
   return (
     <>
-      {/* From 640px a button above the list, on a phone a floating one (docs/UI_DESIGN.md 3.2). */}
+      {/* From 640px a button above the list, on a phone a floating one (docs/V1/UI_DESIGN.md 3.2). */}
       <div className="max-sm:hidden">{addLogin}</div>
       <Link
         href="/vault/new"

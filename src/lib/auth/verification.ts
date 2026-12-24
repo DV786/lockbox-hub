@@ -1,4 +1,4 @@
-// Server only: email verification links (docs/PRD.md: 24 hours, single use).
+// Server only: email verification links (docs/V1/PRD.md: 24 hours, single use).
 import "server-only";
 
 import { and, eq, gt, isNull } from "drizzle-orm";
@@ -15,7 +15,7 @@ export async function sendVerification(userId: string, email: string) {
   const link = `${appUrl()}/verify/${token}`;
   await db.insert(tokens).values({ userId, tokenHash, expiresAt: new Date(Date.now() + LIFETIME_MS) });
 
-  // Copy: docs/UI_DESIGN.md 4.2.
+  // Copy: docs/V1/UI_DESIGN.md 4.2.
   await sendEmail({
     to: email,
     subject: "Verify your email for Lockbox Hub",

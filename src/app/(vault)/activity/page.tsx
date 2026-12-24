@@ -8,7 +8,7 @@ import { LocalTime } from "./local-time";
 
 export const metadata: Metadata = { title: "Activity - Lockbox Hub" };
 
-// Copy: docs/UI_DESIGN.md 4.11.
+// Copy: docs/V1/UI_DESIGN.md 4.11.
 const LABELS = {
   login_success: "Logged in",
   login_failure: "Failed login attempt",

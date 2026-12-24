@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-// docs/UI_DESIGN.md 5. The children are the one button.
+// docs/V1/UI_DESIGN.md 5. The children are the one button.
 export function EmptyState({
   heading,
   text,
