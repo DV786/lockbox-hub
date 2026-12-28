@@ -32,4 +32,10 @@ describe("email rule", () => {
     expect(resendSchema.parse({ email: " A@Example.COM " }).email).toBe("a@example.com");
     expect(accepts(`${"a".repeat(250)}@b.co`)).toBe(false);
   });
+
+  // The pattern backtracks quadratically, so it must never see a value over the limit.
+  it("stops at the length limit, before the pattern runs", () => {
+    const result = resendSchema.safeParse({ email: `a@${".".repeat(1000)}@` });
+    expect(result.error?.issues.map((issue) => issue.code)).toEqual(["too_big"]);
+  });
 });
