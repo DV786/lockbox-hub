@@ -18,7 +18,8 @@ const email = z
   .string()
   .trim()
   .toLowerCase()
-  .max(254)
+  // Abort: the pattern backtracks quadratically, so it must not run on a longer value.
+  .max(254, { abort: true })
   .regex(new RegExp(`^(?:${EMAIL_PATTERN})$`));
 
 export const resendSchema = z.strictObject({ email });

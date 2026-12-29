@@ -105,14 +105,20 @@ describe("POST /api/auth/login", () => {
   it("stops at the rate limit, and only the right key clears the email count", async () => {
     limit.rateLimit.mockResolvedValueOnce(new Response("{}", { status: 429 }));
     expect((await loginRoute(post(credentials))).status).toBe(429);
-    expect(limit.rateLimit).toHaveBeenCalledWith(["loginIp", "203.0.113.5"], ["loginEmail", email]);
+    expect(limit.rateLimit).toHaveBeenCalledWith(
+      ["loginIp", "203.0.113.5"],
+      // With the address, so wrong tries from elsewhere do not lock the owner out.
+      ["loginEmail", `${email} 203.0.113.5`],
+      ["loginAccount", email],
+    );
     expect(fake.inserted).toHaveLength(0);
     expect(recorded()).toEqual([]);
 
     await loginRoute(post({ ...credentials, authKey: Buffer.alloc(32, 1).toString("base64") }));
     expect(limit.clearLimit).not.toHaveBeenCalled();
     await loginRoute(post(credentials));
-    expect(limit.clearLimit).toHaveBeenCalledWith("loginEmail", email);
+    expect(limit.clearLimit).toHaveBeenCalledWith("loginEmail", `${email} 203.0.113.5`);
+    expect(limit.clearLimit).toHaveBeenCalledWith("loginAccount", email);
   });
 
   it.each([

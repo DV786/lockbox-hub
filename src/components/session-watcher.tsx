@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { isSameSession } from "@/lib/crypto/key-store";
 import { isLoggingOut, leaveExpired } from "./log-out";
 import { onSessionChanged } from "./session-changed";
+import { onSessionEnded } from "./session-ended";
 
 const PING_EVERY_MS = 60_000;
 const WATCH_EVERY_MS = 15_000;
@@ -32,7 +34,10 @@ export function SessionWatcher() {
         const response = await fetch("/api/auth/session", { method });
         if (response.status === 401) return leave();
         if (response.ok) {
-          deadline = Date.now() + (await response.json()).expiresIn * 1000;
+          const { expiresIn, sessionId } = await response.json();
+          // Someone logged in again in this browser: the key on this page is not for that session.
+          if (!isSameSession(sessionId)) return leave();
+          deadline = Date.now() + expiresIn * 1000;
           return;
         }
       } catch {
@@ -56,6 +61,7 @@ export function SessionWatcher() {
     // Opening the page is activity.
     activity();
     const stopListening = onSessionChanged(() => void check("GET"));
+    const stopHearing = onSessionEnded(leave);
     window.addEventListener("pointerdown", activity);
     window.addEventListener("keydown", activity);
     document.addEventListener("visibilitychange", watch);
@@ -68,6 +74,7 @@ export function SessionWatcher() {
       document.removeEventListener("visibilitychange", watch);
       clearInterval(timer);
       stopListening();
+      stopHearing();
     };
   }, []);
 

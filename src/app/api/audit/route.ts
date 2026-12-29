@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { logEvent } from "@/lib/audit/log";
+import { rateLimit } from "@/lib/auth/rate-limit";
 import { findSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { vaultItems } from "@/lib/db/schema";
@@ -26,6 +27,9 @@ export async function POST(request: NextRequest) {
       .from(vaultItems)
       .where(and(eq(vaultItems.id, input.itemId), eq(vaultItems.userId, session.userId)));
     if (!item) return NextResponse.json({ error: "not_found" }, { status: 404 });
+
+    const limited = await rateLimit(["auditEvent", session.userId]);
+    if (limited) return limited;
 
     await logEvent({ userId: session.userId, ...input }, request.headers);
     return NextResponse.json({});

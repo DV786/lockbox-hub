@@ -162,7 +162,8 @@ vault key (random 256-bit, made at sign up)
 201, 400 `invalid_input`, 409 `account_unavailable` (email taken), 500 `server_error`. The server hashes the auth key with
 `SERVER_HASH_PARAMS` from `src/lib/crypto/config.ts` (19 MiB, 2 passes), using `hash-wasm`.
 
-The email link opens `/verify/[token]`, which sends `POST /api/auth/verify` `{ token }` (200, or 400 `invalid_token`).
+The email link opens `/verify/[token]`, which sends `POST /api/auth/verify` `{ token }` (200, or 400 `invalid_token`) when
+the user presses "Verify email", never on load, so a mail scanner cannot use the link.
 `POST /api/auth/resend` `{ email }` answers 200 for any email and sends after the reply.
 
 Log in is two requests. `POST /api/auth/login/params` `{ email }` returns `{ kdfSalt, kdfParams }`; for an unknown email
@@ -170,7 +171,9 @@ the salt is derived from the email with `SESSION_SECRET`. `POST /api/auth/login`
 `{ wrappedVaultKey }` and sets the `session` cookie, or 401 `invalid_credentials`, or 403 `email_not_verified`.
 
 While the app is open, clicks, keys and touches send `POST /api/auth/session` (at most once a minute), which moves the
-expiry to now plus the user's timeout. `GET /api/auth/session` returns the seconds left without extending. At the
+expiry to now plus the user's timeout. `GET /api/auth/session` returns the seconds left without extending. Both also return the
+session id: a tab that sees it change leaves. Logging in or out tells the other tabs (BroadcastChannel), which leave at
+once. At the
 deadline the browser asks, and on 401 it clears the vault key and opens `/login?expired=1`.
 
 ### 4.3 Login flow
@@ -199,6 +202,7 @@ or 401 `no_session`. Names are encrypted, so the browser does any sorting. Listi
 201 `{ id }`, or 400 `invalid_input`, or 401 `no_session`. A website in an item must be an http or https address.
 `GET /api/vault/items/[id]` replies `{ id, encryptedPayload, iv }`, or 404 `not_found` for an unknown id and for
 another user's item.
+An account holds at most 1000 logins (409 `vault_full`).
 `PUT /api/vault/items/[id]` takes the same body as `POST`, replaces the item, and replies 200 `{ id }` or 404. The last
 save wins. The edit form is at `/vault/[id]/edit`.
 `DELETE /api/vault/items/[id]` removes the item and replies 200, or 404 `not_found`.
@@ -231,12 +235,15 @@ save wins. The edit form is at `/vault/[id]/edit`.
    running at the same time gets no session: it is created only if the password hash is still the one that was checked.
 
 ### 4.7 Other controls
-- Rate limit login and reset endpoints per IP and per account. Fixed windows: log in 5 per email and 20 per IP in 15
-  minutes (a successful log in clears the email count); sign up 5 per IP in 1 hour; resend 3 per email and 10 per IP in
+- Rate limit login and reset endpoints per IP and per account. Fixed windows: log in 5 per email and IP together, 100
+  per email from all addresses, and 20 per IP in 15 minutes (a successful log in clears the two email counts); item
+  saves 100 and audit events 300 per user in 15 minutes; sign up 5 per IP in 1 hour; resend 3 per email and 10 per IP in
   1 hour; reset request 5 per email and 20 per IP, and reset confirm 20 per IP, in 1 hour. A completed reset clears the
-  log in count for that email. Over the limit: 429 `rate_limited` with `Retry-After`.
+  log in counts for that email. Over the limit: 429 `rate_limited` with `Retry-After`.
 - Argon2id parameters are set in one config file and stored per user (kdf_params), so they can be raised later.
 - Security headers via the proxy file (`src/proxy.ts`): Content-Security-Policy, Strict-Transport-Security, X-Frame-Options (DENY), Referrer-Policy, X-Content-Type-Options.
+- A request body over 64 KB is refused without being parsed. Routes that write read the body before they check the
+  session, so a session that ends while a body is still arriving cannot write.
 - Server logs never include request bodies for auth or vault routes.
 - The Argon2id library is loaded only on pages that need it.
 

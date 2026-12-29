@@ -1,10 +1,11 @@
 import { asc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/auth/rate-limit";
 import { findSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
-import { vaultItems } from "@/lib/db/schema";
+import { users, vaultItems } from "@/lib/db/schema";
 import { readJson } from "@/lib/validation/request";
-import { itemSchema } from "@/lib/validation/vault";
+import { itemSchema, MAX_ITEMS } from "@/lib/validation/vault";
 
 export const runtime = "nodejs";
 
@@ -45,16 +46,27 @@ export async function POST(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
 
   try {
+    // Read first: the session must still be live after the last byte of the body has arrived.
+    const input = await readJson(request, itemSchema);
     const session = token ? await findSession(token) : null;
     if (!session) return NextResponse.json({ error: "no_session" }, { status: 401 });
-
-    const input = await readJson(request, itemSchema);
     if (!input) return NextResponse.json({ error: "invalid_input" }, { status: 400 });
 
-    const [item] = await db
-      .insert(vaultItems)
-      .values({ userId: session.userId, encryptedPayload: input.encryptedPayload, iv: input.iv })
-      .returning({ id: vaultItems.id });
+    const limited = await rateLimit(["itemSave", session.userId]);
+    if (limited) return limited;
+
+    const item = await db.transaction(async (tx) => {
+      // The lock makes saves of one user take turns, so two cannot both pass the count.
+      await tx.select({ id: users.id }).from(users).where(eq(users.id, session.userId)).for("no key update");
+      if ((await tx.$count(vaultItems, eq(vaultItems.userId, session.userId))) >= MAX_ITEMS) return null;
+
+      const [row] = await tx
+        .insert(vaultItems)
+        .values({ userId: session.userId, encryptedPayload: input.encryptedPayload, iv: input.iv })
+        .returning({ id: vaultItems.id });
+      return row;
+    });
+    if (!item) return NextResponse.json({ error: "vault_full" }, { status: 409 });
     return NextResponse.json({ id: item.id }, { status: 201 });
   } catch {
     // Fixed message on purpose: database errors can quote the values that were sent.

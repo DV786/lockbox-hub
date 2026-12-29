@@ -51,3 +51,23 @@ test("notices a session cut short elsewhere, well before its own deadline", asyn
   await page.clock.fastForward("06:00");
   await expect(page).toHaveURL(/\/login\?expired=1$/);
 });
+
+test("leaves when another tab logs in or out", async ({ page, context, session }) => {
+  await fakeSession(page, session, { POST: () => 3600, GET: () => 3600 });
+  const other = await context.newPage();
+  await other.goto("/signup");
+  await other.evaluate(() => new BroadcastChannel("lockbox-session").postMessage("ended"));
+  await expect(page).toHaveURL(/\/login\?expired=1$/);
+});
+
+test("leaves when the cookie now names another session", async ({ page, session }) => {
+  let sessionId = "first";
+  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { expiresIn: 3600, sessionId } }));
+  await page.clock.install();
+  const first = page.waitForResponse("**/api/auth/session");
+  await session.openVault(page);
+  await first;
+  sessionId = "second";
+  await page.clock.fastForward("06:00");
+  await expect(page).toHaveURL(/\/login\?expired=1$/);
+});

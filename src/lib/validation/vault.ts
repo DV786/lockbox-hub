@@ -18,3 +18,6 @@ export const itemSchema = z.strictObject({
   encryptedPayload: bytes(TAG_BYTES + 1, MAX_PAYLOAD_BYTES),
   iv: bytes(12, 12),
 });
+
+// The most logins one account can hold.
+export const MAX_ITEMS = 1000;

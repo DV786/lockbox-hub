@@ -10,6 +10,7 @@ vi.mock("@/lib/auth/rate-limit", () => ({
   rateLimit: fake.rateLimit,
   clearLimit: fake.clearLimit,
   clientIp: () => "203.0.113.5",
+  loginKey: (email: string, ip: string) => `${email} ${ip}`,
 }));
 vi.mock("@/lib/auth/password-reset", () => ({ confirmReset: fake.confirm }));
 
@@ -39,7 +40,7 @@ describe("POST /api/auth/reset/confirm", () => {
     fake.confirm.mockResolvedValue("person@example.com");
     expect((await post(body)).status).toBe(200);
     expect(fake.rateLimit).toHaveBeenCalledWith(["resetConfirmIp", "203.0.113.5"]);
-    expect(fake.clearLimit).toHaveBeenCalledWith("loginEmail", "person@example.com");
+    expect(fake.clearLimit).toHaveBeenCalledWith("loginAccount", "person@example.com");
   });
 
   it("answers invalid_token for a dead link", async () => {

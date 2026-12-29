@@ -9,13 +9,19 @@ import { hashToken } from "./tokens";
 const MINUTE = 60;
 export const LIMITS = {
   loginIp: { max: 20, seconds: 15 * MINUTE },
+  // Keyed on the email and the address together, so wrong tries from elsewhere do not lock the owner out.
   loginEmail: { max: 5, seconds: 15 * MINUTE },
+  // The backstop against guessing from many addresses.
+  loginAccount: { max: 100, seconds: 15 * MINUTE },
   signupIp: { max: 5, seconds: 60 * MINUTE },
   resendIp: { max: 10, seconds: 60 * MINUTE },
   resendEmail: { max: 3, seconds: 60 * MINUTE },
   resetIp: { max: 20, seconds: 60 * MINUTE },
   resetEmail: { max: 5, seconds: 60 * MINUTE },
   resetConfirmIp: { max: 20, seconds: 60 * MINUTE },
+  // Per user, so one account cannot fill the database.
+  itemSave: { max: 100, seconds: 15 * MINUTE },
+  auditEvent: { max: 300, seconds: 15 * MINUTE },
 } as const;
 
 type Rule = keyof typeof LIMITS;
@@ -50,6 +56,8 @@ async function hit(rule: Rule, value: string) {
 
   return row.count > max;
 }
+
+export const loginKey = (email: string, ip: string) => `${email} ${ip}`;
 
 // A 429 reply, or null when the request may continue. Put the IP rule first: once it refuses,
 // nothing more is counted, so one address cannot use up other people's email limits.
