@@ -24,7 +24,7 @@ const put = (body: unknown, cookie = "session=abc") =>
 beforeEach(() => {
   vi.clearAllMocks();
   fake.find.mockResolvedValue({ userId: "user-id" });
-  fake.refresh.mockResolvedValue({ name: "session", value: "abc", maxAge: 3600 });
+  fake.refresh.mockResolvedValue({ sessionId: "s", cookie: { name: "session", value: "abc", maxAge: 3600 } });
 });
 
 describe("PUT /api/settings", () => {

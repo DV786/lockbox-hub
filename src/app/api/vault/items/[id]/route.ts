@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { rateLimit } from "@/lib/auth/rate-limit";
 import { findSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { vaultItems } from "@/lib/db/schema";
@@ -42,13 +43,16 @@ export async function PUT(request: NextRequest, { params }: RouteContext<"/api/v
   const token = request.cookies.get(SESSION_COOKIE)?.value;
 
   try {
+    // Read first: the session must still be live after the last byte of the body has arrived.
+    const input = await readJson(request, itemSchema);
     const session = token ? await findSession(token) : null;
     if (!session) return NextResponse.json({ error: "no_session" }, { status: 401 });
 
     const id = z.uuid().safeParse((await params).id);
     if (!id.success) return notFound();
-    const input = await readJson(request, itemSchema);
     if (!input) return NextResponse.json({ error: "invalid_input" }, { status: 400 });
+    const limited = await rateLimit(["itemSave", session.userId]);
+    if (limited) return limited;
 
     // The owner is part of the update itself, so no one can change another user's item.
     const updated = await db

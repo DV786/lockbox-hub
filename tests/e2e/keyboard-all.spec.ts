@@ -68,6 +68,7 @@ test("signed-out pages work by Tab", async ({ page }) => {
     await tabThrough(page, path);
   }
   await page.goto(`/verify/${"a".repeat(43)}`);
+  await page.getByRole("button", { name: "Verify email" }).click();
   await expect(page.getByRole("button", { name: "Resend" })).toBeVisible();
   await tabThrough(page, "verify, dead link");
 });

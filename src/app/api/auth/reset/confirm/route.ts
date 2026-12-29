@@ -1,5 +1,5 @@
 import { confirmReset } from "@/lib/auth/password-reset";
-import { clearLimit, clientIp, rateLimit } from "@/lib/auth/rate-limit";
+import { clearLimit, clientIp, loginKey, rateLimit } from "@/lib/auth/rate-limit";
 import { resetConfirmSchema } from "@/lib/validation/auth";
 import { readJson } from "@/lib/validation/request";
 
@@ -21,7 +21,9 @@ export async function POST(request: Request) {
     const email = await confirmReset(token, keys);
     if (!email) return fail("invalid_token", 400);
     // The reset is done, so a failure here must not be reported as a failed reset.
-    await clearLimit("loginEmail", email).catch(() => console.error("Log in limit was not cleared"));
+    const failed = () => console.error("Log in limit was not cleared");
+    await clearLimit("loginEmail", loginKey(email, clientIp(request.headers))).catch(failed);
+    await clearLimit("loginAccount", email).catch(failed);
     return Response.json({});
   } catch {
     // Fixed message on purpose: database errors can quote the values that were sent.

@@ -34,6 +34,7 @@ test("signed-out pages", async ({ page }) => {
     await check(page, path);
   }
   await page.goto(`/verify/${"a".repeat(43)}`);
+  await page.getByRole("button", { name: "Verify email" }).click();
   await expect(page.getByRole("button", { name: "Resend" })).toBeVisible();
   await check(page, "verify, dead link");
 

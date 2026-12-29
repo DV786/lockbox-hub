@@ -60,7 +60,7 @@ export async function findSession(token: string) {
   return session ?? null;
 }
 
-// Activity: the session now ends one timeout from now. Returns the cookie to send, or null.
+// Activity: the session now ends one timeout from now. Returns the session's id and the cookie to send, or null.
 export async function refreshSession(token: string) {
   const session = await findSession(token);
   if (!session) return null;
@@ -79,7 +79,7 @@ export async function refreshSession(token: string) {
       .where(and(eq(sessions.id, session.id), gt(sessions.expiresAt, now)))
       .returning({ id: sessions.id });
 
-    return updated.length ? sessionCookie(token, maxAge) : null;
+    return updated.length ? { sessionId: session.id, cookie: sessionCookie(token, maxAge) } : null;
   });
 }
 

@@ -3,6 +3,7 @@
 import "client-only";
 
 let vaultKey: CryptoKey | null = null;
+let sessionId: string | undefined;
 
 export const setVaultKey = (key: CryptoKey) => {
   vaultKey = key;
@@ -10,4 +11,11 @@ export const setVaultKey = (key: CryptoKey) => {
 export const getVaultKey = () => vaultKey;
 export const clearVaultKey = () => {
   vaultKey = null;
+  sessionId = undefined;
+};
+
+// False when the server now answers for another session than the one this key was first used with.
+export const isSameSession = (id: string) => {
+  sessionId ??= id;
+  return sessionId === id;
 };

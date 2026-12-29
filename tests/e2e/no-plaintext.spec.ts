@@ -97,6 +97,7 @@ test("passwords and login details never appear in the database, the log or a req
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   await page.goto(`/verify/${await insertToken("email_verification_tokens")}`);
+  await page.getByRole("button", { name: "Verify email" }).click();
   await expect(page.getByText("Your email is verified. Log in to continue.")).toBeVisible();
 
   await logIn(secrets.wrong);

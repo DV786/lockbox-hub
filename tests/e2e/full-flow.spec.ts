@@ -50,6 +50,7 @@ test("sign up, verify, log in, add a login, copy it and log out", async ({ page,
     select id, ${createHash("sha256").update(token).digest("hex")}, now() + interval '1 hour'
     from users where email = ${email}`;
   await page.goto(`/verify/${token}`);
+  await page.getByRole("button", { name: "Verify email" }).click();
   await expect(page.getByText("Your email is verified. Log in to continue.")).toBeVisible();
 
   await page.getByRole("link", { name: "Log in" }).click();

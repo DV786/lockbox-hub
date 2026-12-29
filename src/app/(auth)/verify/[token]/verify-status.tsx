@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Banner } from "@/components/banner";
 import { Button, buttonClass } from "@/components/button";
 import { ResendVerification } from "@/components/resend-verification";
@@ -9,10 +9,11 @@ import { Spinner } from "@/components/spinner";
 
 // Copy: docs/V1/UI_DESIGN.md 4.2.
 export function VerifyStatus({ token }: { token: string }) {
-  const [status, setStatus] = useState<"verifying" | "verified" | "invalid" | "failed">("verifying");
-  const started = useRef(false);
+  const [status, setStatus] = useState<"ready" | "verifying" | "verified" | "invalid" | "failed">("ready");
 
-  const verify = useCallback(async () => {
+  // Only on a press: a mail scanner that opens the link and runs its scripts must not verify the account.
+  async function verify() {
+    setStatus("verifying");
     try {
       const response = await fetch("/api/auth/verify", {
         method: "POST",
@@ -23,18 +24,17 @@ export function VerifyStatus({ token }: { token: string }) {
     } catch {
       setStatus("failed");
     }
-  }, [token]);
-
-  useEffect(() => {
-    // The token works once, and React runs effects twice in development.
-    if (started.current) return;
-    started.current = true;
-    void verify();
-  }, [verify]);
+  }
 
   return (
     <>
       <h1 className="text-center text-[32px] leading-tight font-semibold">Verify email</h1>
+      {status === "ready" && (
+        <>
+          <p className="text-center">Press the button to verify your email.</p>
+          <Button onClick={() => void verify()}>Verify email</Button>
+        </>
+      )}
       {status === "verifying" && <Spinner label="Verifying..." />}
       {status === "verified" && (
         <>
@@ -57,14 +57,7 @@ export function VerifyStatus({ token }: { token: string }) {
       {status === "failed" && (
         <>
           <Banner variant="danger">Something went wrong. Check your connection and try again.</Banner>
-          <Button
-            onClick={() => {
-              setStatus("verifying");
-              void verify();
-            }}
-          >
-            Retry
-          </Button>
+          <Button onClick={() => void verify()}>Retry</Button>
         </>
       )}
     </>
