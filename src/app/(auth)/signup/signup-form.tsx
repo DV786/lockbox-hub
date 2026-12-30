@@ -69,7 +69,7 @@ export function SignupForm() {
     return (
       <>
         {/* Focus moves here, so a screen reader hears that the screen changed. */}
-        <h1 ref={(node) => node?.focus()} tabIndex={-1} className="text-center text-[32px] leading-tight font-semibold">
+        <h1 ref={(node) => node?.focus()} tabIndex={-1} className="text-center text-2xl font-medium">
           Check your email
         </h1>
         <p className="text-center break-words">We sent a link to {sentTo}. Open it to verify your account.</p>
@@ -83,7 +83,7 @@ export function SignupForm() {
 
   return (
     <>
-      <h1 className="text-center text-[32px] leading-tight font-semibold">Create your account</h1>
+      <h1 className="text-center text-2xl font-medium">Create your account</h1>
       {/* method="post" keeps the fields out of the URL even if the form were ever sent natively. */}
       <form method="post" onSubmit={submit} className="flex flex-col gap-4">
         {error && <Banner variant="danger">{error}</Banner>}

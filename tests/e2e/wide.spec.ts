@@ -33,5 +33,9 @@ test("on a tablet there is one centred column with taller rows", async ({ page, 
 
   await row.click();
   await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
-  expect(await page.getByRole("link", { name: "Edit" }).boundingBox()).toMatchObject({ x: 150, width: 600 });
+  // Edit and Delete sit together at their own width, at the left of the column.
+  const edit = (await page.getByRole("link", { name: "Edit" }).boundingBox())!;
+  const remove = (await page.getByRole("button", { name: "Delete" }).boundingBox())!;
+  expect(edit.x).toBe(150);
+  expect(remove.y).toBe(edit.y);
 });

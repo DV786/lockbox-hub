@@ -41,8 +41,12 @@ export function DeleteLogin({ id, name }: { id: string; name?: string }) {
 
   return (
     <>
-      {failed && <Banner variant="danger">Something went wrong. Check your connection and try again.</Banner>}
-      <Button variant="dangerText" loading={deleting} onClick={() => setAsking(true)}>
+      {failed && (
+        <div className="basis-full">
+          <Banner variant="danger">Something went wrong. Check your connection and try again.</Banner>
+        </div>
+      )}
+      <Button variant="dangerText" fullWidth={false} loading={deleting} onClick={() => setAsking(true)}>
         Delete
       </Button>
       {asking && (

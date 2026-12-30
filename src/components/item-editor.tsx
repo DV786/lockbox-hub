@@ -7,8 +7,8 @@ export function ItemEditor({ id }: { id: string }) {
   return (
     <ItemLoader id={id}>
       {(login) => (
-        <div className="flex flex-col gap-4 lg:max-w-[480px]">
-          <h1 className="text-2xl font-semibold">Edit login</h1>
+        <div className="flex flex-col gap-4">
+          <h1 className="text-2xl font-medium">Edit login</h1>
           <ItemForm saved={{ id, ...login }} />
         </div>
       )}

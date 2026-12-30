@@ -1,13 +1,13 @@
-# Tests: Phase M
+# Tests: Phase N
 
 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`.
 
 | # | Case | Expected |
 |---|---|---|
-| 1 | Contrast test, both themes | All pairs pass |
-| 2 | Tab to each checkbox, radio and the slider; press Space or the arrows | Value changes, focus ring shows |
-| 3 | Move the slider | The filled part and the number follow |
-| 4 | Turn off the last character type | It stays on, the message shows |
-| 5 | Banners, field errors, toast | Line icons, same text as before |
-| 6 | Light theme: choose a login | Teal tint on the selected row, white inputs |
-| 7 | Windows high contrast | Native controls show |
+| 1 | Open each signed-in screen | The current page is marked in the top bar |
+| 2 | Phone menu | Vault, Activity, Settings, Log out; Escape closes it |
+| 3 | Choose a login | Three rows in one card; Edit and Delete side by side |
+| 4 | Copy a username or password | The icon turns into a check, a message shows |
+| 5 | Show a password, open the generator | Digits and symbols have their own colours |
+| 6 | Light theme vault | The list sits in a white card |
+| 7 | 320px wide, and text at 200% | No sideways scrolling |

@@ -22,7 +22,7 @@ test("shows names and websites in order, and marks a damaged item", async ({ pag
   await expect(rows).toHaveCount(3);
   await expect(rows.nth(0)).toContainText("Bank");
   await expect(rows.nth(1)).toContainText("Work email");
-  await expect(rows.nth(1)).toContainText("https://mail.example");
+  await expect(rows.nth(1)).toContainText("mail.example");
   await expect(rows.nth(2)).toContainText("Could not open this item");
   await expect(page.locator("body")).not.toContainText("s3cret");
   await page.setViewportSize({ width: 320, height: 640 });

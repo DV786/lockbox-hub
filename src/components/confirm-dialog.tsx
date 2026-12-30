@@ -40,19 +40,19 @@ export function ConfirmDialog({
         event.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[400px] rounded-lg border border-border bg-surface p-4 text-text shadow-lg backdrop:bg-bg/80"
+      className="m-auto w-[calc(100%-2rem)] max-w-[400px] rounded-xl border border-border bg-surface p-6 text-text shadow-lg backdrop:bg-bg/80"
     >
-      <h2 id={`${id}-heading`} className="text-xl font-semibold">
+      <h2 id={`${id}-heading`} className="text-xl font-medium">
         {heading}
       </h2>
       <p id={`${id}-text`} className="py-3 break-words text-text-muted">
         {text}
       </p>
-      <div className="flex gap-3">
-        <button type="button" onClick={onCancel} className={buttonClass("secondary")}>
+      <div className="flex flex-wrap justify-end gap-2">
+        <button type="button" onClick={onCancel} className={buttonClass("secondary", false)}>
           {cancelLabel}
         </button>
-        <button type="button" onClick={onConfirm} className={buttonClass("danger")}>
+        <button type="button" onClick={onConfirm} className={buttonClass("danger", false)}>
           {confirmLabel}
         </button>
       </div>

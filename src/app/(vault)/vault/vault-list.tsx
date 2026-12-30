@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Banner } from "@/components/banner";
 import { Button, buttonClass } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -17,7 +17,7 @@ import { keepSealedItems } from "@/lib/vault/sealed-items";
 import { Icon } from "@/components/icon";
 
 // Copy: docs/V1/UI_DESIGN.md 4.6.
-export function VaultList() {
+export function VaultList({ heading }: { heading: ReactNode }) {
   const [items, setItems] = useState<ListedItem[] | "loading" | "failed">("loading");
 
   // Raised by Retry, which loads again.
@@ -56,15 +56,29 @@ export function VaultList() {
     };
   }, [attempt]);
 
+  // Primary only while the pane beside the list has no main action of its own.
   const addLogin = (
-    <Link href="/vault/new" onClick={guardedClick(router, "/vault/new")} className={buttonClass()}>
+    <Link
+      href="/vault/new"
+      onClick={guardedClick(router, "/vault/new")}
+      className={buttonClass(pathname === "/vault" ? "primary" : "secondary", false)}
+    >
+      <Icon name="plus" />
       Add login
     </Link>
+  );
+  // The heading, with the button beside it once there are logins to list.
+  const top = (action?: ReactNode) => (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      {heading}
+      {action}
+    </div>
   );
 
   if (items === "loading") {
     return (
       <div aria-busy="true" className="flex flex-col gap-2">
+        {top()}
         <p role="status" className="sr-only">
           Loading your logins
         </p>
@@ -78,6 +92,7 @@ export function VaultList() {
   if (items === "failed") {
     return (
       <>
+        {top()}
         <Banner variant="danger">We could not load your logins. Try again.</Banner>
         <Button
           onClick={() => {
@@ -93,20 +108,23 @@ export function VaultList() {
 
   if (items.length === 0) {
     return (
-      <EmptyState
-        heading="No logins yet"
-        text="Add your first login to get started."
-        as={pathname === "/vault" ? "h2" : "p"}
-      >
-        {addLogin}
-      </EmptyState>
+      <>
+        {top()}
+        <EmptyState
+          heading="No logins yet"
+          text="Add your first login to get started."
+          as={pathname === "/vault" ? "h2" : "p"}
+        >
+          {addLogin}
+        </EmptyState>
+      </>
     );
   }
 
   return (
     <>
       {/* From 640px a button above the list, on a phone a floating one (docs/V1/UI_DESIGN.md 3.2). */}
-      <div className="max-sm:hidden">{addLogin}</div>
+      {top(<div className="max-sm:hidden">{addLogin}</div>)}
       <Link
         href="/vault/new"
         onClick={guardedClick(router, "/vault/new")}
@@ -118,7 +136,7 @@ export function VaultList() {
       </Link>
       {/* Room to scroll the last row clear of the floating button. */}
       {/* The padding keeps the focus ring of a row from being cut off where the list scrolls. */}
-      <ul className="flex flex-col gap-1 max-sm:pb-18 lg:-m-1 lg:min-h-0 lg:overflow-y-auto lg:p-1">
+      <ul className="flex flex-col gap-1 max-lg:panel lg:-m-1 lg:min-h-0 lg:overflow-y-auto lg:p-1">
         {items.map((item) => (
           <VaultListItem
             key={item.id}

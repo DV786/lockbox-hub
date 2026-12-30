@@ -24,6 +24,9 @@
   --digit: #93c5fd;
   --symbol: #fbbf24;
   --card-shadow: 0 0 #0000;
+  --panel: transparent;
+  --panel-border: transparent;
+  --panel-pad: 0px;
 }
 
 /* The signed-in shell carries the attribute; :has lifts it to the whole document, body included. */
@@ -49,6 +52,9 @@
   --digit: #1d4ed8;
   --symbol: #9a3d07;
   --card-shadow: 0 1px 3px rgb(15 23 42 / 0.1);
+  --panel: #ffffff;
+  --panel-border: #d3dadf;
+  --panel-pad: 12px;
 }
 
 /* Tailwind v4 has no tailwind.config file: tokens are exposed to utilities here.
@@ -86,6 +92,14 @@
   --radius-pill: 999px;
 
   /* Breakpoints use Tailwind defaults: sm 640px (tablet), lg 1024px (desktop). */
+}
+
+/* The login list sits in a card in the light theme only. An inset shadow, so no width changes with the theme. */
+@utility panel {
+  border-radius: 12px;
+  padding: var(--panel-pad);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-border);
 }
 
 body {

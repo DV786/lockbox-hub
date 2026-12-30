@@ -76,7 +76,7 @@ export function LoginForm({ notice }: { notice?: keyof typeof NOTICES }) {
 
   return (
     <>
-      <h1 className="text-center text-[32px] leading-tight font-semibold">Log in</h1>
+      <h1 className="text-center text-2xl font-medium">Log in</h1>
       {notice && !error && <Banner variant="info">{NOTICES[notice]}</Banner>}
       {error && <Banner variant="danger">{MESSAGES[error.result]}</Banner>}
       {/* Outside the login form: it is a form of its own. */}

@@ -28,7 +28,7 @@ export function VerifyStatus({ token }: { token: string }) {
 
   return (
     <>
-      <h1 className="text-center text-[32px] leading-tight font-semibold">Verify email</h1>
+      <h1 className="text-center text-2xl font-medium">Verify email</h1>
       {status === "ready" && (
         <>
           <p className="text-center">Press the button to verify your email.</p>

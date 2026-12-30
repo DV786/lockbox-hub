@@ -34,6 +34,9 @@ const paths = {
   ),
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
   refresh: <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />,
+  check: <path d="M5 12.5 9.5 17 19 7.5" />,
+  back: <path d="M15 5l-7 7 7 7" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   info: (
     <>
