@@ -8,6 +8,7 @@ import { buttonClass } from "./button";
 import { askToLeave, guardedClick } from "./leave-guard";
 import { logOut } from "./log-out";
 import { ThemeToggle } from "./theme-toggle";
+import { pageWidth } from "./classes";
 
 // docs/V1/UI_DESIGN.md 3.1.
 const LINKS = [
@@ -47,7 +48,7 @@ export function TopBar() {
 
   return (
     <header className="border-b border-border bg-surface" onKeyDown={closeOnEscape}>
-      <div className="relative mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between px-4">
+      <div className={`${pageWidth} relative flex h-14 items-center justify-between px-4`}>
         <Link
           href="/vault"
           onClick={(event) => {
@@ -96,7 +97,7 @@ export function TopBar() {
         </div>
       </div>
       {failed && (
-        <div className="mx-auto w-full max-w-[1200px] px-4 pb-3">
+        <div className={`${pageWidth} px-4 pb-3`}>
           <Banner variant="danger">Something went wrong. Check your connection and try again.</Banner>
         </div>
       )}

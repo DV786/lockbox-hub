@@ -207,6 +207,9 @@ An account holds at most 1000 logins (409 `vault_full`).
 save wins. The edit form is at `/vault/[id]/edit`.
 `DELETE /api/vault/items/[id]` removes the item and replies 200, or 404 `not_found`.
 
+The browser opens a login from the list reply it already has, kept as ciphertext only, so choosing one sends no item
+request. It is dropped when this browser changes the vault. The edit form always asks the server for the item.
+
 ### 4.5 Session and timeout
 - `PUT /api/settings` takes `{ sessionTimeout, theme }`, either or both (200, 400 or 401). Saving a timeout cuts every session of the user to the new
   timeout at once and never makes one longer; the current session and its cookie are renewed. Because of this an open

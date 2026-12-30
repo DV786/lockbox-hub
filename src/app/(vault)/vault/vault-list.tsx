@@ -13,6 +13,7 @@ import { onVaultChanged } from "@/components/vault-changed";
 import { VaultListItem } from "@/components/vault-list-item";
 import { getVaultKey } from "@/lib/crypto/key-store";
 import { openItems, type ListedItem } from "@/lib/vault/open-items";
+import { keepSealedItems } from "@/lib/vault/sealed-items";
 
 // Copy: docs/V1/UI_DESIGN.md 4.6.
 export function VaultList() {
@@ -33,12 +34,15 @@ export function VaultList() {
       if (!key) return leaveLocked();
 
       try {
+        const keep = keepSealedItems();
         const response = await fetch("/api/vault/items");
         if (response.status === 401) {
           return leaveExpired();
         }
         if (!response.ok) throw new Error("The list request failed.");
-        const opened = await openItems(key, (await response.json()).items);
+        const { items: stored } = await response.json();
+        keep(stored);
+        const opened = await openItems(key, stored);
         if (!cancelled) setItems(opened);
       } catch {
         if (!cancelled) setItems("failed");

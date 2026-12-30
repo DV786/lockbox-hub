@@ -88,6 +88,8 @@ test("a list, a login, its dialogs and the error state", async ({ page, context,
 
   await page.route("**/api/vault/items/*", (route) => route.fulfill({ status: 500, json: {} }));
   await page.getByRole("link", { name: /Beta/ }).click();
+  // Opening from the list asks for nothing, so it is the edit form that loads here.
+  await page.getByRole("link", { name: "Edit" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Something went wrong" })).toBeAttached();
   await checkBoth(page, "login that cannot load");
 });

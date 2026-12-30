@@ -71,6 +71,8 @@ test("a phone shows one thing at a time", async ({ page }) => {
 test("an id that is not yours says the page does not exist", async ({ page }) => {
   await page.route("**/api/vault/items/*", (route) => route.continue({ url: route.request().url().replace(/[^/]+$/, "00000000-0000-4000-8000-000000000000") }));
   await row(page, "Bank").click();
+  // Opening from the list asks for nothing, so it is the edit form that loads here.
+  await page.getByRole("link", { name: "Edit" }).click();
   await expect(heading(page, "The page you are looking for does not exist.")).toBeVisible();
 });
 

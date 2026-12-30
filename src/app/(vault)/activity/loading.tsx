@@ -1,8 +1,9 @@
 import { Skeleton } from "@/components/skeleton";
+import { pageWidth } from "@/components/classes";
 
 export default function Loading() {
   return (
-    <main aria-busy="true" className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 p-4">
+    <main aria-busy="true" className={`${pageWidth} flex flex-1 flex-col gap-4 p-4`}>
       <p role="status" className="sr-only">
         Loading...
       </p>

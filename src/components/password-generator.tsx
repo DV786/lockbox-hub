@@ -14,6 +14,7 @@ import { strength } from "@/lib/generator/strength";
 import { Button, buttonClass } from "./button";
 import { Checkbox } from "./checkbox";
 import { CopyButton } from "./copy-button";
+import { inputClass } from "./classes";
 
 // Copy: docs/V1/UI_DESIGN.md 4.9.
 const TYPES: [CharacterType, string][] = [
@@ -100,7 +101,7 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
           // Leaving the box puts back the length in use.
           onBlur={() => setTyped(String(options.length))}
           onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
-          className="min-h-11 w-20 rounded-lg border border-border-input bg-surface-2 px-3"
+          className={`${inputClass} w-20`}
         />
       </div>
 

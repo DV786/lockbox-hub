@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { getVaultKey } from "@/lib/crypto/key-store";
 import type { Login } from "@/lib/vault/login";
 import { openLogin } from "@/lib/vault/open-items";
+import { sealedItem } from "@/lib/vault/sealed-items";
 import { Banner } from "./banner";
 import { Button } from "./button";
 import { leaveExpired, leaveLocked } from "./log-out";
@@ -19,15 +20,18 @@ export const BackToVault = () => (
   </Link>
 );
 
-// Fetches and decrypts one login, then shows the children. Give it a key per item.
+// Decrypts one login, then shows the children. Give it a key per item.
 export function ItemLoader({
   id,
   children,
   damagedActions,
+  fromList = false,
 }: {
   id: string;
   children: (login: Login) => ReactNode;
   damagedActions?: ReactNode;
+  // Uses what the list already fetched. Not for editing, which must start from what the server has now.
+  fromList?: boolean;
 }) {
   const [item, setItem] = useState<State>("loading");
   // Raised by Retry, which loads again.
@@ -41,6 +45,12 @@ export function ItemLoader({
       if (!key) return leaveLocked();
 
       try {
+        const stored = fromList ? sealedItem(id) : undefined;
+        if (stored) {
+          const login = (await openLogin(key, stored)) ?? "damaged";
+          if (!cancelled) setItem(login);
+          return;
+        }
         const response = await fetch(`/api/vault/items/${id}`);
         if (response.status === 401) {
           return leaveExpired();
@@ -57,7 +67,7 @@ export function ItemLoader({
     return () => {
       cancelled = true;
     };
-  }, [id, attempt]);
+  }, [id, attempt, fromList]);
 
   if (item === "loading") {
     return (

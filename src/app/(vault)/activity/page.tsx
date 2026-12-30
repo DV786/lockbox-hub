@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/auth/require-session";
 import { db } from "@/lib/db/client";
 import { auditLogs } from "@/lib/db/schema";
 import { LocalTime } from "./local-time";
+import { pageWidth } from "@/components/classes";
 
 export const metadata: Metadata = { title: "Activity - Lockbox Hub" };
 
@@ -44,7 +45,7 @@ export default async function ActivityPage() {
   }));
 
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 p-4">
+    <main className={`${pageWidth} flex flex-1 flex-col gap-4 p-4`}>
       <h1 className="text-2xl font-semibold">Activity</h1>
       <p className="text-text-muted">These events are recorded for your account.</p>
       {events.length === 0 ? (

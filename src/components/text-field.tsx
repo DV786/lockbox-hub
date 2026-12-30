@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { inputClass } from "./classes";
 
 export type TextFieldProps = ComponentProps<"input"> & {
   label: string;
@@ -23,7 +24,7 @@ export function TextField({ label, error, trailing, className = "", ...props }: 
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`min-h-11 min-w-0 flex-[1_1_7rem] rounded-lg border border-border-input bg-surface-2 px-3 aria-invalid:border-danger ${className}`}
+          className={`${inputClass} min-w-0 flex-[1_1_7rem] aria-invalid:border-danger ${className}`}
         />
         {trailing}
       </div>

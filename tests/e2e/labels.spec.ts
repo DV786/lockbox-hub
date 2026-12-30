@@ -33,6 +33,8 @@ test("a login that cannot load still has a heading", async ({ page, context, ses
   await logIn(page);
   await page.route("**/api/vault/items/*", (route) => route.fulfill({ status: 500, json: {} }));
   await page.getByRole("link", { name: /Alpha/ }).click();
+  // Opening from the list asks for nothing, so it is the edit form that loads here.
+  await page.getByRole("link", { name: "Edit" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Something went wrong." })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Something went wrong");
 });
