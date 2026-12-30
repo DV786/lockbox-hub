@@ -180,12 +180,14 @@ export function ItemForm({ saved }: { saved?: Login & { id: string } }) {
           error={left.password && !filled.password ? "Enter a password or generate one." : undefined}
         />
         {generating && <PasswordGenerator onUse={applyPassword} />}
-        <Button type="submit" disabled={!(filled.name && filled.password && filled.url)} loading={saving}>
-          {saved ? "Save changes" : "Save login"}
-        </Button>
-        <Button type="button" variant="secondary" onClick={cancel}>
-          Cancel
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button type="submit" className="sm:w-auto" disabled={!(filled.name && filled.password && filled.url)} loading={saving}>
+            {saved ? "Save changes" : "Save login"}
+          </Button>
+          <Button type="button" variant="quiet" className="sm:w-auto" onClick={cancel}>
+            Cancel
+          </Button>
+        </div>
       </form>
       {leaving && (
         <ConfirmDialog

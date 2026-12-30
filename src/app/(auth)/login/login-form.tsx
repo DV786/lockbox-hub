@@ -8,6 +8,7 @@ import { Button } from "@/components/button";
 import { PasswordField } from "@/components/password-field";
 import { ResendVerification } from "@/components/resend-verification";
 import { TextField } from "@/components/text-field";
+import { announceSessionEnd } from "@/components/session-ended";
 import { clearClipboard } from "@/lib/clipboard";
 import { clearVaultKey } from "@/lib/crypto/key-store";
 import { logIn, type LoginResult } from "./log-in";
@@ -64,14 +65,18 @@ export function LoginForm({ notice }: { notice?: keyof typeof NOTICES }) {
       result = "failed";
     }
     // Client-side navigation: a full page load would drop the vault key.
-    if (result === "ok") return router.push("/vault");
+    if (result === "ok") {
+      // The cookie now names this log in, so tabs still open on an earlier one lock.
+      announceSessionEnd();
+      return router.push("/vault");
+    }
     setError({ result, email });
     setLoading(false);
   }
 
   return (
     <>
-      <h1 className="text-center text-[32px] leading-tight font-semibold">Log in</h1>
+      <h1 className="text-center text-2xl font-medium">Log in</h1>
       {notice && !error && <Banner variant="info">{NOTICES[notice]}</Banner>}
       {error && <Banner variant="danger">{MESSAGES[error.result]}</Banner>}
       {/* Outside the login form: it is a form of its own. */}

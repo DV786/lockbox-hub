@@ -21,7 +21,7 @@ async function checkBoth(page: Page, screen: string) {
     marker.dataset.theme = "light";
     document.body.append(marker);
   });
-  await expect(page.locator("body"), "light theme applied").toHaveCSS("background-color", "rgb(248, 250, 252)");
+  await expect(page.locator("body"), "light theme applied").toHaveCSS("background-color", "rgb(238, 241, 243)");
   await check(page, `${screen}, light`);
   await page.evaluate(() => document.getElementById("light-marker")!.remove());
 }
@@ -34,6 +34,7 @@ test("signed-out pages", async ({ page }) => {
     await check(page, path);
   }
   await page.goto(`/verify/${"a".repeat(43)}`);
+  await page.getByRole("button", { name: "Verify email" }).click();
   await expect(page.getByRole("button", { name: "Resend" })).toBeVisible();
   await check(page, "verify, dead link");
 
@@ -87,6 +88,8 @@ test("a list, a login, its dialogs and the error state", async ({ page, context,
 
   await page.route("**/api/vault/items/*", (route) => route.fulfill({ status: 500, json: {} }));
   await page.getByRole("link", { name: /Beta/ }).click();
+  // Opening from the list asks for nothing, so it is the edit form that loads here.
+  await page.getByRole("link", { name: "Edit" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Something went wrong" })).toBeAttached();
   await checkBoth(page, "login that cannot load");
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import {
   DEFAULT_OPTIONS,
   generatePassword,
@@ -14,6 +14,9 @@ import { strength } from "@/lib/generator/strength";
 import { Button, buttonClass } from "./button";
 import { Checkbox } from "./checkbox";
 import { CopyButton } from "./copy-button";
+import { cardClass, inputClass } from "./classes";
+import { Secret } from "./secret";
+import { Icon } from "./icon";
 
 // Copy: docs/V1/UI_DESIGN.md 4.9.
 const TYPES: [CharacterType, string][] = [
@@ -50,11 +53,13 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
+    <div className={`${cardClass} flex flex-col gap-3 p-5`}>
       <div>
-        <p className="rounded-lg border border-border-input bg-surface-2 p-3 font-mono break-all">
+        <p className="rounded-lg bg-surface-2 p-4 font-mono text-[22px] leading-8 break-all">
           <span className="sr-only">Generated password </span>
-          <span data-testid="generated">{password}</span>
+          <span data-testid="generated">
+            <Secret value={password} />
+          </span>
         </p>
         <p className="pt-1 text-sm text-text-muted">{strength(options)}</p>
       </div>
@@ -63,9 +68,7 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
       <div className="flex flex-wrap gap-3">
         <div className="flex-auto">
         <button type="button" onClick={() => apply(options)} className={buttonClass("secondary")}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
-            <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />
-          </svg>
+          <Icon name="refresh" />
           Regenerate
         </button>
         </div>
@@ -87,7 +90,8 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
             max={MAX_LENGTH}
             value={options.length}
             onChange={(event) => setLength(event.target.value)}
-            className="h-11 min-w-0 flex-1 accent-primary"
+            style={{ "--fill": `${((options.length - MIN_LENGTH) / (MAX_LENGTH - MIN_LENGTH)) * 100}%` } as CSSProperties}
+            className="h-11 min-w-0 flex-1"
           />
         </label>
         <input
@@ -100,14 +104,14 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
           // Leaving the box puts back the length in use.
           onBlur={() => setTyped(String(options.length))}
           onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
-          className="min-h-11 w-20 rounded-lg border border-border-input bg-surface-2 px-3"
+          className={`${inputClass} w-20`}
         />
       </div>
 
-      <fieldset>
+      <fieldset className="flex flex-wrap gap-x-6">
         <legend className="sr-only">Character types</legend>
         {TYPES.map(([type, label]) => (
-          <div key={type}>
+          <div key={type} className="flex-[1_1_200px]">
             <Checkbox
               label={label}
               checked={options[type]}
@@ -123,7 +127,7 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
         ))}
       </fieldset>
 
-      <Button type="button" onClick={() => onUse(password)}>
+      <Button type="button" variant="secondary" onClick={() => onUse(password)}>
         Use this password
       </Button>
     </div>

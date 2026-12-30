@@ -40,7 +40,7 @@ export function ResetRequestForm() {
 
   return (
     <>
-      <h1 className="text-center text-[32px] leading-tight font-semibold">Forgot master password?</h1>
+      <h1 className="text-center text-2xl font-medium">Forgot master password?</h1>
       {result === "limited" && <Banner variant="danger">Too many attempts. Try again in a few minutes.</Banner>}
       {result === "failed" && (
         <Banner variant="danger">Something went wrong. Check your connection and try again.</Banner>

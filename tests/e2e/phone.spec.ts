@@ -52,11 +52,12 @@ test("adds a login with a floating button that covers nothing", async ({ page, c
 test("fits long values and twice the text size", async ({ page, context, session }) => {
   await openWithLogins(page, context, session, 1);
   await page.getByRole("link", { name: new RegExp(NAME) }).click();
-  // The username has a line of its own, with its button under it.
+  // A long username wraps beside its button, and nothing runs off the screen.
   const copy = await box(page, "Copy username");
   const username = (await page.getByText(`${NAME}@example.com`, { exact: true }).boundingBox())!;
-  expect(username.width).toBeGreaterThan(250);
-  expect(copy.y).toBeGreaterThanOrEqual(username.y + username.height);
+  expect(username.x + username.width).toBeLessThanOrEqual(copy.x);
+  expect(copy.width).toBeGreaterThanOrEqual(44);
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
 
   const doubled = () => page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   await page.getByRole("link", { name: "Edit" }).click();

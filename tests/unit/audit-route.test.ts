@@ -5,7 +5,9 @@ const fake = vi.hoisted(() => ({
   session: vi.fn(),
   logEvent: vi.fn(),
   items: [] as unknown[],
+  limit: vi.fn(),
 }));
+vi.mock("@/lib/auth/rate-limit", () => ({ rateLimit: fake.limit }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/session", () => ({ findSession: fake.session, SESSION_COOKIE: "session" }));
 vi.mock("@/lib/audit/log", () => ({ logEvent: fake.logEvent }));
@@ -30,6 +32,13 @@ beforeEach(() => {
 });
 
 describe("POST /api/audit", () => {
+  it("records nothing when there were too many events", async () => {
+    fake.limit.mockResolvedValueOnce(Response.json({ error: "rate_limited" }, { status: 429 }));
+    expect((await post({ eventType: "password_copied", itemId })).status).toBe(429);
+    expect(fake.limit).toHaveBeenCalledWith(["auditEvent", "user-id"]);
+    expect(fake.logEvent).not.toHaveBeenCalled();
+  });
+
   it.each(["password_viewed", "password_copied"])("records %s for the session's user", async (eventType) => {
     expect((await post({ eventType, itemId })).status).toBe(200);
     expect(fake.logEvent.mock.calls[0][0]).toEqual({ userId: "user-id", eventType, itemId });

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CLEAR_AFTER_MS, copySecret } from "@/lib/clipboard";
 import { buttonClass } from "./button";
 import { showToast } from "./toast";
+import { Icon } from "./icon";
 
 // docs/V1/UI_DESIGN.md 5: says "Copied" for 2 seconds and shows a toast. Every copy is cleared again.
 export function CopyButton({
@@ -11,11 +12,14 @@ export function CopyButton({
   value,
   message,
   onCopied,
+  iconOnly = false,
 }: {
   label: string;
   value: string;
   message: string;
   onCopied?: () => void;
+  // A square button: the label is then its accessible name only.
+  iconOnly?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -38,12 +42,14 @@ export function CopyButton({
   }
 
   return (
-    <button type="button" onClick={copy} className={buttonClass("secondary")}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
-        <rect x="9" y="9" width="11" height="11" rx="2" />
-        <path d="M5 15V5a1 1 0 0 1 1-1h10" />
-      </svg>
-      {copied ? "Copied" : label}
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={iconOnly ? (copied ? "Copied" : label) : undefined}
+      className={iconOnly ? `${buttonClass("secondary", false)} min-w-11 px-0` : buttonClass("secondary")}
+    >
+      <Icon name={copied ? "check" : "copy"} />
+      {!iconOnly && (copied ? "Copied" : label)}
     </button>
   );
 }

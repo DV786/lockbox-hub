@@ -60,6 +60,20 @@ describe("copySecret", () => {
     expect(held).toBe("");
   });
 
+  it("tries again on a click, and asks before the page is left while a clear is owed", async () => {
+    const leave = () => page.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    await clipboard.copySecret("secret");
+    writeText.mockRejectedValueOnce(new Error("No user activation."));
+    expect(await clipboard.clearClipboard()).toBe(false);
+    expect(leave()).toBe(false);
+
+    const cleared = clipboard.whenClipboardCleared();
+    page.dispatchEvent(new Event("pointerdown"));
+    await cleared;
+    expect(held).toBe("");
+    expect(leave()).toBe(true);
+  });
+
   it("gives a newer copy its own 30 seconds", async () => {
     await clipboard.copySecret("first");
     await vi.advanceTimersByTimeAsync(20_000);

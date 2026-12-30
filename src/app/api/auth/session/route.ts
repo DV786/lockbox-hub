@@ -20,7 +20,9 @@ export async function GET(request: NextRequest) {
   try {
     const session = token ? await findSession(token) : null;
     if (!session) return ended();
-    return NextResponse.json({ expiresIn: Math.ceil((session.expiresAt.getTime() - Date.now()) / 1000) });
+    const expiresIn = Math.ceil((session.expiresAt.getTime() - Date.now()) / 1000);
+    // The id is no secret. It lets a tab see that the cookie now names another session.
+    return NextResponse.json({ expiresIn, sessionId: session.id });
   } catch {
     return failed();
   }
@@ -30,9 +32,10 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   try {
-    const cookie = token ? await refreshSession(token) : null;
-    if (!cookie) return ended();
-    const response = NextResponse.json({ expiresIn: cookie.maxAge });
+    const refreshed = token ? await refreshSession(token) : null;
+    if (!refreshed) return ended();
+    const { sessionId, cookie } = refreshed;
+    const response = NextResponse.json({ expiresIn: cookie.maxAge, sessionId });
     response.cookies.set(cookie);
     return response;
   } catch {

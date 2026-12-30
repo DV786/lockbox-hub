@@ -4,43 +4,57 @@
 :root {
   /* Native controls (checkbox, scrollbars) follow the theme. */
   color-scheme: dark;
-  --bg: #0b0f19;
-  --surface: #141a29;
-  --surface-2: #1c2435;
-  --border: #2a3347;
-  --border-input: #64748b;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --primary: #4f46e5;
+  --bg: #141415;
+  --surface: #19191b;
+  --surface-2: #232325;
+  --field: #232325;
+  --selected: #232325;
+  --border: #2c2c2f;
+  --border-input: #77777d;
+  --text: #ededed;
+  --text-muted: #a1a1a6;
+  --primary: #0f766e;
   --primary-text: #ffffff;
-  --link: #818cf8;
+  --link: #5eead4;
   --danger: #f87171;
   --danger-bg: #3b1d1d;
   --warning: #fbbf24;
   --warning-bg: #3a2e12;
   --success: #34d399;
+  --digit: #93c5fd;
+  --symbol: #fbbf24;
   --card-shadow: 0 0 #0000;
+  --panel: transparent;
+  --panel-border: transparent;
+  --panel-pad: 0px;
 }
 
 /* The signed-in shell carries the attribute; :has lifts it to the whole document, body included. */
 :root:has([data-theme="light"]) {
   color-scheme: light;
-  --bg: #f8fafc;
+  --bg: #eef1f3;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --border-input: #64748b;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --primary: #4f46e5;
+  --surface-2: #e6eaed;
+  --field: #ffffff;
+  --selected: #d5ede9;
+  --border: #d3dadf;
+  --border-input: #6b757d;
+  --text: #11181d;
+  --text-muted: #48545d;
+  --primary: #0f766e;
   --primary-text: #ffffff;
-  --link: #4338ca;
+  --link: #0b655e;
   --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --warning: #92400e;
-  --warning-bg: #fef3c7;
-  --success: #047857;
+  --danger-bg: #fde5e5;
+  --warning: #854008;
+  --warning-bg: #fdf0c4;
+  --success: #046c4e;
+  --digit: #1d4ed8;
+  --symbol: #9a3d07;
   --card-shadow: 0 1px 3px rgb(15 23 42 / 0.1);
+  --panel: #ffffff;
+  --panel-border: #d3dadf;
+  --panel-pad: 12px;
 }
 
 /* Tailwind v4 has no tailwind.config file: tokens are exposed to utilities here.
@@ -49,6 +63,8 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-field: var(--field);
+  --color-selected: var(--selected);
   --color-border: var(--border);
   --color-border-input: var(--border-input);
   --color-text: var(--text);
@@ -61,12 +77,14 @@
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
   --color-success: var(--success);
+  --color-digit: var(--digit);
+  --color-symbol: var(--symbol);
 
   /* Cards have a soft shadow in the light theme only (docs/V1/UI_DESIGN.md 2.3). */
   --shadow-card: var(--card-shadow);
 
-  --font-sans: var(--font-inter), system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-geist), system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Corner radius: 8 inputs and buttons, 12 cards and dialogs, 999 pills */
   --radius-control: 8px;
@@ -74,6 +92,14 @@
   --radius-pill: 999px;
 
   /* Breakpoints use Tailwind defaults: sm 640px (tablet), lg 1024px (desktop). */
+}
+
+/* The login list sits in a card in the light theme only. An inset shadow, so no width changes with the theme. */
+@utility panel {
+  border-radius: 12px;
+  padding: var(--panel-pad);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-border);
 }
 
 body {
@@ -93,4 +119,90 @@ body {
 :focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
+}
+
+/* Checkboxes, radios and the slider (docs/V1/UI_DESIGN.md 2.6). In forced colours the native controls stay. */
+@media (forced-colors: none) {
+  @layer base {
+    input[type="checkbox"],
+    input[type="radio"] {
+      appearance: none;
+      display: grid;
+      place-content: center;
+      border: 1px solid var(--border-input);
+      background: var(--field);
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      border-radius: 6px;
+    }
+
+    input[type="checkbox"]:checked {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    /* The tick: two edges of a turned box. */
+    input[type="checkbox"]:checked::before {
+      content: "";
+      width: 6px;
+      height: 11px;
+      margin-bottom: 2px;
+      border: solid var(--primary-text);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    input[type="radio"] {
+      border-radius: 999px;
+    }
+
+    input[type="radio"]:checked {
+      border: 6px solid var(--primary);
+      background: var(--primary-text);
+    }
+
+    /* --fill is the share of the track before the thumb, set by the component. */
+    input[type="range"] {
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 4px;
+      background: linear-gradient(to right, var(--primary) var(--fill), var(--surface-2) var(--fill));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: -8px;
+      border-radius: 999px;
+      background: var(--text);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--surface-2);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--primary);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--text);
+    }
+  }
 }

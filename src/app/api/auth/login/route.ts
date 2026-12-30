@@ -1,7 +1,8 @@
 import { after, NextResponse } from "next/server";
 import { logEvent } from "@/lib/audit/log";
+import { deleteExpired } from "@/lib/auth/delete-expired";
 import { authenticate } from "@/lib/auth/login";
-import { clearLimit, clientIp, rateLimit } from "@/lib/auth/rate-limit";
+import { clearLimit, clientIp, loginKey, rateLimit } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
 import { loginSchema } from "@/lib/validation/auth";
 import { readJson } from "@/lib/validation/request";
@@ -16,7 +17,9 @@ export async function POST(request: Request) {
   if (!input) return fail("invalid_input", 400);
 
   try {
-    const limited = await rateLimit(["loginIp", clientIp(request.headers)], ["loginEmail", input.email]);
+    const ip = clientIp(request.headers);
+    const pair = loginKey(input.email, ip);
+    const limited = await rateLimit(["loginIp", ip], ["loginEmail", pair], ["loginAccount", input.email]);
     if (limited) return limited;
 
     const { userId, user } = await authenticate(input.email, input.authKey);
@@ -30,13 +33,16 @@ export async function POST(request: Request) {
     };
     if (!user) return refuse("invalid_credentials", 401);
     // The right password: earlier mistakes no longer count against this email.
-    await clearLimit("loginEmail", input.email);
+    await clearLimit("loginEmail", pair);
+    await clearLimit("loginAccount", input.email);
     // Checked after the key, so only someone who knows the password learns this.
     if (!user.emailVerifiedAt) return refuse("email_not_verified", 403);
 
     const cookie = await createSession(user, request.headers);
     if (!cookie) return refuse("invalid_credentials", 401);
     record("login_success");
+    // After the reply, and a failure here must not fail the log in.
+    after(() => deleteExpired().catch(() => console.error("Clean up failed")));
     const response = NextResponse.json({ wrappedVaultKey: user.wrappedVaultKey.toString("base64") });
     response.cookies.set(cookie);
     return response;

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn(), update: vi.fn(), remove: vi.fn() }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth/rate-limit", () => ({ rateLimit: async () => null }));
 vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "session", findSession: fake.find }));
 vi.mock("@/lib/db/client", () => ({
   db: {

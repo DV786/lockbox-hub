@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pagePadding, pageWidth } from "@/components/classes";
 import { requireSession } from "@/lib/auth/require-session";
 import { SettingsForm } from "./settings-form";
 
@@ -9,9 +10,11 @@ export default async function SettingsPage() {
   const { timeout } = await requireSession();
 
   return (
-    <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-4 p-4">
-      <h1 className="text-2xl font-semibold">Settings</h1>
-      <SettingsForm timeout={timeout} />
+    <main className={`${pageWidth} flex-1 ${pagePadding}`}>
+      <div className="flex max-w-[560px] flex-col gap-4">
+        <h1 className="text-2xl font-medium">Settings</h1>
+        <SettingsForm timeout={timeout} />
+      </div>
     </main>
   );
 }

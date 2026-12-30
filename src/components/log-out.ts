@@ -1,8 +1,9 @@
 // Browser only: ends the session and forgets the vault key (docs/V1/UI_DESIGN.md 3.1).
 import "client-only";
 
-import { clearClipboard } from "@/lib/clipboard";
+import { clearClipboard, whenClipboardCleared } from "@/lib/clipboard";
 import { clearVaultKey } from "@/lib/crypto/key-store";
+import { announceSessionEnd } from "./session-ended";
 
 let loggingOut = false;
 // So the session watcher does not report a deliberate logout as a timeout.
@@ -12,6 +13,7 @@ export const isLoggingOut = () => loggingOut;
 export async function logOut() {
   // First, so the key is gone even if the request fails.
   clearVaultKey();
+  announceSessionEnd();
   // Now, while the tab is focused: the page load that follows would drop the 30 second timer.
   await clearClipboard();
   loggingOut = true;
@@ -28,7 +30,11 @@ export async function logOut() {
 // is cleared first, because the load would drop its timer.
 export async function leaveExpired() {
   clearVaultKey();
-  await clearClipboard();
+  if (!(await clearClipboard())) {
+    // The retry lives in this page, so it is hidden, not replaced, until the clipboard could be cleared.
+    document.body.style.visibility = "hidden";
+    await whenClipboardCleared();
+  }
   window.location.replace("/login?expired=1");
 }
 

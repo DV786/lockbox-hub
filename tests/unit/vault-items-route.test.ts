@@ -1,13 +1,19 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn(), insert: vi.fn() }));
+const fake = vi.hoisted(() => ({ find: vi.fn(), rows: vi.fn(), insert: vi.fn(), count: vi.fn(), limit: vi.fn() }));
+vi.mock("@/lib/auth/rate-limit", () => ({ rateLimit: fake.limit }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "session", findSession: fake.find }));
 vi.mock("@/lib/db/client", () => ({
   db: {
     select: () => ({ from: () => ({ where: () => ({ orderBy: fake.rows }) }) }),
-    insert: () => ({ values: (row: unknown) => ({ returning: () => fake.insert(row) }) }),
+    transaction: async (run: (tx: object) => unknown) =>
+      run({
+        select: () => ({ from: () => ({ where: () => ({ for: async () => [] }) }) }),
+        $count: fake.count,
+        insert: () => ({ values: (row: unknown) => ({ returning: () => fake.insert(row) }) }),
+      }),
   },
 }));
 
@@ -19,6 +25,7 @@ const request = (cookie?: string) =>
 beforeEach(() => {
   vi.resetAllMocks();
   fake.find.mockResolvedValue({ userId: "u" });
+  fake.count.mockResolvedValue(0);
 });
 
 describe("GET /api/vault/items", () => {
@@ -89,6 +96,25 @@ describe("POST /api/vault/items", () => {
 
   it("refuses a body that is not sent as JSON", async () => {
     expect((await save(good, "session=abc", "text/plain")).status).toBe(400);
+  });
+
+  it("refuses a login over the limit of one account", async () => {
+    fake.count.mockResolvedValue(1000);
+    const response = await save(good);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "vault_full" });
+    expect(fake.insert).not.toHaveBeenCalled();
+  });
+
+  it("does not save when there were too many saves", async () => {
+    fake.limit.mockResolvedValue(Response.json({ error: "rate_limited" }, { status: 429 }));
+    expect((await save(good)).status).toBe(429);
+    expect(fake.limit).toHaveBeenCalledWith(["itemSave", "u"]);
+    expect(fake.insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a body over the size limit", async () => {
+    expect((await save({ ...good, padding: "a".repeat(65 * 1024) })).status).toBe(400);
   });
 
   it("saves the bytes for the user of the session", async () => {

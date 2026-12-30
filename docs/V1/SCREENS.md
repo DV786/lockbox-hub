@@ -2,9 +2,9 @@
 
 Pictures of every screen on phone (390px), tablet (768px) and desktop (1280px), with sample data. `UI_DESIGN.md` stays the source of truth; update it first when the design changes.
 
-Editable version: [Claude Design canvas](https://claude.ai/artifact/4DGFRCoAMTQNFHJSWJqgb2) (private; ask the owner for access).
+Design: [Lockbox Hub V2 canvas](https://claude.ai/artifact/JQ8tbzyKC9SyAD9Wiu4Dz6) (private; ask the owner for access).
 
-Taken on 2026-12-24. Most come from the running app; "Page could not load", "Activity loading", "Activity could not load" and "All toast messages" were put together from the app's styles. Signed-out screens are dark only. Click a picture to see it full size.
+Taken on 2026-12-30. Most come from the running app; "Page could not load", "Activity could not load" and "All toast messages" were put together from the app's styles. Signed-out screens are dark only. Click a picture to see it full size.
 
 - [Account (dark)](#account-dark)
 - [Signed in, dark](#signed-in-dark)
@@ -19,6 +19,7 @@ Taken on 2026-12-24. Most come from the running app; "Page could not load", "Act
 |---|---|---|---|
 | Sign up | <a href="screens/account/sign-up-phone.png"><img src="screens/account/sign-up-phone.png" width="90" alt="Sign up, phone"></a> | <a href="screens/account/sign-up-tablet.png"><img src="screens/account/sign-up-tablet.png" width="160" alt="Sign up, tablet"></a> | <a href="screens/account/sign-up-desktop.png"><img src="screens/account/sign-up-desktop.png" width="260" alt="Sign up, desktop"></a> |
 | Check your email | <a href="screens/account/check-email-phone.png"><img src="screens/account/check-email-phone.png" width="90" alt="Check your email, phone"></a> | <a href="screens/account/check-email-tablet.png"><img src="screens/account/check-email-tablet.png" width="160" alt="Check your email, tablet"></a> | <a href="screens/account/check-email-desktop.png"><img src="screens/account/check-email-desktop.png" width="260" alt="Check your email, desktop"></a> |
+| Verify email, before pressing | <a href="screens/account/verify-ready-phone.png"><img src="screens/account/verify-ready-phone.png" width="90" alt="Verify email before pressing, phone"></a> | <a href="screens/account/verify-ready-tablet.png"><img src="screens/account/verify-ready-tablet.png" width="160" alt="Verify email before pressing, tablet"></a> | <a href="screens/account/verify-ready-desktop.png"><img src="screens/account/verify-ready-desktop.png" width="260" alt="Verify email before pressing, desktop"></a> |
 | Verify email | <a href="screens/account/verify-phone.png"><img src="screens/account/verify-phone.png" width="90" alt="Verify email, phone"></a> | <a href="screens/account/verify-tablet.png"><img src="screens/account/verify-tablet.png" width="160" alt="Verify email, tablet"></a> | <a href="screens/account/verify-desktop.png"><img src="screens/account/verify-desktop.png" width="260" alt="Verify email, desktop"></a> |
 | Log in | <a href="screens/account/log-in-phone.png"><img src="screens/account/log-in-phone.png" width="90" alt="Log in, phone"></a> | <a href="screens/account/log-in-tablet.png"><img src="screens/account/log-in-tablet.png" width="160" alt="Log in, tablet"></a> | <a href="screens/account/log-in-desktop.png"><img src="screens/account/log-in-desktop.png" width="260" alt="Log in, desktop"></a> |
 | Forgot master password | <a href="screens/account/forgot-phone.png"><img src="screens/account/forgot-phone.png" width="90" alt="Forgot master password, phone"></a> | <a href="screens/account/forgot-tablet.png"><img src="screens/account/forgot-tablet.png" width="160" alt="Forgot master password, tablet"></a> | <a href="screens/account/forgot-desktop.png"><img src="screens/account/forgot-desktop.png" width="260" alt="Forgot master password, desktop"></a> |

@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/auth/require-session";
 import { db } from "@/lib/db/client";
 import { auditLogs } from "@/lib/db/schema";
 import { LocalTime } from "./local-time";
+import { cardClass, pagePadding, pageWidth } from "@/components/classes";
 
 export const metadata: Metadata = { title: "Activity - Lockbox Hub" };
 
@@ -44,8 +45,8 @@ export default async function ActivityPage() {
   }));
 
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 p-4">
-      <h1 className="text-2xl font-semibold">Activity</h1>
+    <main className={`${pageWidth} flex flex-1 flex-col gap-4 ${pagePadding}`}>
+      <h1 className="text-2xl font-medium">Activity</h1>
       <p className="text-text-muted">These events are recorded for your account.</p>
       {events.length === 0 ? (
         <p className="py-8 text-center">No activity yet.</p>
@@ -63,32 +64,34 @@ export default async function ActivityPage() {
               </li>
             ))}
           </ul>
-          <table className="hidden w-full text-left sm:table">
+          <div className={`${cardClass} hidden sm:block`}>
+          <table className="w-full text-left tabular-nums">
             <thead>
               <tr className="border-b border-border text-sm text-text-muted">
-                <th scope="col" className="py-2 pr-4 font-medium">
+                <th scope="col" className="px-5 py-3 font-medium">
                   Event
                 </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
+                <th scope="col" className="px-5 py-3 font-medium">
                   Time
                 </th>
-                <th scope="col" className="py-2 font-medium">
+                <th scope="col" className="px-5 py-3 font-medium">
                   Device
                 </th>
               </tr>
             </thead>
             <tbody>
               {events.map((event) => (
-                <tr key={event.id} className="border-b border-border">
-                  <td className="py-3 pr-4">{event.label}</td>
-                  <td className="py-3 pr-4">
+                <tr key={event.id} className="border-b border-border last:border-0">
+                  <td className="px-5 py-3">{event.label}</td>
+                  <td className="px-5 py-3">
                     <LocalTime iso={event.time} />
                   </td>
-                  <td className="py-3 break-all">{event.device}</td>
+                  <td className="px-5 py-3 break-all">{event.device}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </>
       )}
     </main>

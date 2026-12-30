@@ -36,7 +36,7 @@ beforeEach(() => {
 describe("/api/auth/session", () => {
   it("GET says how long is left without extending", async () => {
     const response = await GET(request("GET"));
-    expect(await response.json()).toEqual({ expiresIn: 90 });
+    expect(await response.json()).toEqual({ expiresIn: 90, sessionId: "s" });
     expect(fake.set).not.toHaveBeenCalled();
     expect(response.headers.get("set-cookie")).toBeNull();
   });
@@ -47,7 +47,7 @@ describe("/api/auth/session", () => {
   ] as const)("POST extends a %s session and its cookie", async (timeout, seconds) => {
     fake.found = [session(timeout)];
     const response = await POST(request("POST"));
-    expect(await response.json()).toEqual({ expiresIn: seconds });
+    expect(await response.json()).toEqual({ expiresIn: seconds, sessionId: "s" });
     const { lastSeenAt, expiresAt } = fake.set.mock.calls[0][0];
     expect(expiresAt.getTime() - lastSeenAt.getTime()).toBe(seconds * 1000);
     expect(response.headers.get("set-cookie")).toContain(`Max-Age=${seconds}`);
