@@ -137,4 +137,4 @@ Every step's `docs/V1/TODO.md` has a "Skills used" section, written before the w
 
 ## Git workflow
 
-`main` is production and `develop` is development. Create a new branch off `develop` for each phase and merge back into `develop`; never commit directly to `main`. Use the `/pr-description` skill for PR titles and descriptions.
+`main` is production and `develop` is development. Create a new branch off `develop` for each phase or change, push it, and merge it into `develop` through a pull request, never with a local merge. Never commit directly to `main`. Use the `/pr-description` skill for PR titles and descriptions.
