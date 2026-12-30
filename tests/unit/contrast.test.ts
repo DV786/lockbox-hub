@@ -22,7 +22,7 @@ function ratio(a: string, b: string) {
   return (high + 0.05) / (low + 0.05);
 }
 
-const PAGE = ["bg", "surface", "surface-2"];
+const PAGE = ["bg", "surface", "surface-2", "field", "selected"];
 
 // [foreground, backgrounds]. Disabled controls are exempt under WCAG.
 const TEXT: [string, string[]][] = [
@@ -33,6 +33,8 @@ const TEXT: [string, string[]][] = [
   ["danger", ["danger-bg", ...PAGE]],
   ["warning", ["warning-bg"]],
   ["success", PAGE],
+  ["digit", PAGE],
+  ["symbol", PAGE],
 ];
 
 // Edges of controls, the focus ring (--link), checked radios and boxes, and an invalid field's edge.

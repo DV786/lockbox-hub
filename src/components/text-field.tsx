@@ -1,5 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { inputClass } from "./classes";
+import { Icon } from "./icon";
 
 export type TextFieldProps = ComponentProps<"input"> & {
   label: string;
@@ -29,8 +30,8 @@ export function TextField({ label, error, trailing, className = "", ...props }: 
         {trailing}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-danger">
-          <span aria-hidden="true">⚠ </span>
+        <p id={errorId} role="alert" className="flex items-center gap-1.5 text-sm text-danger">
+          <Icon name="alert" className="size-4" />
           {error}
         </p>
       )}

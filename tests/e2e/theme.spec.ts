@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-session";
 
-const DARK = "rgb(11, 15, 25)";
-const LIGHT = "rgb(248, 250, 252)";
+const DARK = "rgb(20, 20, 21)";
+const LIGHT = "rgb(238, 241, 243)";
 const body = (page: Page) => page.locator("body");
 const shot = async (page: Page, file: string) => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${file}.png` });

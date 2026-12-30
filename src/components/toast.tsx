@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Icon } from "./icon";
 
 // docs/V1/UI_DESIGN.md 5 and 7. One message at a time, kept here so it survives a change of page.
 // A new object for every call, so showing the same text again restarts its time.
@@ -69,7 +70,7 @@ export function Toaster() {
             onClick={close}
             className="flex size-11 cursor-pointer items-center justify-center rounded-lg"
           >
-            <span aria-hidden="true">✕</span>
+            <Icon name="close" />
           </button>
         </div>
       )}

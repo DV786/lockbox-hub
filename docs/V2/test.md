@@ -1,14 +1,13 @@
-# Tests: Phase L
+# Tests: Phase M
 
 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`.
 
 | # | Case | Expected |
 |---|---|---|
-| 1 | Call a vault, audit or settings route with no session | 401 `no_session` |
-| 2 | A database error inside such a route | 500 `server_error`, fixed log message |
-| 3 | Choose a login in the list | It opens with no `/api/vault/items/{id}` request |
-| 4 | Edit a login, save | The detail shows the new values |
-| 5 | Open the edit form | The login is fetched from the server |
-| 6 | Delete a login | It leaves the list and cannot be opened from memory |
-| 7 | Choose a login after the session ended | Sent to log in |
-| 8 | Log in when old sessions and tokens have expired | Expired rows are deleted, live rows stay |
+| 1 | Contrast test, both themes | All pairs pass |
+| 2 | Tab to each checkbox, radio and the slider; press Space or the arrows | Value changes, focus ring shows |
+| 3 | Move the slider | The filled part and the number follow |
+| 4 | Turn off the last character type | It stays on, the message shows |
+| 5 | Banners, field errors, toast | Line icons, same text as before |
+| 6 | Light theme: choose a login | Teal tint on the selected row, white inputs |
+| 7 | Windows high contrast | Native controls show |

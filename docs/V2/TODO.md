@@ -1,26 +1,25 @@
-# TODO: Phase L, code optimization
+# TODO: Phase M, design tokens and shared components
 
 ## Goal
-Simpler code and a faster vault, with no change in how the app looks or behaves (PRD section 2).
+The approved V2 colours, fonts, controls and icons (PRD 3; D1, D5, D8). No layout changes: those are phase N.
 
 ## Inputs
-[PRD.md](PRD.md) 2, [TASKS.md](TASKS.md), `docs/V1/DESIGN.md` 4.
+[PRD.md](PRD.md) 3, [TASKS.md](TASKS.md), [UI_DESIGN.md](../V1/UI_DESIGN.md), the approved design canvas.
 
 ## Skills used
 `code-reviewer`: review of the finished diff.
 
 ## Actions
-1. L1: `withSession` helper for the API routes that need a session.
-2. L2: the detail view opens a login from the ciphertext the list fetched. The edit form still fetches.
-3. L3: one page-width class and one input class.
-4. L4: delete expired sessions and tokens after a log in.
-5. L5: lint, typecheck, unit and end-to-end tests, review.
+1. M1: update UI_DESIGN.md.
+2. M2: new colour tokens in both themes, Geist and Geist Mono, contrast test.
+3. M3: checkbox, radio and slider styles.
+4. M4: line icons instead of text characters.
 
 ## Acceptance criteria
-- All checks and tests pass.
-- Choosing a login in the list sends no item request.
-- A saved or deleted login is never shown with old data.
-- Saving still reads the body before it checks the session.
+- Lint, typecheck, unit and end-to-end tests pass.
+- Every text pair is at least 4.5:1 and every control edge at least 3:1.
+- Checkboxes, radios and the slider work by mouse and keyboard, with a visible focus ring.
+- No text character is used as an icon.
 
 ## Result
-Done, not committed. Lint, typecheck and 279 unit tests pass. End-to-end: the full run had 8 failures. Three tests expected a request when a login is chosen (changed to use the edit form; their files pass, 17 of 17). Two layout tests fail only in a visible Edge window, because of its scrollbar, and pass headless. `code-reviewer` found no bugs.
+Done, not committed. Lint, typecheck, build and 331 unit tests pass. End-to-end in visible Edge: 105 passed and 6 failed on the old background colours; the two files were updated and pass (8 of 8). Light `--success` is #046C4E, a little darker than planned, for contrast on the selected row. `--digit` and `--symbol` are defined; phase N uses them. `code-reviewer`: no bugs found.

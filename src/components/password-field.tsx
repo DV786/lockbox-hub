@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buttonClass } from "./button";
 import { TextField, type TextFieldProps } from "./text-field";
+import { Icon } from "./icon";
 
 // With onGenerate, a Generate button opens the generator under the field (docs/V1/UI_DESIGN.md 4.8).
 export function PasswordField({
@@ -34,11 +35,7 @@ export function PasswordField({
           }}
           className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-input"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-            <circle cx="12" cy="12" r="3" />
-            {shown && <path d="M4 4l16 16" />}
-          </svg>
+          <Icon name={shown ? "eyeOff" : "eye"} />
         </button>
         {onGenerate && (
           <button
