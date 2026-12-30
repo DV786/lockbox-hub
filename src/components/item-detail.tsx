@@ -12,7 +12,7 @@ import { BackToVault, ItemLoader } from "./item-loader";
 // docs/V1/UI_DESIGN.md 4.7. Give it a key per item, so nothing shown carries over to the next one.
 export function ItemDetail({ id }: { id: string }) {
   return (
-    <ItemLoader id={id} damagedActions={<DeleteLogin id={id} />}>
+    <ItemLoader id={id} fromList damagedActions={<DeleteLogin id={id} />}>
       {(login) => <Details id={id} login={login} />}
     </ItemLoader>
   );

@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/auth/rate-limit";
-import { findSession, SESSION_COOKIE } from "@/lib/auth/session";
+import { withSession } from "@/lib/auth/with-session";
 import { db } from "@/lib/db/client";
 import { users, vaultItems } from "@/lib/db/schema";
 import { readJson } from "@/lib/validation/request";
@@ -11,12 +11,7 @@ export const runtime = "nodejs";
 
 // The items are encrypted, so the browser does the reading and sorting.
 export async function GET(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-
-  try {
-    const session = token ? await findSession(token) : null;
-    if (!session) return NextResponse.json({ error: "no_session" }, { status: 401 });
-
+  return withSession(request, { failure: "Vault list failed" }, async ({ session }) => {
     const rows = await db
       .select({
         id: vaultItems.id,
@@ -35,21 +30,14 @@ export async function GET(request: NextRequest) {
       iv: row.iv.toString("base64"),
     }));
     return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
-    console.error("Vault list failed");
-    return NextResponse.json({ error: "server_error" }, { status: 500 });
-  }
+  });
 }
 
 // SameSite=Strict and the JSON content type keep other sites from adding items.
 export async function POST(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const read = () => readJson(request, itemSchema);
 
-  try {
-    // Read first: the session must still be live after the last byte of the body has arrived.
-    const input = await readJson(request, itemSchema);
-    const session = token ? await findSession(token) : null;
-    if (!session) return NextResponse.json({ error: "no_session" }, { status: 401 });
+  return withSession(request, { failure: "Vault save failed", read }, async ({ session, input }) => {
     if (!input) return NextResponse.json({ error: "invalid_input" }, { status: 400 });
 
     const limited = await rateLimit(["itemSave", session.userId]);
@@ -68,9 +56,5 @@ export async function POST(request: NextRequest) {
     });
     if (!item) return NextResponse.json({ error: "vault_full" }, { status: 409 });
     return NextResponse.json({ id: item.id }, { status: 201 });
-  } catch {
-    // Fixed message on purpose: database errors can quote the values that were sent.
-    console.error("Vault save failed");
-    return NextResponse.json({ error: "server_error" }, { status: 500 });
-  }
+  });
 }

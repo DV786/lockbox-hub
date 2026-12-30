@@ -53,11 +53,17 @@ test("sign up, verify, log in, add a login, copy it and log out", async ({ page,
   await page.getByRole("button", { name: "Verify email" }).click();
   await expect(page.getByText("Your email is verified. Log in to continue.")).toBeVisible();
 
+  // A session that ran out long ago, for the log in to clear away.
+  const stale = randomBytes(32).toString("hex");
+  await sql`insert into sessions (user_id, token_hash, expires_at)
+    select id, ${stale}, now() - interval '1 day' from users where email = ${email}`;
+
   await page.getByRole("link", { name: "Log in" }).click();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Master password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("No logins yet")).toBeVisible();
+  await expect.poll(async () => (await sql`select 1 from sessions where token_hash = ${stale}`).length).toBe(0);
 
   await page.getByRole("link", { name: "Add login" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Bank");

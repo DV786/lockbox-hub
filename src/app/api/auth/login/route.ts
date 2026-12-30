@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { logEvent } from "@/lib/audit/log";
+import { deleteExpired } from "@/lib/auth/delete-expired";
 import { authenticate } from "@/lib/auth/login";
 import { clearLimit, clientIp, loginKey, rateLimit } from "@/lib/auth/rate-limit";
 import { createSession } from "@/lib/auth/session";
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
     const cookie = await createSession(user, request.headers);
     if (!cookie) return refuse("invalid_credentials", 401);
     record("login_success");
+    // After the reply, and a failure here must not fail the log in.
+    after(() => deleteExpired().catch(() => console.error("Clean up failed")));
     const response = NextResponse.json({ wrappedVaultKey: user.wrappedVaultKey.toString("base64") });
     response.cookies.set(cookie);
     return response;
