@@ -46,8 +46,9 @@ Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text), place
 
 - Font: Geist (fallback: system-ui, Segoe UI, Roboto, sans-serif).
 - Base size: 16px. Line height: 1.5 for body, 1.25 for headings.
-- Scale: 12 (caption), 14 (small), 16 (body), 18 (large body), 20 (h3), 24 (h2), 32 (h1, only on auth pages).
-- Font weights used: 400 (body), 500 (labels, buttons), 600 (headings).
+- Scale: 12 (caption), 14 (small), 16 (body), 18 (large body), 20 (h3), 24 (h2), 32 (not used since V2).
+- Font weights used: 400 (body), 500 (labels, buttons, headings).
+- Shown and generated passwords colour digits `--digit` and symbols `--symbol`.
 - Passwords and generated codes use a monospace font (Geist Mono or ui-monospace).
 
 ### 2.3 Spacing and shape
@@ -83,15 +84,16 @@ Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text), place
 | Tablet | 640px to 1023px | Vault screens: one centred column, 600px max, with 64px list rows. |
 | Desktop | 1024px and up | Two panes: list on the left, detail on the right. |
 
-Max content width on desktop: 1200px, centered.
+Max content width on desktop: 1040px, centred, the same for the top bar and every signed-in screen. Page content starts at its left edge.
+Page padding is 16px, and 32px by 24px from 1024px.
 
 ## 3. App layout
 
 ### 3.1 Top bar (all signed-in screens)
 
-- Left: app name "Lockbox Hub" (links to the vault).
-- Right: theme toggle (icon button), Activity link, Settings link, Log out button.
-- On phone: the top bar shows the app name, theme toggle, and a menu button (label "Menu") that opens Activity, Settings, and Log out.
+- Left: lock icon and app name "Lockbox Hub" (links to the vault).
+- Right: Vault, Activity, Settings, Log out and the theme toggle (icon button), all quiet (no edge, muted text). The current page has the `--selected` background.
+- On phone: the top bar shows the app name, theme toggle, and a menu icon button (label "Menu") that opens Vault, Activity, Settings, and Log out.
 - Height: 56px. Background: `--surface`. Bottom border: `--border`.
 - Log out: ends the session, clears the vault key from memory, and goes to the log in page. If it fails, a banner under the bar says "Something went wrong. Check your connection and try again." and the user stays.
 - Theme toggle: changes the theme right away and saves the choice for the account (same value as Settings, see 4.10).
@@ -104,7 +106,7 @@ Max content width on desktop: 1200px, centered.
 
 ### 3.3 Auth layout (sign up, log in, reset pages)
 
-- Centered card, max width 400px, on `--bg`.
+- Centered card, max width 400px, on `--bg`. Headings are 24px.
 - App name and a small lock icon at the top.
 - No top bar.
 - Theme: always dark, because the user is not known yet. After log in, the saved theme applies.
@@ -186,13 +188,14 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 
 - **Purpose:** see all saved logins and copy from them.
 - **Desktop layout (two panes):**
-  - Left pane (360px wide): page heading "Vault", list of login items, "Add login" button at the top of the pane.
+  - Left pane (320px wide): page heading "Vault" with the "Add login" button beside it, then the list. In the light theme the list sits in a white card.
+  "Add login" is primary only while nothing is open beside the list.
   - The list scrolls on its own, so choosing a login keeps the heading, the button and your place in the list.
-  - Right pane: item detail for the selected item, or an empty state if none is selected: "Select a login to see its details."
+  - Right pane: item detail for the selected item, or an empty state if none is selected: a bordered box with a lock icon and "Select a login to see its details."
 - **Phone layout:** full-width list. Tapping an item opens the item detail screen. Floating Add login button.
 - **List item (VaultListItem):**
-  - Left: first letter of the name in a 40px square avatar (background `--surface-2`).
-  - Middle: name (16px, weight 500) and website (14px, `--text-muted`).
+  - Left: first letter of the name in a 40px square avatar (`--border` edge).
+  - Middle: name (16px, weight 500) and website (14px, `--text-muted`), shown without `https://`.
   - Right: no buttons on the list. The whole row is a link or button.
   - Row height: at least 56px. Hover and focus: background `--surface-2`.
 - **States:**
@@ -207,10 +210,12 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
 - **Purpose:** see one login and copy its username or password.
 - **Parts:**
   - Heading with the item name
+  - One card with a row each for Website, Username and Password
   - Website (link, opens in a new tab with `rel="noopener noreferrer"`)
   - Username row: label "Username", value, button "Copy username"
   - Password row: label "Password", masked value "••••••••••••", button "Show" (toggles to "Hide"), button "Copy password"
-  - Buttons: "Edit" (secondary), "Delete" (danger, text style)
+  - The copy buttons are icon buttons; their names are the labels above, and "Copied" for 2 seconds after
+  - Buttons: "Edit" (secondary), "Delete" (danger, text style), side by side under the card
 - **Behavior:**
   - Password is hidden on load. Showing it is logged to the audit log, also when the edit form (4.8) shows it.
   - Copy: shows a toast "Password copied. It will be cleared from your clipboard in 30 seconds." Copying is logged.
@@ -229,7 +234,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Password (required) with show/hide toggle and a "Generate" button
   - Heading "Add login", or "Edit login" on edit
   - Primary button "Save login" (or "Save changes" on edit)
-  - Secondary button "Cancel"
+  - Quiet button "Cancel", beside Save (stacked on phone)
 - **Generate button:** opens the Password generator panel (see 4.9) under the password field.
 - **Validation:**
   - Name empty: "Enter a name for this login."
@@ -250,7 +255,7 @@ Each screen lists: purpose, layout, main parts, states, and copy. Use the copy t
   - Button "Copy" (icon and text)
   - Length slider with a number box next to it. Range 8 to 64. Default 20.
   - Checkboxes: "Uppercase letters (A-Z)", "Lowercase letters (a-z)", "Numbers (0-9)", "Symbols (!@#$...)"
-  - Button "Use this password" (primary)
+  - Button "Use this password" (secondary, so the form keeps one primary button)
 - **Rules:**
   - The password is made in the browser with a secure random source. It is never sent to the server.
   - Symbols are exactly these 23: `!@#$%^&*()-_=+[]{};:,.?`
@@ -306,7 +311,7 @@ Build these once and reuse them. Names are for code and must match the component
 | `AppShell` | Top bar, page container, floating add button | Sets max width and padding |
 | `TopBar` | App name and actions | Collapses to a menu on phone |
 | `ThemeToggle` | Switch dark and light | Icon button with label "Switch to light theme" or "Switch to dark theme" |
-| `Button` | Actions | Variants: primary, secondary, ghost, danger. Sizes: default (44px high), small (36px, desktop only) |
+| `Button` | Actions | Variants: primary, secondary, quiet, danger. Sizes: default (44px high), small (36px, desktop only) |
 | `TextField` | Text input with label and help or error text | Label is always visible. Error text linked with `aria-describedby` |
 | `PasswordField` | Password input | Show/hide toggle with `aria-pressed`. Optional Generate button |
 | `PasswordGenerator` | Generator panel | Used inside add/edit |

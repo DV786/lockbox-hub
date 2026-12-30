@@ -50,7 +50,7 @@ export function ThemeToggle() {
       disabled={!ready}
       // Not disabled while saving, which would drop the keyboard focus.
       aria-disabled={saving || undefined}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-input disabled:cursor-default aria-disabled:cursor-default"
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted hover:text-text disabled:cursor-default aria-disabled:cursor-default"
     >
       <Icon name={shown === "dark" ? "sun" : "moon"} />
     </button>

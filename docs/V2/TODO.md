@@ -1,7 +1,7 @@
-# TODO: Phase M, design tokens and shared components
+# TODO: Phase N, screens
 
 ## Goal
-The approved V2 colours, fonts, controls and icons (PRD 3; D1, D5, D8). No layout changes: those are phase N.
+The approved design on every screen (PRD 3; D2, D3, D4, D6, D7 and the signature).
 
 ## Inputs
 [PRD.md](PRD.md) 3, [TASKS.md](TASKS.md), [UI_DESIGN.md](../V1/UI_DESIGN.md), the approved design canvas.
@@ -10,16 +10,18 @@ The approved V2 colours, fonts, controls and icons (PRD 3; D1, D5, D8). No layou
 `code-reviewer`: review of the finished diff.
 
 ## Actions
-1. M1: update UI_DESIGN.md.
-2. M2: new colour tokens in both themes, Geist and Geist Mono, contrast test.
-3. M3: checkbox, radio and slider styles.
-4. M4: line icons instead of text characters.
+1. N1: top bar.
+2. N2: vault list, detail rows, empty pane.
+3. N3: add and edit, generator, password colouring.
+4. N4: settings, activity, account headings, dialogs.
 
 ## Acceptance criteria
 - Lint, typecheck, unit and end-to-end tests pass.
-- Every text pair is at least 4.5:1 and every control edge at least 3:1.
-- Checkboxes, radios and the slider work by mouse and keyboard, with a visible focus ring.
-- No text character is used as an icon.
+- One filled primary button per screen.
+- Top bar and pages share one width and left edge.
+- Works at 320px and with twice the text size.
 
 ## Result
-Done, not committed. Lint, typecheck, build and 331 unit tests pass. End-to-end in visible Edge: 105 passed and 6 failed on the old background colours; the two files were updated and pass (8 of 8). Light `--success` is #046C4E, a little darker than planned, for contrast on the selected row. `--digit` and `--symbol` are defined; phase N uses them. `code-reviewer`: no bugs found.
+Done, not committed. Lint, typecheck and 331 unit tests pass; all 111 end-to-end tests pass in visible Edge with scrollbars hidden. Three tests changed for the new layout (short website in the list, Edit at its own width, copy button beside the username). `code-reviewer`: one gap fixed (letters like "é" were coloured as symbols).
+
+Differs from the design: the theme button comes after "Log out", and the phone add form has no "Back to vault" (Cancel does that and keeps the unsaved-changes question).

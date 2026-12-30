@@ -12,11 +12,14 @@ export function CopyButton({
   value,
   message,
   onCopied,
+  iconOnly = false,
 }: {
   label: string;
   value: string;
   message: string;
   onCopied?: () => void;
+  // A square button: the label is then its accessible name only.
+  iconOnly?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -39,9 +42,14 @@ export function CopyButton({
   }
 
   return (
-    <button type="button" onClick={copy} className={buttonClass("secondary")}>
-      <Icon name="copy" />
-      {copied ? "Copied" : label}
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={iconOnly ? (copied ? "Copied" : label) : undefined}
+      className={iconOnly ? `${buttonClass("secondary", false)} min-w-11 px-0` : buttonClass("secondary")}
+    >
+      <Icon name={copied ? "check" : "copy"} />
+      {!iconOnly && (copied ? "Copied" : label)}
     </button>
   );
 }

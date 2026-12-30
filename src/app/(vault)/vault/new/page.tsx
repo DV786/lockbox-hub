@@ -8,8 +8,8 @@ export default async function AddLoginPage() {
   await requireSession();
 
   return (
-    <div className="flex flex-col gap-4 lg:max-w-[480px]">
-      <h1 className="text-2xl font-semibold">Add login</h1>
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-medium">Add login</h1>
       <ItemForm />
     </div>
   );

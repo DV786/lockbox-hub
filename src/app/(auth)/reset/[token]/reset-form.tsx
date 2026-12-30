@@ -63,7 +63,7 @@ export function ResetForm({ token }: { token: string }) {
 
   return (
     <>
-      <h1 className="text-center text-[32px] leading-tight font-semibold">Reset master password</h1>
+      <h1 className="text-center text-2xl font-medium">Reset master password</h1>
       <Banner variant="danger">
         Resetting your master password will delete all your saved logins. This cannot be undone.
       </Banner>

@@ -4,7 +4,8 @@ import type { ComponentProps } from "react";
 const variants = {
   primary: "bg-primary text-primary-text",
   secondary: "border border-border-input",
-  danger: "bg-danger-bg text-danger",
+  danger: "border border-danger bg-danger-bg text-danger",
+  quiet: "text-text-muted hover:text-text",
   dangerText: "text-danger",
 } as const;
 
@@ -17,8 +18,10 @@ export function Button({
   children,
   onClick,
   "aria-disabled": ariaDisabled,
+  fullWidth,
+  className = "",
   ...props
-}: ComponentProps<"button"> & { variant?: keyof typeof variants; loading?: boolean }) {
+}: ComponentProps<"button"> & { variant?: keyof typeof variants; loading?: boolean; fullWidth?: boolean }) {
   // Not the disabled attribute, which would drop the keyboard focus. The click is cancelled instead, and with it
   // the submit, including one made with Enter in a field.
   const off = loading || Boolean(ariaDisabled);
@@ -28,7 +31,7 @@ export function Button({
       {...props}
       aria-disabled={off || undefined}
       onClick={off ? (event) => event.preventDefault() : onClick}
-      className={buttonClass(variant)}
+      className={`${buttonClass(variant, fullWidth)} ${className}`}
     >
       {loading && (
         <span

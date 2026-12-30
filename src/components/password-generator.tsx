@@ -14,7 +14,8 @@ import { strength } from "@/lib/generator/strength";
 import { Button, buttonClass } from "./button";
 import { Checkbox } from "./checkbox";
 import { CopyButton } from "./copy-button";
-import { inputClass } from "./classes";
+import { cardClass, inputClass } from "./classes";
+import { Secret } from "./secret";
 import { Icon } from "./icon";
 
 // Copy: docs/V1/UI_DESIGN.md 4.9.
@@ -52,11 +53,13 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card">
+    <div className={`${cardClass} flex flex-col gap-3 p-5`}>
       <div>
-        <p className="rounded-lg border border-border-input bg-surface-2 p-3 font-mono break-all">
+        <p className="rounded-lg bg-surface-2 p-4 font-mono text-[22px] leading-8 break-all">
           <span className="sr-only">Generated password </span>
-          <span data-testid="generated">{password}</span>
+          <span data-testid="generated">
+            <Secret value={password} />
+          </span>
         </p>
         <p className="pt-1 text-sm text-text-muted">{strength(options)}</p>
       </div>
@@ -105,10 +108,10 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
         />
       </div>
 
-      <fieldset>
+      <fieldset className="flex flex-wrap gap-x-6">
         <legend className="sr-only">Character types</legend>
         {TYPES.map(([type, label]) => (
-          <div key={type}>
+          <div key={type} className="flex-[1_1_200px]">
             <Checkbox
               label={label}
               checked={options[type]}
@@ -124,7 +127,7 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
         ))}
       </fieldset>
 
-      <Button type="button" onClick={() => onUse(password)}>
+      <Button type="button" variant="secondary" onClick={() => onUse(password)}>
         Use this password
       </Button>
     </div>

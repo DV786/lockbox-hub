@@ -15,7 +15,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 py-8 text-center">
-      <Heading className="text-xl font-semibold">{heading}</Heading>
+      <Heading className="text-xl font-medium">{heading}</Heading>
       <p className="text-text-muted">{text}</p>
       {children}
     </div>

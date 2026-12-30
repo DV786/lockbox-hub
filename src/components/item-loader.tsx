@@ -8,6 +8,7 @@ import { openLogin } from "@/lib/vault/open-items";
 import { sealedItem } from "@/lib/vault/sealed-items";
 import { Banner } from "./banner";
 import { Button } from "./button";
+import { Icon } from "./icon";
 import { leaveExpired, leaveLocked } from "./log-out";
 import { Skeleton } from "./skeleton";
 
@@ -15,7 +16,8 @@ type State = "loading" | "failed" | "missing" | "damaged" | Login;
 
 // On a phone the list is not on screen, so this is the way back to it.
 export const BackToVault = () => (
-  <Link href="/vault" className="inline-flex min-h-11 items-center text-link underline lg:hidden">
+  <Link href="/vault" className="inline-flex min-h-11 items-center gap-1 self-start text-link lg:hidden">
+    <Icon name="back" />
     Back to vault
   </Link>
 );
@@ -104,7 +106,7 @@ export function ItemLoader({
     return (
       <div className="flex flex-col gap-4">
         <BackToVault />
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl font-medium">
           {item === "missing" ? "The page you are looking for does not exist." : "Could not open this item"}
         </h1>
         {item === "damaged" && damagedActions}

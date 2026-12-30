@@ -13,7 +13,7 @@ export default async function ResetTokenPage({ params }: PageProps<"/reset/[toke
   if (await isLiveResetToken(token)) return <ResetForm token={token} />;
   return (
     <>
-      <h1 className="text-center text-[32px] leading-tight font-semibold">Reset master password</h1>
+      <h1 className="text-center text-2xl font-medium">Reset master password</h1>
       {/* Copy: docs/V1/UI_DESIGN.md 4.5. */}
       <p className="text-center">This reset link is no longer valid. Request a new one.</p>
       <Link href="/reset" className={buttonClass()}>
