@@ -20,31 +20,35 @@ Use CSS variables named like the token. Dark is the default theme. Light is set 
 
 | Token | Dark | Light | Used for |
 |---|---|---|---|
-| `--bg` | #0B0F19 | #F8FAFC | Page background |
-| `--surface` | #141A29 | #FFFFFF | Cards, dialogs, top bar |
-| `--surface-2` | #1C2435 | #F1F5F9 | Inputs, hover rows, code-like boxes |
-| `--border` | #2A3347 | #E2E8F0 | Dividers and card edges |
-| `--border-input` | #64748B | #64748B | Edges of inputs, checkboxes, radios, and outlined buttons (3:1 or more) |
-| `--text` | #F1F5F9 | #0F172A | Main text |
-| `--text-muted` | #94A3B8 | #475569 | Help text, labels, timestamps |
-| `--primary` | #4F46E5 | #4F46E5 | Primary buttons, selected states |
+| `--bg` | #141415 | #EEF1F3 | Page background |
+| `--surface` | #19191B | #FFFFFF | Cards, dialogs, top bar |
+| `--surface-2` | #232325 | #E6EAED | Hover rows, code-like boxes |
+| `--field` | #232325 | #FFFFFF | Inputs, unchecked boxes and radios |
+| `--selected` | #232325 | #D5EDE9 | The chosen login in the list |
+| `--border` | #2C2C2F | #D3DADF | Dividers and card edges |
+| `--border-input` | #77777D | #6B757D | Edges of inputs, checkboxes, radios, and outlined buttons (3:1 or more) |
+| `--text` | #EDEDED | #11181D | Main text |
+| `--text-muted` | #A1A1A6 | #48545D | Help text, labels, timestamps |
+| `--primary` | #0F766E | #0F766E | Primary buttons, selected states |
 | `--primary-text` | #FFFFFF | #FFFFFF | Text on primary buttons |
-| `--link` | #818CF8 | #4338CA | Links, focus ring |
+| `--link` | #5EEAD4 | #0B655E | Links, focus ring |
 | `--danger` | #F87171 | #B91C1C | Delete, errors |
-| `--danger-bg` | #3B1D1D | #FEE2E2 | Error banner background |
-| `--warning` | #FBBF24 | #92400E | Warnings |
-| `--warning-bg` | #3A2E12 | #FEF3C7 | Warning banner background |
-| `--success` | #34D399 | #047857 | Success toast text, copied state |
+| `--danger-bg` | #3B1D1D | #FDE5E5 | Error banner background |
+| `--warning` | #FBBF24 | #854008 | Warnings |
+| `--warning-bg` | #3A2E12 | #FDF0C4 | Warning banner background |
+| `--success` | #34D399 | #046C4E | Success toast text, copied state |
+| `--digit` | #93C5FD | #1D4ED8 | Digits in a shown or generated password |
+| `--symbol` | #FBBF24 | #9A3D07 | Symbols in a shown or generated password |
 
 Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text), placeholders included, which use `--text-muted`. Do not use color alone to show an error. Always add an icon or a text label.
 
 ### 2.2 Typography
 
-- Font: Inter (fallback: system-ui, Segoe UI, Roboto, sans-serif).
+- Font: Geist (fallback: system-ui, Segoe UI, Roboto, sans-serif).
 - Base size: 16px. Line height: 1.5 for body, 1.25 for headings.
 - Scale: 12 (caption), 14 (small), 16 (body), 18 (large body), 20 (h3), 24 (h2), 32 (h1, only on auth pages).
 - Font weights used: 400 (body), 500 (labels, buttons), 600 (headings).
-- Passwords and generated codes use a monospace font (JetBrains Mono or ui-monospace).
+- Passwords and generated codes use a monospace font (Geist Mono or ui-monospace).
 
 ### 2.3 Spacing and shape
 
@@ -63,7 +67,15 @@ Contrast: all text pairs meet WCAG 2.2 AA (4.5:1 minimum for normal text), place
 - Minimum size for any tappable control: 44 x 44 px.
 - Space between tappable controls: at least 8px.
 
-### 2.6 Breakpoints
+### 2.6 Controls and icons
+
+- Checkbox: 20px, 6px corners. Unchecked: `--field` with a `--border-input` edge. Checked: `--primary` with a white tick.
+- Radio: 20px circle. Unchecked as the checkbox. Checked: white centre inside a 6px `--primary` ring.
+- Slider: 4px track in `--surface-2`, filled part `--primary`, 20px thumb in `--text`, 44px high target.
+- In Windows high contrast mode the native controls are used.
+- Icons are line icons in the Lucide style, stroke 1.5, never text characters.
+
+### 2.7 Breakpoints
 
 | Name | Width | Layout |
 |---|---|---|
@@ -364,6 +376,6 @@ Build these once and reuse them. Names are for code and must match the component
 
 Approved by the design owner on 2026-12-21. There are no open design points for v1.
 
-- Accent color: `--primary` #4F46E5 and the full palette in section 2.1 are final for v1.
+- Accent color: `--primary` #0F766E and the full palette in section 2.1 (V2, approved on 2026-12-30).
 - Name and logo: the app name is "Lockbox Hub", shown as text with a lock icon. There is no logo file in v1.
 - Icon set: Lucide (open source). Use it everywhere. The lock icon is Lucide "lock".

@@ -30,7 +30,7 @@ export function RadioGroup<T extends string>({
             name={name}
             checked={value === option.value}
             onChange={() => onChange(option.value)}
-            className="size-5 shrink-0 accent-primary"
+            className="size-5 shrink-0"
           />
           {option.label}
         </label>

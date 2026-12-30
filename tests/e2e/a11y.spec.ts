@@ -21,7 +21,7 @@ async function checkBoth(page: Page, screen: string) {
     marker.dataset.theme = "light";
     document.body.append(marker);
   });
-  await expect(page.locator("body"), "light theme applied").toHaveCSS("background-color", "rgb(248, 250, 252)");
+  await expect(page.locator("body"), "light theme applied").toHaveCSS("background-color", "rgb(238, 241, 243)");
   await check(page, `${screen}, light`);
   await page.evaluate(() => document.getElementById("light-marker")!.remove());
 }

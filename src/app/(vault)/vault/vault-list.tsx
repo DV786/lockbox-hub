@@ -14,6 +14,7 @@ import { VaultListItem } from "@/components/vault-list-item";
 import { getVaultKey } from "@/lib/crypto/key-store";
 import { openItems, type ListedItem } from "@/lib/vault/open-items";
 import { keepSealedItems } from "@/lib/vault/sealed-items";
+import { Icon } from "@/components/icon";
 
 // Copy: docs/V1/UI_DESIGN.md 4.6.
 export function VaultList() {
@@ -113,9 +114,7 @@ export function VaultList() {
         data-fab
         className="fixed right-4 bottom-4 flex size-14 items-center justify-center rounded-pill bg-primary text-primary-text shadow-lg sm:hidden"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <Icon name="plus" className="size-6" />
       </Link>
       {/* Room to scroll the last row clear of the floating button. */}
       {/* The padding keeps the focus ring of a row from being cut off where the list scrolls. */}

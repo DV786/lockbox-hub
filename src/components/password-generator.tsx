@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import {
   DEFAULT_OPTIONS,
   generatePassword,
@@ -15,6 +15,7 @@ import { Button, buttonClass } from "./button";
 import { Checkbox } from "./checkbox";
 import { CopyButton } from "./copy-button";
 import { inputClass } from "./classes";
+import { Icon } from "./icon";
 
 // Copy: docs/V1/UI_DESIGN.md 4.9.
 const TYPES: [CharacterType, string][] = [
@@ -64,9 +65,7 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
       <div className="flex flex-wrap gap-3">
         <div className="flex-auto">
         <button type="button" onClick={() => apply(options)} className={buttonClass("secondary")}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
-            <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />
-          </svg>
+          <Icon name="refresh" />
           Regenerate
         </button>
         </div>
@@ -88,7 +87,8 @@ export function PasswordGenerator({ onUse }: { onUse: (password: string) => void
             max={MAX_LENGTH}
             value={options.length}
             onChange={(event) => setLength(event.target.value)}
-            className="h-11 min-w-0 flex-1 accent-primary"
+            style={{ "--fill": `${((options.length - MIN_LENGTH) / (MAX_LENGTH - MIN_LENGTH)) * 100}%` } as CSSProperties}
+            className="h-11 min-w-0 flex-1"
           />
         </label>
         <input
