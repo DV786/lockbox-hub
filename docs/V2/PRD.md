@@ -1,6 +1,6 @@
 # PRD: Lockbox Hub V2 (Phase 2)
 
-Status: draft, waiting for approval.
+Status: approved on 2026-12-30.
 
 ## 1. Goals
 

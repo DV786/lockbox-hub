@@ -2,9 +2,9 @@
 
 Pictures of every screen on phone (390px), tablet (768px) and desktop (1280px), with sample data. `UI_DESIGN.md` stays the source of truth; update it first when the design changes.
 
-Editable version: [Claude Design canvas](https://claude.ai/artifact/4DGFRCoAMTQNFHJSWJqgb2) (private; ask the owner for access).
+Design: [Lockbox Hub V2 canvas](https://claude.ai/artifact/JQ8tbzyKC9SyAD9Wiu4Dz6) (private; ask the owner for access).
 
-Taken on 2026-12-24. Most come from the running app; "Page could not load", "Activity loading", "Activity could not load" and "All toast messages" were put together from the app's styles. Signed-out screens are dark only. Click a picture to see it full size.
+Taken on 2026-12-30. Most come from the running app; "Page could not load", "Activity could not load" and "All toast messages" were put together from the app's styles. Signed-out screens are dark only. Click a picture to see it full size.
 
 - [Account (dark)](#account-dark)
 - [Signed in, dark](#signed-in-dark)
